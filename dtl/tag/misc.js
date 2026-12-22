@@ -72,6 +72,10 @@ define([
 					if(resolved === null){
 						resolved = "null";
 					}
+					if(this.contents instanceof dd._TextNode && !resolved.safe){
+						// the text renderer outputs markup, so escape like {{ var }} does
+						resolved = dd._base.escape("" + resolved);
+					}
 					this.contents.set(resolved);
 					return this.contents.render(context, buffer);
 				}

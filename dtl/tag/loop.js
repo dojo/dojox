@@ -37,6 +37,10 @@ define([
 			if(this.name){
 				context[this.name] = value;
 			}
+			if(this.contents instanceof dd._TextNode && value != null && !value.safe){
+				// the text renderer outputs markup, so escape like {{ var }} does
+				value = dd._base.escape("" + value);
+			}
 			this.contents.set(value);
 			return this.contents.render(context, buffer);
 		},
