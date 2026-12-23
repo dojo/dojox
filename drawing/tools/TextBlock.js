@@ -1,5 +1,5 @@
-define(["dojo", "dijit/registry", "../util/oo", "../manager/_registry", "../stencil/Text"],
-function(dojo, dijit, oo, registry, StencilText){
+define(["dojo", "dijit/registry", "../util/oo", "../manager/_registry", "../stencil/Text", "dojo/string"],
+function(dojo, dijit, oo, registry, StencilText, string){
 
 	var conEdit;
 	dojo.addOnLoad(function(){
@@ -20,10 +20,7 @@ function(dojo, dijit, oo, registry, StencilText){
 	});
 	
 	var escapeHtml = function(/*String*/str){
-		// summary:
-		//		Escapes plain text so it can be assigned to innerHTML
-		//		without being parsed as markup.
-		return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+		return string.escape(String(str));
 	};
 
 	var TextBlock = oo.declare(
@@ -219,7 +216,7 @@ StencilData: {
 				});
 				// FIXME:
 				// In Safari, if the txt ends with '&' it gets stripped
-				conEdit.innerHTML = escapeHtml(txt || "");
+				dojo.attr(conEdit, "textContent", txt || "");
 				
 				return conEdit; //HTMLNode
 			},

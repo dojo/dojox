@@ -10,6 +10,9 @@ define([
 	dojo.getObject("sketch", true, dojox).escapeXml=function(/*String*/ str){
 		// summary:
 		//		Escapes a value for use as XML text or as a double-quoted attribute value.
+		//		Not dojo/string escape(): Figure loads the document with dojox/xml/DomParser,
+		//		which only decodes the five named XML entities, so the &#39; and &#x2F;
+		//		that escape() produces would not round-trip.
 		return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 	};
 	dojo.declare("dojox.sketch.AnnotationTool", dojox.sketch._Plugin, {
