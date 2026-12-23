@@ -9,6 +9,9 @@ dojox.grid.cells.TreeCell = {
 	formatAggregate: function(inItem, level, inRowIndexes){
 		var f, g=this.grid, i=g.edit.info,
 			d=g.aggregator ? g.aggregator.getForCell(this, level, inItem, level === this.level ? "cnt" : this.parentCell.aggregate) : (this.value || this.defaultValue);
+		if(d && d.replace && g.escapeHTMLInData){
+			d = d.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+		}
 		var ret = this._defaultFormat(d, [d, level - this.level, inRowIndexes, this]);
 		var dir = this.textDir || this.grid.textDir;
 		if(dir && this._enforceTextDirWithUcc){
@@ -19,6 +22,9 @@ dojox.grid.cells.TreeCell = {
 	formatIndexes: function(inRowIndexes, inItem){
 		var f, g=this.grid, i=g.edit.info,
 			d=this.get ? this.get(inRowIndexes[0], inItem, inRowIndexes) : (this.value || this.defaultValue);
+		if(d && d.replace && g.escapeHTMLInData){
+			d = d.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+		}
 		if(this.editable && (this.alwaysEditing || (i.rowIndex==inRowIndexes[0] && i.cell==this))){
 			return this.formatEditing(d, inRowIndexes[0], inRowIndexes);
 		}else{
@@ -65,7 +71,7 @@ dojox.grid.cells.TreeCell = {
 				}
 				cellClasses.push("dojoxGridExpandoCell");
 				ret = '<span ' + dojo._scopeName + 'Type="dojox.grid._Expando" level="' + level + '" class="dojoxGridExpando"' +
-						'" toggleClass="' + toggleClass + '" itemId="' + id + '" cellIdx="' + this.index + '"></span>';
+						'" toggleClass="' + toggleClass + '" itemId="' + String(id).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;') + '" cellIdx="' + this.index + '"></span>';
 			}
 			result = ret + this.formatIndexes(inRowIndexes, inItem);
 		}

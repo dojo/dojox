@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta http-equiv="Content-type" content="text/html; charset=utf-8"/>
+	<title>TreeGrid and LazyTreeGrid escaping tests</title>
+	<style type="text/css">
+		@import "../../../../dojo/resources/dojo.css";
+		@import "../../resources/Grid.css";
+		@import "../../resources/claroGrid.css";
+		.grid {
+			width: 40em;
+			height: 15em;
+		}
+	</style>
+	<script type="text/javascript" src="../../../../dojo/dojo.js" data-dojo-config="async: true"></script>
+	<script type="text/javascript">
+		require([
+			"doh/runner",
+			"dojo/dom-construct",
+			"dojo/data/ItemFileWriteStore",
+			"dojox/grid/TreeGrid",
+			"dojox/grid/LazyTreeGrid",
+			"dojox/grid/LazyTreeGridStoreModel"
+		], function(runner, domConstruct, ItemFileWriteStore, TreeGrid, LazyTreeGrid, LazyTreeGridStoreModel){
+
+			var imgValue = '<img src="data:,x">';
+			var idPayload = 'a" data-dojo-props="x:(window.__gridMarker=1)';
+
+			function makeStore(){
+				return new ItemFileWriteStore({data: {
+					identifier: "id",
+					label: "name",
+					items: [
+						{id: idPayload, name: imgValue, tag: "plain & co", kids: [
+							{id: "k1", name: imgValue, tag: "plain & co"}
+						]},
+						{id: "b", name: "normal", tag: "a &amp; b", kids: []}
+					]
+				}});
+			}
+
+			function makeTreeGrid(escape){
+				return new TreeGrid({
+					structure: [{cells: [[
+						{field: "name", name: "Name"},
+						{field: "kids", children: [
+							{field: "name", name: "Kid"},
+							{field: "tag", name: "Tag"}
+						]}
+					]]}],
+					store: makeStore(),
+					queryOptions: {deep: true},
+					escapeHTMLInData: escape,
+					defaultOpen: true,
+					"class": "grid"
+				}, domConstruct.create("div", {}, document.body));
+			}
+
+			function makeLazyTreeGrid(escape){
+				return new LazyTreeGrid({
+					structure: [
+						{name: "Name", field: "name", width: "15em"},
+						{name: "Tag", field: "tag", width: "15em"}
+					],
+					treeModel: new LazyTreeGridStoreModel({store: makeStore(), childrenAttrs: ["kids"]}),
+					escapeHTMLInData: escape,
+					"class": "grid"
+				}, domConstruct.create("div", {}, document.body));
+			}
+
+			function check(makeGrid, escape, verify){
+				var d = new doh.Deferred();
+				window.__gridMarker = 0;
+				var grid = makeGrid(escape);
+				grid.startup();
+				setTimeout(d.getTestCallback(function(){
+					try{
+						verify(grid);
+					}finally{
+						grid.destroyRecursive();
+					}
+				}), 1500);
+				return d;
+			}
+
+			function verifyEscaped(grid){
+				var node = grid.domNode;
+				runner.assertEqual(0, node.querySelectorAll("img").length);
+				runner.assertTrue(node.textContent.indexOf(imgValue) >= 0);
+				runner.assertTrue(node.textContent.indexOf("plain & co") >= 0);
+				runner.assertTrue(node.textContent.indexOf("normal") >= 0);
+				runner.assertEqual(0, window.__gridMarker);
+			}
+
+			function verifyUnescaped(grid){
+				runner.assertTrue(grid.domNode.querySelectorAll("img").length > 0);
+				runner.assertEqual(0, window.__gridMarker);
+			}
+
+			doh.register("dojox.grid.tests.doh.TreeGridEscapeTests", [
+				{
+					name: "treeGridEscapesData",
+					timeout: 5000,
+					runTest: function(){
+						return check(makeTreeGrid, true, verifyEscaped);
+					}
+				},
+				{
+					name: "treeGridEscapeHTMLInDataFalse",
+					timeout: 5000,
+					runTest: function(){
+						return check(makeTreeGrid, false, verifyUnescaped);
+					}
+				},
+				{
+					name: "lazyTreeGridEscapesData",
+					timeout: 5000,
+					runTest: function(){
+						return check(makeLazyTreeGrid, true, verifyEscaped);
+					}
+				},
+				{
+					name: "lazyTreeGridEscapeHTMLInDataFalse",
+					timeout: 5000,
+					runTest: function(){
+						return check(makeLazyTreeGrid, false, verifyUnescaped);
+					}
+				}
+			]);
+			runner.run();
+		});
+	</script>
+</head>
+<body class="claro">
+</body>
+</html>
