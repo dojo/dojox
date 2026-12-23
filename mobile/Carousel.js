@@ -5,6 +5,7 @@ define([
 	"dojo/_base/event",
 	"dojo/_base/lang",
 	"dojo/json",
+	"dojo/string",
 	"dojo/sniff",
 	"dojo/dom-class",
 	"dojo/dom-construct",
@@ -20,7 +21,7 @@ define([
 	"require",
 	"dojo/has!dojo-bidi?dojox/mobile/bidi/Carousel",
 	"dojo/i18n!dojox/mobile/nls/messages"
-], function(array, connect, declare, event, lang, json, has, domClass, domConstruct, domStyle, registry, Contained, Container, WidgetBase, lazyLoadUtils, CarouselItem, PageIndicator, SwapView, require, BidiCarousel, messages){
+], function(array, connect, declare, event, lang, json, string, has, domClass, domConstruct, domStyle, registry, Contained, Container, WidgetBase, lazyLoadUtils, CarouselItem, PageIndicator, SwapView, require, BidiCarousel, messages){
 
 	// module:
 	//		dojox/mobile/Carousel
@@ -246,7 +247,7 @@ define([
 								var v = this.store.getValue(item, p);
 								if(v !== undefined){
 									if(props){ props += ','; }
-									props += p + ':' + json.stringify(String(v)).replace(/&/g, '&amp;').replace(/'/g, '&#39;');
+									props += p + ':' + string.escape(json.stringify(String(v)));
 								}
 							}, this);
 						}
