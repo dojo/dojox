@@ -1,1 +1,1 @@
-define(['./ascii85', './easy64', './bits'], {});
+define(['./ascii85', './base64', './easy64', './bits'], {});
