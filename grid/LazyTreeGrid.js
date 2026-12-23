@@ -24,10 +24,11 @@ define([
 	"./_FocusManager",
 	"./_EditManager",
 	"./DataSelection",
-	"./util"
+	"./util",
+	"dojo/string"
 ], function(dojo, declare, lang, event, array, query, parser, domConstruct,
 	domClass, domStyle, domGeometry, dom, keys, template, _widget, _templatedMixin,
-	TreeGrid, _Builder, _View, _Layout, TreeCell, _RowManager, _FocusManager, _EditManager, DataSelection, util){
+	TreeGrid, _Builder, _View, _Layout, TreeCell, _RowManager, _FocusManager, _EditManager, DataSelection, util, string){
 		
 var _LazyExpando = declare("dojox.grid._LazyExpando", [_widget, _templatedMixin], {
 	grid: null,
@@ -247,7 +248,7 @@ var LazyTreeCell = lang.mixin(lang.clone(TreeCell), {
 		var result = "", ret = "", content;
 		if(this.isCollapsable && this.grid.store.isItem(item)){
 			ret = '<span ' + dojo._scopeName + 'Type="dojox.grid._LazyExpando" level="' + level + '" class="dojoxGridExpando"' +
-					' itemId="' + this.grid.store.getIdentity(item) + '" cellIdx="' + this.index + '"></span>';
+					' itemId="' + string.escape(String(this.grid.store.getIdentity(item))) + '" cellIdx="' + this.index + '"></span>';
 		}
 		content = this.formatIndexes(rowIndex, item, level);
 		result = ret !== "" ? '<div>' + ret + content + '</div>' : content;
@@ -256,6 +257,10 @@ var LazyTreeCell = lang.mixin(lang.clone(TreeCell), {
 	formatIndexes: function(rowIndex, item, level){
 		var info = this.grid.edit.info,
 			d = this.get ? this.get(rowIndex, item) : (this.value || this.defaultValue);
+		// Match cells/_base.js format() and cells/dijit.js _unescapeHTML().
+		if(d && d.replace && this.grid.escapeHTMLInData){
+			d = d.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+		}
 		if(this.editable && (this.alwaysEditing || (info.rowIndex === rowIndex && info.cell === this))){
 			return this.formatEditing(d, rowIndex);
 		}else{
