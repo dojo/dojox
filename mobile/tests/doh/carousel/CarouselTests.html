@@ -33,8 +33,11 @@
 			"dojox/mobile",
 			"dojox/mobile/compat",
 			"dojox/mobile/SwapView",
-			"dojox/mobile/Carousel"
-		], function(registry, runner, ready, dom, domAttr){
+			"dojox/mobile/Carousel",
+			"dojox/mobile/StoreCarousel",
+			"dojo/store/Memory",
+			"dojo/dom-construct"
+		], function(registry, runner, ready, dom, domAttr, parser, mobile, compat, SwapView, Carousel, StoreCarousel, Memory, domConstruct){
 			ready(function(){
 				doh.register("dojox.mobile.test.doh.CarouselTests", [
 					function ariaControlsAttr_CarouselWithId(){
@@ -50,6 +53,46 @@
 						var nextButton = view.children[0].children[0].children[0].children[1];
 						runner.assertEqual("dojox_mobile_Carousel_0_pages", domAttr.get(previousButton, "aria-controls"));
 						runner.assertEqual("dojox_mobile_Carousel_0_pages", domAttr.get(nextButton, "aria-controls"));
+					},
+					function storeCarouselEscapesValues(){
+						var d = new doh.Deferred();
+						var node = domConstruct.create("div", {}, "baz");
+						var carousel = new StoreCarousel({
+							height: "150px",
+							numVisible: 2,
+							store: new Memory({data: [
+								{id: 1, src: "a.jpg", alt: "it's \"quoted\" & <b>", headerText: "plain header", footerText: "footer"}
+							]})
+						}, node);
+						carousel.startup();
+						setTimeout(d.getTestCallback(function(){
+							var items = carousel.getChildren()[0].getChildren();
+							runner.assertEqual("plain header", items[0].headerText);
+							runner.assertEqual("footer", items[0].footerText);
+							runner.assertEqual("it's \"quoted\" & <b>", items[0].alt);
+							carousel.destroyRecursive();
+						}), 500);
+						return d;
+					},
+					function storeCarouselValuesAreNotEvaluated(){
+						var d = new doh.Deferred();
+						window.__carouselMarker = 0;
+						var node = domConstruct.create("div", {}, "baz");
+						var carousel = new StoreCarousel({
+							height: "150px",
+							numVisible: 2,
+							store: new Memory({data: [
+								{id: 1, src: "b.jpg", headerText: "x\",_a:(window.__carouselMarker=1),b:\"", footerText: "y"}
+							]})
+						}, node);
+						carousel.startup();
+						setTimeout(d.getTestCallback(function(){
+							var items = carousel.getChildren()[0].getChildren();
+							runner.assertEqual(0, window.__carouselMarker);
+							runner.assertEqual("x\",_a:(window.__carouselMarker=1),b:\"", items[0].headerText);
+							carousel.destroyRecursive();
+						}), 500);
+						return d;
 					}
 				]);
 				runner.run();
@@ -113,5 +156,6 @@
 			</div>
 		</div>
 	</div>
+	<div id="baz" data-dojo-type="dojox/mobile/View"></div>
 </body>
 </html>
