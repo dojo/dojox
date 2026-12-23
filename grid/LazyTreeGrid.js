@@ -6,6 +6,7 @@ define([
 	"dojo/_base/array",
 	"dojo/query",
 	"dojo/parser",
+	"dojo/dom-attr",
 	"dojo/dom-construct",
 	"dojo/dom-class",
 	"dojo/dom-style",
@@ -26,7 +27,7 @@ define([
 	"./DataSelection",
 	"./util",
 	"dojo/string"
-], function(dojo, declare, lang, event, array, query, parser, domConstruct,
+], function(dojo, declare, lang, event, array, query, parser, domAttr, domConstruct,
 	domClass, domStyle, domGeometry, dom, keys, template, _widget, _templatedMixin,
 	TreeGrid, _Builder, _View, _Layout, TreeCell, _RowManager, _FocusManager, _EditManager, DataSelection, util, string){
 		
@@ -64,7 +65,7 @@ var _LazyExpando = declare("dojox.grid._LazyExpando", [_widget, _templatedMixin]
 		var g = this.grid, state;
 		if(item && g.treeModel.mayHaveChildren(item)){
 			state = g._treeCache.items[this.rowIdx].opened;
-			this.expandoInner.innerHTML = state ? "-" : "+";
+			domAttr.set(this.expandoInner, "textContent", state ? "-" : "+");
 			domClass.toggle(this.domNode, "dojoxGridExpandoOpened", state);
 			this.domNode.parentNode.setAttribute("aria-expanded", state);
 		}else{

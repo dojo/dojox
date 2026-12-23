@@ -18,9 +18,12 @@ define([
 	"dojo/_base/html",
 	"./_Builder",
 	"dojo/dnd/Avatar",
-	"dojo/dnd/Manager"
+	"dojo/dnd/Manager",
+	"dojo/dom-attr",
+	"dojo/dom-construct"
 ], function(dojo, dijit, dojox, declare, array, lang, connect, has, query,
-	win, template, Source, _Widget, _TemplatedMixin, metrics, util, html, _Builder, Avatar, Manager){
+	win, template, Source, _Widget, _TemplatedMixin, metrics, util, html, _Builder, Avatar, Manager,
+	domAttr, domConstruct){
 
 	// a private function
 	var getStyleText = function(inNode, inStyleText){
@@ -159,7 +162,7 @@ define([
 						}
 						dojo.destroy(n);
 					}else{
-						n.innerHTML = "";
+						domConstruct.empty(n);
 					}
 				}
 			}, this);
@@ -432,7 +435,7 @@ define([
 		},
 
 		renderHeader: function(){
-			this.headerContentNode.innerHTML = this.header.generateHtml(this._getHeaderContent);
+			domAttr.set(this.headerContentNode, "innerHTML", this.header.generateHtml(this._getHeaderContent));
 			if(this.flexCells){
 				this.contentWidth = this.getContentWidth();
 				this.headerContentNode.firstChild.style.width = this.contentWidth;
@@ -629,7 +632,7 @@ define([
 		},
 
 		buildRowContent: function(inRowIndex, inRowNode){
-			inRowNode.innerHTML = this.content.generateHtml(inRowIndex, inRowIndex);
+			domAttr.set(inRowNode, "innerHTML", this.content.generateHtml(inRowIndex, inRowIndex));
 			if(this.flexCells && this.contentWidth){
 				// FIXME: accessing firstChild here breaks encapsulation
 				inRowNode.firstChild.style.width = this.contentWidth;
