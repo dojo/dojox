@@ -16,7 +16,15 @@ dojo.declare(
 
 		initialize: function(){
 
-			this.store = dojo.fromJson(dojo.cookie(this.cookieName)) || {};
+			// the cookie is attacker-controllable, so it must be parsed as
+			// data and never evaluated
+			var store;
+			try{
+				store = JSON.parse(dojo.cookie(this.cookieName));
+			}catch(e){
+				store = null;
+			}
+			this.store = (store && typeof store == "object") ? store : {};
 
 			this.initialized = true;
 			dojox.storage.manager.loaded();
@@ -62,7 +70,14 @@ dojo.declare(
 			// get our full key name, which is namespace + key
 			key = this.getFullKey(key, namespace);
 
-			return this.store[key] ? dojo.fromJson(this.store[key]) : null;
+			if(!this.store[key]){
+				return null;
+			}
+			try{
+				return JSON.parse(this.store[key]);
+			}catch(e){
+				return null;
+			}
 		},
 
 		getKeys: function(/*string?*/ namespace){ /*Array*/

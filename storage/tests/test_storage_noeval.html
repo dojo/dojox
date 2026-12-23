@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html>
+	<head>
+		<title>dojox.storage: stored data is parsed, not evaluated</title>
+
+		<script type="text/javascript" src="../../../dojo/dojo.js" data-dojo-config="isDebug: true"></script>
+
+		<script type="text/javascript">
+			dojo.require("doh.runner");
+			dojo.require("dojo.cookie");
+			dojo.require("dojox.storage.CookieStorageProvider");
+			dojo.require("dojox.storage.BehaviorStorageProvider");
+			dojo.require("dojox.storage.WhatWGStorageProvider");
+
+			dojo.addOnLoad(function(){
+				var cookieName = "dojoxStorageCookie";
+				var evil = "(window.__storageMarker.push(1),{})";
+
+				function newCookieProvider(){
+					var p = new dojox.storage.CookieStorageProvider();
+					p.initialize();
+					return p;
+				}
+
+				doh.register("dojox.storage.noeval", [
+					{
+						name: "cookie_craftedCookieNotEvaluated",
+						setUp: function(){
+							window.__storageMarker = [];
+						},
+						runTest: function(t){
+							dojo.cookie(cookieName, evil);
+							var p = newCookieProvider();
+							t.is(0, window.__storageMarker.length, "cookie was evaluated");
+							t.is([], p.getKeys());
+							t.is(true, p.initialized);
+						},
+						tearDown: function(){
+							dojo.cookie(cookieName, null, {expires: -1});
+							delete window.__storageMarker;
+						}
+					},
+					{
+						name: "cookie_nonObjectCookieIgnored",
+						runTest: function(t){
+							dojo.cookie(cookieName, "5");
+							var p = newCookieProvider();
+							t.is([], p.getKeys());
+							p.put("k", "v");
+							t.is("v", p.get("k"));
+						},
+						tearDown: function(){
+							dojo.cookie(cookieName, null, {expires: -1});
+						}
+					},
+					{
+						name: "cookie_craftedValueNotEvaluated",
+						setUp: function(){
+							window.__storageMarker = [];
+						},
+						runTest: function(t){
+							var p = new dojox.storage.CookieStorageProvider();
+							p.initialize();
+							p.store["__" + p.DEFAULT_NAMESPACE + "_k"] = evil;
+							t.is(null, p.get("k"));
+							t.is(0, window.__storageMarker.length, "stored value was evaluated");
+						},
+						tearDown: function(){
+							delete window.__storageMarker;
+						}
+					},
+					{
+						name: "cookie_writtenValuesStillReadBack",
+						runTest: function(t){
+							dojo.cookie(cookieName, null, {expires: -1});
+							var value = {a: [1, "two", null, true], b: {c: "quote\" and \\ slash"}};
+							var p = newCookieProvider();
+							p.put("obj", value);
+							p.put("str", "plain string");
+							p.put("num", 42);
+							// a fresh provider has to read what the writer stored in the cookie
+							var q = newCookieProvider();
+							t.is(value, q.get("obj"));
+							t.is("plain string", q.get("str"));
+							t.is(42, q.get("num"));
+							t.is(null, q.get("missing"));
+						},
+						tearDown: function(){
+							dojo.cookie(cookieName, null, {expires: -1});
+						}
+					},
+					{
+						name: "behavior_craftedValueNotEvaluated",
+						setUp: function(){
+							window.__storageMarker = [];
+						},
+						runTest: function(t){
+							var attrs = {};
+							var p = new dojox.storage.BehaviorStorageProvider();
+							p.store = {
+								getAttribute: function(k){ return attrs[k]; }
+							};
+							attrs[p.getFullKey("k", p.DEFAULT_NAMESPACE)] = "(window.__storageMarker.push(1),1)";
+							attrs[p.getFullKey("ok", p.DEFAULT_NAMESPACE)] = dojo.toJson({x: [1, "y"]});
+							t.is(null, p.get("k"));
+							t.is(0, window.__storageMarker.length, "stored value was evaluated");
+							t.is({x: [1, "y"]}, p.get("ok"));
+						},
+						tearDown: function(){
+							delete window.__storageMarker;
+						}
+					},
+					{
+						name: "whatwg_craftedValueNotEvaluated",
+						setUp: function(){
+							window.__storageMarker = [];
+							this._oldGlobalStorage = window.globalStorage;
+						},
+						runTest: function(t){
+							var items = {};
+							var domain = location.hostname;
+							window.globalStorage = {};
+							window.globalStorage[domain] = {
+								getItem: function(k){ return items[k] ? {value: items[k]} : null; }
+							};
+							var p = new dojox.storage.WhatWGStorageProvider();
+							p._domain = domain;
+							items[p.getFullKey("k", p.DEFAULT_NAMESPACE)] = "(window.__storageMarker.push(1),1)";
+							items[p.getFullKey("ok", p.DEFAULT_NAMESPACE)] = dojo.toJson({x: [1, "y"]});
+							items[p.getFullKey("s", p.DEFAULT_NAMESPACE)] = "string:hello";
+							t.is(null, p.get("k"));
+							t.is(0, window.__storageMarker.length, "stored value was evaluated");
+							t.is({x: [1, "y"]}, p.get("ok"));
+							t.is("hello", p.get("s"));
+						},
+						tearDown: function(){
+							if(this._oldGlobalStorage === undefined){
+								delete window.globalStorage;
+							}else{
+								window.globalStorage = this._oldGlobalStorage;
+							}
+							delete window.__storageMarker;
+						}
+					}
+				]);
+				doh.run();
+			});
+		</script>
+	</head>
+	<body>
+		<h1>dojox.storage: stored data is parsed, not evaluated</h1>
+	</body>
+</html>

@@ -123,7 +123,11 @@ if(dojo.gears.available){
 				if(dojo.isString(results) && (/^string:/.test(results))){
 					results = results.substring("string:".length);
 				}else{
-					results = dojo.fromJson(results);
+					try{
+						results = JSON.parse(results);
+					}catch(e){
+						results = null;
+					}
 				}
 				
 				return results;
@@ -283,7 +287,11 @@ if(dojo.gears.available){
 						if(dojo.isString(result) && (/^string:/.test(result))){
 							results[i] = result.substring("string:".length);
 						}else{
-							results[i] = dojo.fromJson(result);
+							try{
+								results[i] = JSON.parse(result);
+							}catch(e){
+								results[i] = null;
+							}
 						}
 					}
 				}
