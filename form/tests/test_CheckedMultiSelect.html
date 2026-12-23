@@ -171,6 +171,46 @@
 								t.is(form.ms1, ["TN"], "form is set properly");
 								t.is(form.ms4, ["AL", "CA"], "form is set properly");
 							},
+							function test_optionDisabledNotEvaluated(t){
+								// non-boolean flags from untrusted option data must not reach the parser
+								window.__cmsMarker = [];
+								var w = new CheckedMultiSelect({
+									multiple: true,
+									options: [
+										{value: "a", label: "A", disabled: "false, label:(window.__cmsMarker.push(1),1)"},
+										{value: "b", label: "B", readOnly: "false, label:(window.__cmsMarker.push(2),1)"}
+									]
+								});
+								w.placeAt(document.body);
+								w.startup();
+								t.is(0, window.__cmsMarker.length, "option flags were not evaluated");
+								var items = w._getChildren();
+								t.is(2, items.length);
+								t.is(true, items[0].get("disabled") === true, "string disabled coerced to boolean");
+								t.is(true, items[1].get("readOnly") === true, "string readOnly coerced to boolean");
+								w.destroyRecursive();
+								delete window.__cmsMarker;
+							},
+							function test_optionDisabledReadOnlyBooleans(t){
+								var w = new CheckedMultiSelect({
+									multiple: true,
+									options: [
+										{value: "a", label: "A", disabled: true},
+										{value: "b", label: "B", readOnly: true},
+										{value: "c", label: "C"}
+									]
+								});
+								w.placeAt(document.body);
+								w.startup();
+								var items = w._getChildren();
+								t.is(true, items[0].checkBox.get("disabled"));
+								t.is(false, items[0].checkBox.get("readOnly"));
+								t.is(false, items[1].checkBox.get("disabled"));
+								t.is(true, items[1].checkBox.get("readOnly"));
+								t.is(false, items[2].checkBox.get("disabled"));
+								t.is(false, items[2].checkBox.get("readOnly"));
+								w.destroyRecursive();
+							},
 							{
 								name: "test_performance_single",
 								testType: testType,
