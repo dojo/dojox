@@ -10,6 +10,7 @@ dojox.grid.cells.TreeCell = {
 	formatAggregate: function(inItem, level, inRowIndexes){
 		var f, g=this.grid, i=g.edit.info,
 			d=g.aggregator ? g.aggregator.getForCell(this, level, inItem, level === this.level ? "cnt" : this.parentCell.aggregate) : (this.value || this.defaultValue);
+		// Match cells/_base.js format() and cells/dijit.js _unescapeHTML().
 		if(d && d.replace && g.escapeHTMLInData){
 			d = d.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 		}
@@ -23,6 +24,7 @@ dojox.grid.cells.TreeCell = {
 	formatIndexes: function(inRowIndexes, inItem){
 		var f, g=this.grid, i=g.edit.info,
 			d=this.get ? this.get(inRowIndexes[0], inItem, inRowIndexes) : (this.value || this.defaultValue);
+		// Match cells/_base.js format() and cells/dijit.js _unescapeHTML().
 		if(d && d.replace && g.escapeHTMLInData){
 			d = d.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 		}

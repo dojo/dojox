@@ -257,6 +257,7 @@ var LazyTreeCell = lang.mixin(lang.clone(TreeCell), {
 	formatIndexes: function(rowIndex, item, level){
 		var info = this.grid.edit.info,
 			d = this.get ? this.get(rowIndex, item) : (this.value || this.defaultValue);
+		// Match cells/_base.js format() and cells/dijit.js _unescapeHTML().
 		if(d && d.replace && this.grid.escapeHTMLInData){
 			d = d.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 		}
