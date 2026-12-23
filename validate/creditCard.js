@@ -75,8 +75,11 @@ validate.isValidCreditCardNumber = function(value, ccType){
 
 	var cardinfo = validate._cardInfo, results = [];
 	if(ccType){
-		var expr = '^' + cardinfo[ccType.toLowerCase()] + '$';
-		return expr ? !!value.match(expr) : false; // boolean
+		ccType = ccType.toLowerCase();
+		if(!Object.prototype.hasOwnProperty.call(cardinfo, ccType)){
+			return false; // unknown card type
+		}
+		return !!value.match('^' + cardinfo[ccType] + '$'); // boolean
 	}
 
 	for(var p in cardinfo){
