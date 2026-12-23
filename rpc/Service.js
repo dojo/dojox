@@ -30,6 +30,11 @@ dojo.declare("dojox.rpc.Service", null, {
  			for(var serviceName in self._smd.services){
 				var pieces = serviceName.split("."); // handle "namespaced" services by breaking apart by .
 				var current = self;
+				for(var i=0; i< pieces.length; i++){
+					if(pieces[i] == "__proto__" || pieces[i] == "constructor" || pieces[i] == "prototype"){
+						throw new Error("Invalid service name: " + serviceName);
+					}
+				}
 				for(var i=0; i< pieces.length-1; i++){
 					// create or reuse each object as we go down the chain
 					current = current[pieces[i]] || (current[pieces[i]] = {});

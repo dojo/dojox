@@ -723,3 +723,28 @@ doh.register("dojox.rpc.tests.jsonRpcForcedError", [
 			}
 		}
 ]);
+
+doh.register("dojox.rpc.tests.serviceNames",
+	[
+		function rejectsPrototypeNames(t){
+			var names = ["__proto__.dojoxRpcMarker", "constructor.prototype.dojoxRpcMarker", "a.__proto__.dojoxRpcMarker"];
+			try{
+				for(var i = 0; i < names.length; i++){
+					var services = {};
+					services[names[i]] = { transport: "POST", envelope: "URL", target: "x", parameters: [] };
+					t.assertError(Error, dojox.rpc, "Service", [{ serviceUrl: "x", services: services }]);
+					t.f("dojoxRpcMarker" in {});
+					t.f("dojoxRpcMarker" in dojox.rpc.Service.prototype);
+				}
+			}finally{
+				delete Object.prototype.dojoxRpcMarker;
+				delete dojox.rpc.Service.prototype.dojoxRpcMarker;
+			}
+		},
+		function allowsNamespacedNames(t){
+			var svc = new dojox.rpc.Service({ services: {
+				"ns.method": { transport: "POST", envelope: "URL", target: "x", parameters: [] }
+			}});
+			t.is("function", typeof svc.ns.method);
+		}
+]);
