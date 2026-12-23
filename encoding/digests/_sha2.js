@@ -27,7 +27,7 @@ define([], function () {
 
 			//	prepare the key
 			var wa = _sha.toWord(key);
-			if(wa.length > 16){
+			if(wa.length > _blockSize / 32){
 				wa = _sha.digest(wa, key.length * 8, _hash, _keyLength);
 			}
 
