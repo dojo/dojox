@@ -322,41 +322,94 @@ doh.register("dojox.json.tests.query",
 		},
 		{
 			name: "safeEval: Illegal Eval",
-			runTest: function(t) {
-				try {
-					var result = dojo.toJson(dojox.json.query("$.store.book[?(push(5))]",dojox.json.tests.testData));
-					console.log("Illegal eval permitted");
-					doh.e("Illegal eval was permitted");
-				} catch(e) {
-					console.log("Eval properly blocked", e);
-				}
+			runTest: function(t){
+				t.assertError(Error, dojox.json, "query", ["$.store.book[?(push(5))]", dojox.json.tests.testData]);
 			}
 		},
 		{
 			name: "safeEval: Illegal Eval 2",
-			runTest: function(t) {
-				try {
-					var result = dojo.toJson(dojox.json.query("$.store.book[?(new Danger)]",dojox.json.tests.testData ));
-					console.log("Illegal eval permitted");
-					doh.e("Illegal eval was permitted");
-				} catch(e) {
-					console.log("Eval properly blocked", e);
-				}
+			runTest: function(t){
+				t.assertError(Error, dojox.json, "query", ["$.store.book[?(new Danger)]", dojox.json.tests.testData]);
 			}
 		},
 		{
 			name: "safeEval: Illegal Eval 3",
-			runTest: function(t) {
-				try {
-					var result = dojo.toJson(dojox.json.query("$.store.book[?(@+=2)]",dojox.json.tests.testData));
-					console.log("Illegal eval permitted");
-					doh.e("Illegal eval was permitted");
-				} catch(e) {
-					console.log("Eval properly blocked", e);
-				}
+			runTest: function(t){
+				t.assertError(Error, dojox.json, "query", ["$.store.book[?(@+=2)]", dojox.json.tests.testData]);
+			}
+		},
+		{
+			name: "safeEval: Illegal call()",
+			runTest: function(t){
+				t.assertError(Error, dojox.json, "query", ["$.store.book[?@.constructor.constructor(\"window.__queryMarker=1\").call()]", dojox.json.tests.testData]);
+			}
+		},
+		{
+			name: "safeEval: Illegal apply()",
+			runTest: function(t){
+				t.assertError(Error, dojox.json, "query", ["$.store.book[?@.constructor.constructor(\"window.__queryMarker=1\").apply()]", dojox.json.tests.testData]);
+			}
+		},
+		{
+			name: "safeEval: Illegal bind()",
+			runTest: function(t){
+				t.assertError(Error, dojox.json, "query", ["$.store.book[?@.constructor.constructor(\"window.__queryMarker=1\").bind()()]", dojox.json.tests.testData]);
+			}
+		},
+		{
+			name: "safeEval: Illegal constructor",
+			runTest: function(t){
+				t.assertError(Error, dojox.json, "query", ["$.store.book[?@.constructor.constructor]", dojox.json.tests.testData]);
+			}
+		},
+		{
+			name: "safeEval: Illegal __proto__",
+			runTest: function(t){
+				t.assertError(Error, dojox.json, "query", ["$.store.book[?@.__proto__]", dojox.json.tests.testData]);
+			}
+		},
+		{
+			name: "safeEval: Illegal prototype",
+			runTest: function(t){
+				t.assertError(Error, dojox.json, "query", ["$.store.bicycle[?@.constructor.prototype]", dojox.json.tests.testData]);
+			}
+		},
+		{
+			name: "safeEval: Illegal string indexed constructor",
+			runTest: function(t){
+				t.assertError(Error, dojox.json, "query", ["$.store.book[?@[\"constructor\"]]", dojox.json.tests.testData]);
+			}
+		},
+		{
+			name: "safeEval: Illegal string indexed escaped constructor",
+			runTest: function(t){
+				t.assertError(Error, dojox.json, "query", ["$.store.book[?@[\"constr\\u0075ctor\"]]", dojox.json.tests.testData]);
+			}
+		},
+		{
+			name: "safeEval: Illegal string assembled constructor",
+			runTest: function(t){
+				t.assertError(Error, dojox.json, "query", ["$.store.book[?@[\"constr\"+\"uctor\"]]", dojox.json.tests.testData]);
+			}
+		},
+		{
+			name: "safeEval: Illegal Eval does not run code",
+			runTest: function(t){
+				delete window.__queryMarker;
+				try{
+					dojox.json.query("$.store.book[?@.constructor.constructor(\"window.__queryMarker=1\").call()]", dojox.json.tests.testData);
+				}catch(e){}
+				t.is("undefined", typeof window.__queryMarker);
+				delete window.__queryMarker;
+			}
+		},
+		{
+			name: "safeEval: names containing a blocked word are allowed",
+			runTest: function(t){
+				var result = dojox.json.query("$[?(@.callback=='x')]", [{callback:"x"},{callback:"y"}]);
+				t.is(1, result.length);
 			}
 		}
-
 	]
 );
 function performanceTest(){
