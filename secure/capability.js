@@ -35,13 +35,51 @@ dojox.secure.capability = {
 		if(script.match(/\/\*@cc_on/)){
 			throw new Error("Conditional compilation token is not allowed");
 		}
-		script = script.replace(/\\["'\\\/bfnrtu]/g, '@'). // borrows some tricks from json.js
-			// now clear line comments, block comments, regular expressions, and strings.
-			// By doing it all at once, the regular expression uses left to right parsing, and the most
-			// left token is read first. It is also more compact.
-			replace(/\/\/.*|\/\*[\w\W]*?\*\/|("[^"]*")|('[^']*')/g,function(t) {
-				return t.match(/^\/\/|^\/\*/) ? ' ' : '0'; // comments are replaced with a space, strings and regex are replaced with a single safe token (0)
-			}).
+		// now clear line comments, block comments, and strings, reading string escapes. By doing it all at once,
+		// the regular expression uses left to right parsing, and the most left token is read first. Division
+		// is told apart from a regular expression literal by the token before the slash; division is replaced
+		// with a multiplication, and a regular expression literal is rejected since it can not be told apart from
+		// a string or comment by this scan.
+		var afterOperand = false;
+		var previous = "";
+		var parens = []; // for each open parenthesis, whether it belongs to if, while, for or with, after which a slash starts a regular expression
+		var notOperands = /^(return|typeof|void|delete|in|instanceof|of|new|case|throw|else|do|yield|await)$/;
+		script = script.replace(/\/\/.*|\/\*[\w\W]*?\*\/|"(?:[^"\\\n]|\\[\w\W])*"|'(?:[^'\\\n]|\\[\w\W])*'|[\w\$]+|\+\+|--|[\)\]]|\/|[^\s\w\$]/g,function(t) {
+			var c = t.charAt(0);
+			if(t.match(/^\/[\/*]/)){
+				return /[\n\r\u2028\u2029]/.test(t) ? '\n' : ' '; // comments are replaced with a space (or a newline if they contain one)
+			}
+			if(c == '/'){
+				if(!afterOperand){
+					throw new Error("Regular expressions are not allowed");
+				}
+				afterOperand = false;
+				return '*'; // division is replaced with a multiplication
+			}
+			if(c == '"' || c == "'"){
+				if(t.length > 1){
+					afterOperand = true;
+					return '0'; // strings are replaced with a single safe token (0)
+				}
+			}
+			if(t == '('){
+				parens.push(/^(if|while|for|with)$/.test(previous));
+			}
+			if(t != '++' && t != '--'){ // postfix operators leave the state unchanged
+				afterOperand = /^[\w\$]/.test(t) ? !notOperands.test(t) : t == ']' || (t == ')' && !parens.pop());
+			}
+			previous = t;
+			return t;
+		});
+		if(script.match(/[^\x00-\x7f]/)){
+			// non-ASCII whitespace and line terminators are not told apart from identifier characters by this scan
+			throw new Error("Non-ASCII characters outside of strings and comments are not allowed");
+		}
+		if(script.match(/[\\`]|<!--|(^|[\n\r\u2028\u2029])[ \t]*-->/)){
+			// escape sequences outside of strings, template literals, and HTML-style comments (which eval treats as comments) can hide code from this scan
+			throw new Error("Escape sequences outside of strings, template literals and HTML-style comments are not allowed");
+		}
+		script = script.
 			replace(/\.\s*([a-z\$_A-Z][\w\$_]*)|([;,{])\s*([a-z\$_A-Z][\w\$_]*\s*):/g,function(t,prop,prefix,key) {
 				// find all the dot property references, all the object literal keys, and labels
 				prop = prop || key;
@@ -110,7 +148,7 @@ dojox.secure.capability = {
 			}
 			block.replace(/(\W|^)(var) ([ \t,_\w\$]+)/g,parseVars); // and vars declare variables
 			// FIXME: Give named functions #name syntax so they can be detected as vars in outer scopes (but be careful of nesting)
-			return (a || '') + (b || '') + "#" + (blocks.push(outerRefs)-1); // return a block reference so the outer block can fetch it
+			return (a || '') + (b || '') + "#" + (blocks.push(outerRefs)-1) + " "; // return a block reference so the outer block can fetch it
 		}
 		do {
 			// get all the blocks, starting with inside and moving out, capturing the parameters of functions and catchs as variables along the way

@@ -5,8 +5,8 @@ define([
 	"dojox/io/xhrPlugins",
 	"dojox/io/windowName",
 	"dojox/io/httpParse",
-	"dojox/secure/capability"
-], function(dojo, json, xhr, xhrPlugins, windowName, httpParse, capability){
+	"dojox/secure/fromJson"
+], function(dojo, json, xhr, xhrPlugins, windowName, httpParse){
 dojo.getObject("io.xhrWindowNamePlugin", true, dojox);
 
 dojox.io.xhrWindowNamePlugin = function(/*String*/url, /*Function?*/httpAdapter, /*Boolean?*/trusted){
@@ -40,11 +40,8 @@ dojox.io.xhrWindowNamePlugin = function(/*String*/url, /*Function?*/httpAdapter,
 				};
 				// use the XHR content handlers for handling
 				if(ioArgs.handleAs == 'json'){
-					// use a secure json verifier, using object capability validator for now
-					if(!trusted){
-						capability.validate(result,["Date"],{});
-					}
-					return dojo.fromJson(result);
+					// untrusted responses are parsed with a JSON parser that does not evaluate its input
+					return trusted ? dojo.fromJson(result) : dojox.secure.fromJson(result);
 				}
 				return dojo._contentHandlers[ioArgs.handleAs || "text"]({responseText:result});
 			});
