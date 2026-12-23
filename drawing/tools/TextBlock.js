@@ -19,6 +19,13 @@ function(dojo, dijit, oo, registry, StencilText){
 		}
 	});
 	
+	var escapeHtml = function(/*String*/str){
+		// summary:
+		//		Escapes plain text so it can be assigned to innerHTML
+		//		without being parsed as markup.
+		return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+	};
+
 	var TextBlock = oo.declare(
 		// TODO - disable zoom while showing?
 
@@ -212,7 +219,7 @@ StencilData: {
 				});
 				// FIXME:
 				// In Safari, if the txt ends with '&' it gets stripped
-				conEdit.innerHTML = txt || "";
+				conEdit.innerHTML = escapeHtml(txt || "");
 				
 				return conEdit; //HTMLNode
 			},
@@ -496,6 +503,11 @@ StencilData: {
 				//		then measured.
 
 				var r = "(<br\\s*/*>)|(\\n)|(\\r)";
+				// the text is plain text and is escaped before it is
+				// measured as HTML; line breaks are the only markup used
+				var brHtml = function(s){
+					return dojo.map(s.split(/<br\s*\/*>|\n|\r/i), escapeHtml).join("<br/>");
+				};
 				this.showParent({width:width || "auto", height:"auto"});
 				this.createTextField(str);
 				var txt = "";
@@ -503,12 +515,12 @@ StencilData: {
 				el.innerHTML = "X";
 				var h = dojo.marginBox(el).h;
 				
-				el.innerHTML = str;
+				el.innerHTML = escapeHtml(str);
 				
 				if(!width || new RegExp(r, "gi").test(str)){
 					// has line breaks in text
 					txt = str.replace(new RegExp(r, "gi"), "\n");
-					el.innerHTML = str.replace(new RegExp(r, "gi"), "<br/>");
+					el.innerHTML = brHtml(str);
 				
 				}else if(dojo.marginBox(el).h == h){
 					// one line
@@ -522,11 +534,11 @@ StencilData: {
 					el.innerHTML = "";
 					while(ar.length){
 						var word = ar.shift();
-						el.innerHTML += word+" "; //urk, always an extra space
+						el.innerHTML += escapeHtml(word)+" "; //urk, always an extra space
 						if(dojo.marginBox(el).h > h){
 							line++;
 							strAr[line] = [];
-							el.innerHTML = word+" ";
+							el.innerHTML = escapeHtml(word)+" ";
 						}
 						strAr[line].push(word)
 					}
@@ -537,7 +549,7 @@ StencilData: {
 					txt = strAr.join("\n");
 					
 					// get the resultant height
-					el.innerHTML = txt.replace("\n", "<br/>");
+					el.innerHTML = escapeHtml(txt).replace("\n", "<br/>");
 					
 				}
 				

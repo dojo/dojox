@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta http-equiv="Content-type" content="text/html; charset=utf-8"/>
+	<title>dojox.drawing TextBlock imported text tests</title>
+	<style type="text/css">
+		.drawing{
+			width:600px;
+			height:300px;
+		}
+	</style>
+	<script type="text/javascript" src="../../../../dojo/dojo.js" data-dojo-config="async: true, parseOnLoad: false"></script>
+	<script type="text/javascript">
+		require([
+			"doh/runner",
+			"dojo/parser",
+			"dojox/drawing",
+			"dojox/drawing/tools/TextBlock",
+			"dojo/domReady!"
+		], function(runner, parser){
+
+			var markup = '<img src="x" onerror="window.__drawMarker=1">';
+			var drawing;
+
+			function stencilTexts(){
+				var out = [];
+				for(var id in drawing.stencils.stencils){
+					out.push(drawing.stencils.stencils[id].getText());
+				}
+				return out;
+			}
+
+
+			function checkNoElements(){
+				runner.assertEqual(0, window.__drawMarker);
+				runner.assertEqual(0, document.querySelectorAll("img").length);
+			}
+
+			runner.register("dojox.drawing.tests.doh.TextBlockTests", [
+				{
+					name: "setup",
+					timeout: 10000,
+					runTest: function(){
+						var d = new runner.Deferred();
+						parser.parse();
+						drawing = window.textDrawing;
+						dojo.connect(drawing, "onSurfaceReady", d.getTestCallback(function(){}));
+						return d;
+					}
+				},
+				{
+					name: "importedMarkupIsNotParsed",
+					timeout: 5000,
+					runTest: function(){
+						var d = new runner.Deferred();
+						window.__drawMarker = 0;
+						drawing.importer([{type: "textBlock", data: {x: 50, y: 50, text: markup, width: "auto"}}]);
+						setTimeout(d.getTestCallback(function(){
+							checkNoElements();
+							runner.assertEqual([markup], stencilTexts());
+						}), 500);
+						return d;
+					}
+				},
+				{
+					name: "importedEntityEncodedMarkupIsNotParsed",
+					timeout: 5000,
+					runTest: function(){
+						var d = new runner.Deferred();
+						window.__drawMarker = 0;
+						drawing.removeAll();
+						drawing.importer([{type: "textBlock", data: {x: 50, y: 100, text: markup.replace(/</g, "&lt;").replace(/>/g, "&gt;"), width: "auto"}}]);
+						setTimeout(d.getTestCallback(function(){
+							checkNoElements();
+						}), 500);
+						return d;
+					}
+				},
+				{
+					name: "editFieldDoesNotParseText",
+					timeout: 5000,
+					runTest: function(){
+						var d = new runner.Deferred();
+						window.__drawMarker = 0;
+						drawing.removeAll();
+						drawing.importer([{type: "textBlock", data: {x: 50, y: 50, text: markup, width: "auto", editMode: true}}]);
+						setTimeout(d.getTestCallback(function(){
+							checkNoElements();
+							var edit = document.getElementById("conEdit");
+							runner.assertTrue(!!edit);
+							runner.assertEqual(markup, edit.textContent);
+							drawing.removeAll();
+						}), 500);
+						return d;
+					}
+				},
+				{
+					name: "lineBreaksAndSpacesStillMeasured",
+					timeout: 5000,
+					runTest: function(){
+						var d = new runner.Deferred();
+						drawing.removeAll();
+						drawing.importer([
+							{type: "textBlock", data: {x: 50, y: 50, text: "one", width: "auto"}},
+							{type: "textBlock", data: {x: 50, y: 150, text: "one<br>two\nthree", width: "auto"}}
+						]);
+						setTimeout(d.getTestCallback(function(){
+							runner.assertEqual(["one", "one<br>two\nthree"], stencilTexts());
+							var items = drawing.exporter();
+							runner.assertEqual(2, items.length);
+							runner.assertTrue(items[1].height > items[0].height);
+						}), 500);
+						return d;
+					}
+				}
+			]);
+			runner.run();
+		});
+	</script>
+</head>
+<body>
+	<div id="conEdit" contenteditable="true"></div>
+	<div dojoType="dojox.drawing.Drawing" id="drawingNode" data-dojo-id="textDrawing" class="drawing"></div>
+</body>
+</html>
