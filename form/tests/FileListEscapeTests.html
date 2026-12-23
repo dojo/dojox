@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta http-equiv="Content-type" content="text/html; charset=utf-8"/>
+	<title>dojox/form/uploader/FileList escaping tests</title>
+	<script type="text/javascript" src="../../../dojo/dojo.js" data-dojo-config="async: true"></script>
+	<script type="text/javascript">
+		require([
+			"doh/runner",
+			"dojo/dom-construct",
+			"dojox/form/uploader/FileList"
+		], function(runner, domConstruct, FileList){
+
+			var imgName = '<img src="data:,x">.txt';
+			var imgExt = 'name.<img src="data:,x">';
+
+			function makeList(){
+				var list = new FileList({}, domConstruct.create("div", {}, document.body));
+				list.startup();
+				return list;
+			}
+
+			function fileRow(list, file){
+				list._onUploaderChange([file]);
+				return list.listNode.rows[list.listNode.rows.length - 1];
+			}
+
+			doh.register("dojox.form.tests.FileListEscapeTests", [
+				{
+					name: "fileNameIsNotRenderedAsHtml",
+					runTest: function(){
+						var list = makeList();
+						try{
+							var row = fileRow(list, {name: imgName, size: 10});
+							runner.assertEqual(0, row.querySelectorAll("img").length);
+							runner.assertEqual(imgName, row.querySelector(".dojoxUploaderFileName").textContent);
+						}finally{
+							list.destroyRecursive();
+						}
+					}
+				},
+				{
+					name: "fileExtensionIsNotRenderedAsHtml",
+					runTest: function(){
+						var list = makeList();
+						try{
+							var row = fileRow(list, {name: imgExt, size: 10});
+							runner.assertEqual(0, row.querySelectorAll("img").length);
+							runner.assertEqual(list.getFileType(imgExt), row.querySelector(".dojoxUploaderIcon").textContent);
+						}finally{
+							list.destroyRecursive();
+						}
+					}
+				},
+				{
+					name: "plainFileNameStillShown",
+					runTest: function(){
+						var list = makeList();
+						try{
+							var row = fileRow(list, {name: "a & b.txt", size: 10});
+							runner.assertEqual("a & b.txt", row.querySelector(".dojoxUploaderFileName").textContent);
+							runner.assertEqual("TXT", row.querySelector(".dojoxUploaderIcon").textContent);
+						}finally{
+							list.destroyRecursive();
+						}
+					}
+				}
+			]);
+			runner.run();
+		});
+	</script>
+</head>
+<body>
+</body>
+</html>

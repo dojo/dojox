@@ -5,10 +5,11 @@ define([
 	"dojo/_base/declare",
 	"dojo/_base/lang",
 	"dojo/_base/array",
+	"dojo/string",
 	"dijit/_base/manager",
 	"dojox/form/uploader/_Base",
 	"dojo/text!../resources/UploaderFileList.html"
-],function(fx, domStyle, domClass, declare, lang, arrayUtil, manager, Base, template){
+],function(fx, domStyle, domClass, declare, lang, arrayUtil, string, manager, Base, template){
 
 return declare("dojox.form.uploader.FileList", Base, {
 	// summary:
@@ -170,11 +171,11 @@ return declare("dojox.form.uploader.FileList", Base, {
 
 		c = r.insertCell(-1);
 		domClass.add(c, "dojoxUploaderIcon");
-		c.innerHTML = type;
+		c.innerHTML = string.escape(String(type));
 
 		c = r.insertCell(-1);
 		domClass.add(c, "dojoxUploaderFileName");
-		c.innerHTML = name;
+		c.innerHTML = string.escape(String(name));
 		if(this._fileSizeAvail){
 			c = r.insertCell(-1);
 			domClass.add(c, "dojoxUploaderSize");
