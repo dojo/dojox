@@ -3,9 +3,15 @@ define([
 	"dojo/_base/lang",
 	"dojo/_base/declare",
 	"dojo/_base/json",
+	"dojo/json",
 	"./Anchor",
 	"./_Plugin"
-], function(dojo){
+], function(dojo, lang, declare, baseJson, json){
+	dojo.getObject("sketch", true, dojox).escapeXml=function(/*String*/ str){
+		// summary:
+		//		Escapes a value for use as XML text or as a double-quoted attribute value.
+		return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+	};
 	dojo.declare("dojox.sketch.AnnotationTool", dojox.sketch._Plugin, {
 		onMouseDown: function(e){
 			this._omd=true;
@@ -243,9 +249,9 @@ define([
 		while((c=cs[i++])){
 			if(c.nodeType==4){ //CDATA
 				if(c.nodeValue.substr(0,11)=='properties:'){
-					this._properties=dojo.fromJson(c.nodeValue.substr(11));
+					this._properties=json.parse(c.nodeValue.substr(11));
 				}else if(c.nodeValue.substr(0,5)=='data:'){
-					this.data=dojo.fromJson(c.nodeValue.substr(5));
+					this.data=json.parse(c.nodeValue.substr(5));
 				}else{
 					console.error('unknown CDATA node in node ',obj);
 				}

@@ -5,7 +5,8 @@ define([
 	"dojo/_base/html",
 	"../gfx",
 	"../xml/DomParser",
-	"./UndoStack"
+	"./UndoStack",
+	"./Annotation"
 ], function(dojo){
 	dojo.experimental("dojox.sketch");
 
@@ -529,7 +530,7 @@ define([
 			+ 'xmlns:dojoxsketch="http://dojotoolkit.org/dojox/sketch" '
 			+ 'width="' + this.size.w + '" height="' + this.size.h + '">'
 			+ '<g>'
-			+ '<image xlink:href="' + this.imageSrc + '" x="0" y="0" width="'
+			+ '<image xlink:href="' + ta.escapeXml(this.imageSrc) + '" x="0" y="0" width="'
 			+ this.size.w + '" height="' + this.size.h + '" />';
 		for(var i=0; i<this.shapes.length; i++){ s+= this.shapes[i].serialize(); }
 		s += '</g></svg>';
