@@ -58,12 +58,15 @@ var formCheckedMultiSelectItem = declare("dojox.form._CheckedMultiSelectItem", [
 			{type: "checkbox", baseClass: "dijitCheckBox"} :
 			{type: "radio", baseClass: "dijitRadio"};
 		// use global disabled/readOnly if set to true, otherwise use per-option setting
+		// (coerced to booleans since they are interpolated into the template's data-dojo-props)
 		if(!this.disabled){
-			this.disabled = this.option.disabled = this.option.disabled||false;
+			this.disabled = this.option.disabled = !!this.option.disabled;
 		}
 		if(!this.readOnly){
-			this.readOnly = this.option.readOnly = this.option.readOnly||false;
+			this.readOnly = this.option.readOnly = !!this.option.readOnly;
 		}
+		this.disabled = !!this.disabled;
+		this.readOnly = !!this.readOnly;
 		this.inherited(arguments);
 	},
 
