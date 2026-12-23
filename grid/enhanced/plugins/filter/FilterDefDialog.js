@@ -533,7 +533,7 @@ var CriteriaBox = declare("dojox.grid.enhanced.plugins.filter.CriteriaBox",[_Wid
 				"&nbsp;<span class='dojoxGridRuleTitleCondition'>",
 				condition,
 				"</span>&nbsp;",
-				value
+				(value === null || typeof value == "undefined") ? "" : string.escape(String(value))
 			);
 			node.title = [column, " ", condition, " ", value].join('');
 		}
