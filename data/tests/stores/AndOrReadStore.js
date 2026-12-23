@@ -3568,6 +3568,237 @@ dojox.data.tests.stores.AndOrReadStore.getTests = function(){
 									});
 				return d;
 			}
+		},
+		{
+			name: "Read API: fetch() numeric comparison operators",
+			runTest: function(t){
+				var store = new dojox.data.AndOrReadStore({data: {identifier: "id", items: [{id: "1", age: 9}, {id: "2", age: 3}, {id: "3", age: "7"}]}});
+				var d = new doh.Deferred();
+				delete dojo.global.__andOrMarker;
+				store.fetch({
+					query: "age>5",
+					onComplete: function(items){
+						try{
+							t.assertEqual("1,3", dojo.map(items, function(i){ return store.getValue(i, "id"); }).join(","));
+							d.callback(true);
+						}catch(e){
+							d.errback(e);
+						}
+					},
+					onError: function(e){
+						d.errback(e);
+					}
+				});
+				return d;
+			}
+		},
+		{
+			name: "Read API: fetch() numeric comparison, <=",
+			runTest: function(t){
+				var store = new dojox.data.AndOrReadStore({data: {identifier: "id", items: [{id: "1", age: 9}, {id: "2", age: 3}, {id: "3", age: "7"}]}});
+				var d = new doh.Deferred();
+				delete dojo.global.__andOrMarker;
+				store.fetch({
+					query: "age<=7",
+					onComplete: function(items){
+						try{
+							t.assertEqual("2,3", dojo.map(items, function(i){ return store.getValue(i, "id"); }).join(","));
+							d.callback(true);
+						}catch(e){
+							d.errback(e);
+						}
+					},
+					onError: function(e){
+						d.errback(e);
+					}
+				});
+				return d;
+			}
+		},
+		{
+			name: "Read API: fetch() comparison, unquoted value is not evaluated",
+			runTest: function(t){
+				var store = new dojox.data.AndOrReadStore({data: {identifier: "id", items: [{id: "1", age: 9}, {id: "2", age: 3}]}});
+				var d = new doh.Deferred();
+				delete dojo.global.__andOrMarker;
+				store.fetch({
+					query: "age>0;dojo.global.__andOrMarker=1;1",
+					onComplete: function(items){
+						try{
+							t.assertEqual("", dojo.map(items, function(i){ return store.getValue(i, "id"); }).join(","));
+							t.assertTrue(dojo.global.__andOrMarker === undefined);
+							d.callback(true);
+						}catch(e){
+							d.errback(e);
+						}
+					},
+					onError: function(e){
+						d.errback(e);
+					}
+				});
+				return d;
+			}
+		},
+		{
+			name: "Read API: fetch() comparison, quoted value is not evaluated",
+			runTest: function(t){
+				var store = new dojox.data.AndOrReadStore({data: {identifier: "id", items: [{id: "1", age: 9}, {id: "2", age: 3}]}});
+				var d = new doh.Deferred();
+				delete dojo.global.__andOrMarker;
+				store.fetch({
+					query: "age>'0;dojo.global.__andOrMarker=1;1'",
+					onComplete: function(items){
+						try{
+							t.assertEqual("", dojo.map(items, function(i){ return store.getValue(i, "id"); }).join(","));
+							t.assertTrue(dojo.global.__andOrMarker === undefined);
+							d.callback(true);
+						}catch(e){
+							d.errback(e);
+						}
+					},
+					onError: function(e){
+						d.errback(e);
+					}
+				});
+				return d;
+			}
+		},
+		{
+			name: "Read API: fetch() comparison, complexQuery value is not evaluated",
+			runTest: function(t){
+				var store = new dojox.data.AndOrReadStore({data: {identifier: "id", items: [{id: "1", age: 9}, {id: "2", age: 3}]}});
+				var d = new doh.Deferred();
+				delete dojo.global.__andOrMarker;
+				store.fetch({
+					query: {complexQuery: "age>0;dojo.global.__andOrMarker=1;1"},
+					onComplete: function(items){
+						try{
+							t.assertEqual("", dojo.map(items, function(i){ return store.getValue(i, "id"); }).join(","));
+							t.assertTrue(dojo.global.__andOrMarker === undefined);
+							d.callback(true);
+						}catch(e){
+							d.errback(e);
+						}
+					},
+					onError: function(e){
+						d.errback(e);
+					}
+				});
+				return d;
+			}
+		},
+		{
+			name: "Read API: fetch() comparison, attribute value is not evaluated",
+			runTest: function(t){
+				var store = new dojox.data.AndOrReadStore({data: {identifier: "id", items: [{id: "1", age: "dojo.global.__andOrMarker=1;9"}, {id: "2", age: 3}]}});
+				var d = new doh.Deferred();
+				delete dojo.global.__andOrMarker;
+				store.fetch({
+					query: "age>5",
+					onComplete: function(items){
+						try{
+							t.assertEqual("", dojo.map(items, function(i){ return store.getValue(i, "id"); }).join(","));
+							t.assertTrue(dojo.global.__andOrMarker === undefined);
+							d.callback(true);
+						}catch(e){
+							d.errback(e);
+						}
+					},
+					onError: function(e){
+						d.errback(e);
+					}
+				});
+				return d;
+			}
+		},
+		{
+			name: "Read API: fetch() comparison, strings compare as strings",
+			runTest: function(t){
+				var store = new dojox.data.AndOrReadStore({data: {identifier: "id", items: [{id: "1", name: "bob"}, {id: "2", name: "alice"}]}});
+				var d = new doh.Deferred();
+				delete dojo.global.__andOrMarker;
+				store.fetch({
+					query: "name>b",
+					onComplete: function(items){
+						try{
+							t.assertEqual("1", dojo.map(items, function(i){ return store.getValue(i, "id"); }).join(","));
+							d.callback(true);
+						}catch(e){
+							d.errback(e);
+						}
+					},
+					onError: function(e){
+						d.errback(e);
+					}
+				});
+				return d;
+			}
+		},
+		{
+			name: "Read API: fetch() comparison, quoted >= value",
+			runTest: function(t){
+				var store = new dojox.data.AndOrReadStore({data: {identifier: "id", items: [{id: "1", age: 9}, {id: "2", age: 3}, {id: "3", age: 7}]}});
+				var d = new doh.Deferred();
+				store.fetch({
+					query: "age>='7'",
+					onComplete: function(items){
+						try{
+							t.assertEqual("1,3", dojo.map(items, function(i){ return store.getValue(i, "id"); }).join(","));
+							d.callback(true);
+						}catch(e){
+							d.errback(e);
+						}
+					},
+					onError: function(e){
+						d.errback(e);
+					}
+				});
+				return d;
+			}
+		},
+		{
+			name: "Read API: fetch() comparison, quoted <= value",
+			runTest: function(t){
+				var store = new dojox.data.AndOrReadStore({data: {identifier: "id", items: [{id: "1", age: 9}, {id: "2", age: 3}, {id: "3", age: 7}]}});
+				var d = new doh.Deferred();
+				store.fetch({
+					query: "age<='7'",
+					onComplete: function(items){
+						try{
+							t.assertEqual("2,3", dojo.map(items, function(i){ return store.getValue(i, "id"); }).join(","));
+							d.callback(true);
+						}catch(e){
+							d.errback(e);
+						}
+					},
+					onError: function(e){
+						d.errback(e);
+					}
+				});
+				return d;
+			}
+		},
+		{
+			name: "Read API: fetch() comparison, quoted > and < values",
+			runTest: function(t){
+				var store = new dojox.data.AndOrReadStore({data: {identifier: "id", items: [{id: "1", age: 9}, {id: "2", age: 3}, {id: "3", age: 7}]}});
+				var d = new doh.Deferred();
+				store.fetch({
+					query: "age>'3' AND age<'9'",
+					onComplete: function(items){
+						try{
+							t.assertEqual("3", dojo.map(items, function(i){ return store.getValue(i, "id"); }).join(","));
+							d.callback(true);
+						}catch(e){
+							d.errback(e);
+						}
+					},
+					onError: function(e){
+						d.errback(e);
+					}
+				});
+				return d;
+			}
 		}
 	];
 	return dojox.data.tests.stores.AndOrReadStore.tests;

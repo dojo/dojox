@@ -1,6 +1,33 @@
 define(["dojo/_base/declare", "dojo/_base/lang", "dojo/data/ItemFileReadStore", "dojo/data/util/filter", "dojo/_base/array", "dojo/_base/json"],
   function(declare, lang, ItemFileReadStore, filterUtil, array, json) {
   
+var isNumeric = function(v){
+	return (typeof v == "number" || (typeof v == "string" && /\S/.test(v))) && isFinite(v);
+};
+
+var compare = function(a, operator, b){
+	// summary:
+	//		Compare an attribute value with a query value using one of >, <, >=, <=.
+	//		If the query value is numeric, numbers and numeric strings compare numerically and
+	//		anything else does not match. Otherwise two strings compare as strings.
+	if(isNumeric(b)){
+		if(!isNumeric(a)){
+			return false;
+		}
+		a = Number(a);
+		b = Number(b);
+	}else if(typeof a != "string" || typeof b != "string"){
+		return false;
+	}
+	switch(operator){
+		case ">": return a > b;
+		case "<": return a < b;
+		case ">=": return a >= b;
+		case "<=": return a <= b;
+	}
+	return false;
+};
+
 // module:
 //		dojox/data/AndOrReadStore
 // summary:
@@ -23,7 +50,7 @@ return declare("dojox.data.AndOrReadStore", [ItemFileReadStore], {
 	//		in the array of items that acts as the unique identifier for that item.
 
 	_containsValue: function(/*dojo/data/api/Item*/ item, /*attribute-name-string */ attribute, /*anything*/ value,
-			/*String|RegExp?*/ regexp){
+			/*String|RegExp|Object?*/ regexp){
 		// summary:
 		//		Internal function for looking at the values contained by the item.
 		// description:
@@ -39,11 +66,12 @@ return declare("dojox.data.AndOrReadStore", [ItemFileReadStore], {
 		// regexp:
 		//		Optional string or regular expression generated off value if value was of string type to handle wildcarding.
 		//		If present and attribute values are string, then it can be used for comparison instead of 'value'
-		//		If RegExp is a string, it is treated as an comparison statement and eval for number comparisons
+		//		If regexp is an object with "operator" (one of >, <, >=, <=) and "value" properties, the attribute
+		//		values are compared to value with that operator: numerically when both sides are numbers
+		//		(or numeric strings), as strings when both are strings, otherwise they do not match.
 		return array.some(this.getValues(item, attribute), function(possibleValue){
-			// if string... eval for math operator comparisons
-			if(lang.isString(regexp)){
-				return eval(regexp);
+			if(regexp && regexp.operator){
+				return compare(possibleValue, regexp.operator, regexp.value);
 			}else if(possibleValue !== null && !lang.isObject(possibleValue) && regexp){
 				if(possibleValue.toString().match(regexp)){
 					return true; // Boolean
@@ -184,14 +212,14 @@ return declare("dojox.data.AndOrReadStore", [ItemFileReadStore], {
 										err = true;
 										break;
 									}
-									value = complexQuery.substring(pos + match.length,pos2);
+									value = complexQuery.substring(pos + 1,pos2);
 									if(pos2 == complexQuery.length - 1){ //quote is last character
 										complexQuery = "";
 									}else{
 										complexQuery = lang.trim(complexQuery.substring(pos2 + 1));
 									}
 									if (match != ':') {
-										regex = this.getValue(candidateItem, key) + match + value;
+										regex = {operator: match, value: value};
 									} else {
 										regex = filterUtil.patternToRegExp(value, ignoreCase);
 									}
@@ -217,10 +245,9 @@ return declare("dojox.data.AndOrReadStore", [ItemFileReadStore], {
 										complexQuery = "";
 									} //end  inner if(tok) else
 									if (match != ':') {
-										regex = this.getValue(candidateItem, key) + match + value;
+										regex = {operator: match, value: value};
 									} else {
 										regex = filterUtil.patternToRegExp(value, ignoreCase);
-										console.log("regex value: ", value, " regex pattern: ", regex);
 									}
 									sQuery += this._containsValue(candidateItem, key, value, regex);
 								} //end outer if(tok) else
