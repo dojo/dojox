@@ -34,6 +34,7 @@ define([
 
 			var stateful = new Stateful();
 			for(var s in o){
+				if(s == "__proto__"){ continue; } // would replace the prototype of the result
 				stateful[s] = getStateful(o[s], this);
 			}
 			return stateful; // dojo/Stateful

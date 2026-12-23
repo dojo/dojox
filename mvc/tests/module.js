@@ -10,7 +10,8 @@ define([
 	"./doh/StoreRefControllerTest",
 	"./doh/WidgetList",
 	"./doh/StatefulArray",
-	"./doh/StatefulModelOptions"
+	"./doh/StatefulModelOptions",
+	"./doh/getStateful"
 ], function(doh, has){
 	try{
 		var userArgs = window.location.search.replace(/[\?&](dojoUrl|testUrl|testModule)=[^&]*/g, "").replace(/^&/, "?");
