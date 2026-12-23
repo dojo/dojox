@@ -88,7 +88,7 @@ declare("dojox.grid._Expando", [ _Widget, _TemplatedMixin ], {
 				// Do this to make sure our children are fully-loaded
 				var itm = grid.getItem(domAttr.get(this._tableRow, "dojoxTreeGridPath"));
 				if(itm){
-					this.expandoInner.innerHTML = "o";
+					domAttr.set(this.expandoInner, "textContent", "o");
 					domClass.add(this.domNode, "dojoxGridExpandoLoading");
 					treeModel.getChildren(itm, function(items){
 						d._loadedChildren = true;
@@ -104,7 +104,7 @@ declare("dojox.grid._Expando", [ _Widget, _TemplatedMixin ], {
 			if(open){
 				var data = grid._by_idx[this.rowIdx];
 				if(data&&!store.isItemLoaded(data.item)){
-					this.expandoInner.innerHTML = "o";
+					domAttr.set(this.expandoInner, "textContent", "o");
 					domClass.add(this.domNode, "dojoxGridExpandoLoading");
 					store.loadItem({
 						item: data.item,
@@ -129,7 +129,7 @@ declare("dojox.grid._Expando", [ _Widget, _TemplatedMixin ], {
 			this._setOpen(false);
 			return;
 		}
-		this.expandoInner.innerHTML = open ? "-" : "+";
+		domAttr.set(this.expandoInner, "textContent", open ? "-" : "+");
 		domClass.remove(this.domNode, "dojoxGridExpandoLoading");
 		domClass.toggle(this.domNode, "dojoxGridExpandoOpened", open);
 		if(this._tableRow){

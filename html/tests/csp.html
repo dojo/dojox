@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<!-- The page has a Content Security Policy whose script-src has no 'unsafe-inline' and 'unsafe-eval', so it doesn't allow
+		eval(), javascript: URLs or inline event handlers, and it enforces Trusted Types. The nonce lets the
+		inline scripts below run and 'strict-dynamic' lets the loader add its scripts. dojox-test is the policy
+		that dojoConfig gives to Dojo. There is no default policy, so an HTML string that is assigned without
+		dojox-test throws. Browsers without Trusted Types only check the rest. -->
+	<meta http-equiv="Content-Security-Policy" content="script-src 'nonce-dojox-test' 'strict-dynamic'; require-trusted-types-for 'script'; trusted-types dojox-test">
+	<title>dojox on a page with a Content Security Policy and Trusted Types</title>
+	<style>
+		@import "../../../dojo/resources/dojo.css";
+		@import "../../grid/resources/Grid.css";
+		@import "../../grid/resources/claroGrid.css";
+		.grid { width: 40em; height: 15em; }
+		.chart { width: 300px; height: 200px; }
+	</style>
+	<script nonce="dojox-test">
+		var violations = [];
+		document.addEventListener("securitypolicyviolation", function(e){
+			violations.push(e.violatedDirective + ": " + e.blockedURI + " " + (e.sample || ""));
+		});
+		var dojoConfig = {
+			async: true,
+			locale: "en-us",
+			has: { "csp-restrictions": true }
+		};
+		if(typeof trustedTypes !== "undefined"){
+			dojoConfig.trustedTypesPolicy = trustedTypes.createPolicy("dojox-test", {
+				createHTML: function(html){
+					return html;
+				},
+				createScriptURL: function(url){
+					return url;
+				}
+			});
+		}
+	</script>
+	<script nonce="dojox-test" src="../../../dojo/dojo.js"></script>
+	<script nonce="dojox-test">
+		require([
+			"doh/runner",
+			"dojo/dom-construct",
+			"dojo/_base/Deferred",
+			"dojo/data/ItemFileWriteStore",
+			"dijit/registry",
+			"dojox/html/metrics",
+			"dojox/gfx",
+			"dojox/charting/Chart",
+			"dojox/charting/widget/Legend",
+			"dojox/grid/DataGrid",
+			"dojox/grid/TreeGrid",
+			"dojox/grid/LazyTreeGrid",
+			"dojox/grid/LazyTreeGridStoreModel",
+			"dijit/tree/ForestStoreModel",
+			"dojox/charting/axis2d/Default",
+			"dojox/charting/plot2d/Lines",
+			"dojo/domReady!"
+		], function(doh, domConstruct, Deferred, ItemFileWriteStore, registry, metrics, gfx, Chart, Legend,
+					DataGrid, TreeGrid, LazyTreeGrid, LazyTreeGridStoreModel, ForestStoreModel){
+
+			function place(className){
+				return domConstruct.create("div", {className: className}, document.body);
+			}
+
+			function makeStore(){
+				return new ItemFileWriteStore({data: {
+					identifier: "id",
+					label: "name",
+					items: [
+						{id: "a", name: "first", kids: [{id: "a1", name: "child"}]},
+						{id: "b", name: "second"}
+					]
+				}});
+			}
+
+			// Runs steps one after the other, with time for the grid to render and for the browser to report
+			// violations after each one, then checks that there were no violations.
+			function run(steps){
+				var d = new doh.Deferred(), i = 0;
+				(function next(){
+					try{
+						if(i < steps.length){
+							steps[i++]();
+							setTimeout(next, 400);
+						}else{
+							doh.is([], violations);
+							d.callback(true);
+						}
+					}catch(e){
+						d.errback(e);
+					}
+				})();
+				return d;
+			}
+
+			function test(name, steps){
+				return {
+					name: name,
+					timeout: 8000,
+					setUp: function(){
+						violations = [];
+					},
+					runTest: function(){
+						return run(steps);
+					}
+				};
+			}
+
+			var grid, chart, legend, deferred, loaded;
+
+			function destroyGrid(){
+				grid.destroyRecursive();
+			}
+
+			doh.register("dojox.html.metrics", [
+				test("getTextBox", [
+					function(){
+						var narrow = metrics.getTextBox("i").w;
+						doh.t(metrics.getTextBox("<b>wide text</b>").w > narrow, "width of the text");
+					}
+				]),
+				test("initOnFontResize", [
+					function(){
+						metrics.initOnFontResize();
+					},
+					function(){
+						doh.is("function", typeof metrics._fontResizeNode.contentWindow.onresize);
+					}
+				])
+			]);
+
+			doh.register("dojox.gfx", [
+				test("text and surface", [
+					function(){
+						var node = place("chart"),
+							surface = gfx.createSurface(node, 100, 100);
+						surface.createText({x: 0, y: 20, text: "text"}).setFont({family: "Arial", size: "12pt"});
+						doh.t(gfx._base._getTextBox("text", {font: "normal normal normal 12pt Arial"}).w > 0, "text width");
+						surface.destroy();
+						doh.is(0, node.childNodes.length, "the surface is removed");
+					}
+				])
+			]);
+
+			doh.register("dojox.charting", [
+				test("axis labels, title and legend", [
+					function(){
+						var node = place("chart");
+						chart = new Chart(node, {title: "chart title"});
+						chart.addPlot("default", {type: "Lines"});
+						chart.addAxis("x");
+						chart.addAxis("y", {vertical: true, title: "axis title"});
+						chart.addSeries("<i>series</i> one", [1, 2, 3]);
+						chart.render();
+						legend = new Legend({chart: chart}, place());
+						doh.t(node.textContent.indexOf("chart\u00a0title") >= 0, "title: " + node.textContent);
+						doh.is("series one", legend.domNode.querySelector(".dojoxLegendText").textContent);
+					},
+					function(){
+						legend.destroy();
+						chart.destroy();
+					}
+				])
+			]);
+
+			doh.register("dojox.grid", [
+				test("DataGrid", [
+					function(){
+						deferred = new Deferred();
+						grid = new DataGrid({
+							store: makeStore(),
+							structure: [
+								{type: "dojox.grid._RowSelector", width: "20px"},
+								{cells: [[
+									{field: "name", name: "Name", editable: true},
+									{field: "id", name: "Later", formatter: function(){ return deferred; }},
+									{field: "id", name: "No widget", formatter: function(){
+										return {id: "noSuchWidget", declaredClass: "test", startup: function(){}};
+									}}
+								]]}
+							],
+							"class": "grid"
+						}, place());
+						grid.startup();
+					},
+					function(){
+						doh.t(grid.domNode.textContent.indexOf("first") >= 0, "row: " + grid.domNode.textContent);
+						doh.t(grid.domNode.textContent.indexOf("Name") >= 0, "header");
+						doh.t(grid.domNode.querySelector(".dojoxGridRowbarTable"), "row selector");
+						deferred.resolve("<b>came later</b>");
+					},
+					function(){
+						doh.t(grid.domNode.textContent.indexOf("came later") >= 0, "deferred cell");
+						grid.edit.setEditCell(grid.getCell(0), 0);
+					},
+					function(){
+						var input = grid.domNode.querySelector("input.dojoxGridInput");
+						doh.is("first", input.value);
+						input.value = "edited";
+						grid.edit.apply();
+					},
+					function(){
+						doh.t(grid.domNode.textContent.indexOf("edited") >= 0, "edited cell");
+						grid.sort();
+						grid.showMessage("<b>message</b>");
+						doh.is("message", grid.messagesNode.textContent);
+						grid.showMessage();
+						doh.is("", grid.messagesNode.textContent);
+						grid.scroller.invalidateNodes();
+					},
+					destroyGrid
+				]),
+
+				test("TreeGrid", [
+					function(){
+						grid = new TreeGrid({
+							treeModel: new ForestStoreModel({
+								store: makeStore(),
+								query: {id: "*"},
+								childrenAttrs: ["kids"]
+							}),
+							structure: [{cells: [[
+								{field: "name", name: "Name"},
+								{field: "kids", children: [{field: "name", name: "Kid"}]}
+							]]}],
+							"class": "grid"
+						}, place());
+						grid.startup();
+					},
+					function(){
+						var expando = grid.domNode.querySelector(".dojoxGridExpandoNode");
+						doh.is("+", expando.textContent.replace(/\s/g, ""));
+						expando.click();
+					},
+					function(){
+						var expando = grid.domNode.querySelector(".dojoxGridExpandoNode");
+						doh.is("-", expando.textContent.replace(/\s/g, ""));
+						doh.t(grid.domNode.textContent.indexOf("child") >= 0, "child row");
+					},
+					destroyGrid
+				]),
+
+				test("TreeGrid that loads an item", [
+					function(){
+						// the grid opens a row whose item isn't loaded yet, so it loads the item first
+						var store = makeStore();
+						loaded = false;
+						store.isItemLoaded = function(){
+							return loaded;
+						};
+						store.loadItem = function(args){
+							loaded = true;
+							args.onItem(args.item);
+						};
+						grid = new TreeGrid({
+							store: store,
+							queryOptions: {deep: true},
+							defaultOpen: true,
+							structure: [{cells: [[
+								{field: "name", name: "Name"},
+								{field: "kids", children: [{field: "name", name: "Kid"}]}
+							]]}],
+							"class": "grid"
+						}, place());
+						grid.startup();
+					},
+					function(){
+						doh.t(loaded, "loadItem() was called");
+						doh.is("-", grid.domNode.querySelector(".dojoxGridExpandoNode").textContent.replace(/\s/g, ""));
+						doh.t(grid.domNode.textContent.indexOf("child") >= 0, "child row");
+					},
+					destroyGrid
+				]),
+
+				test("LazyTreeGrid", [
+					function(){
+						grid = new LazyTreeGrid({
+							treeModel: new LazyTreeGridStoreModel({store: makeStore(), childrenAttrs: ["kids"]}),
+							structure: [{name: "Name", field: "name", width: "15em"}],
+							"class": "grid"
+						}, place());
+						grid.startup();
+					},
+					function(){
+						var expando = grid.domNode.querySelector(".dojoxGridExpandoNode");
+						doh.is("+", expando.textContent.replace(/\s/g, ""));
+						registry.getEnclosingWidget(expando).setOpen(true);
+					},
+					function(){
+						var expando = grid.domNode.querySelector(".dojoxGridExpandoNode");
+						doh.is("-", expando.textContent.replace(/\s/g, ""));
+						doh.t(grid.domNode.textContent.indexOf("child") >= 0, "child row");
+					},
+					destroyGrid
+				])
+			]);
+
+			doh.run();
+		});
+	</script>
+</head>
+<body class="claro">
+</body>
+</html>
