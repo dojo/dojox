@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta http-equiv="Content-type" content="text/html; charset=utf-8">
+		<title>MVC DOH Output and Repeat HTML escaping Test</title>
+
+		<script src="../../../../dojo/dojo.js" type="text/javascript" data-dojo-config="isDebug: 1, parseOnLoad: 0, async: 1"></script>
+		<script type="text/javascript" src="./helpers.js"></script>
+
+		<script type="text/javascript">
+			require([
+				"doh/runner",
+				"dojo/dom",
+				"dojo/query",
+				"dojox/mvc/at",
+				"dojox/mvc/_atBindingExtension",
+				"dojox/mvc/getStateful",
+				"dojox/mvc/Output",
+				"dojox/mvc/Repeat",
+				"dojo/domReady!"
+			], function(doh, dom, query, at, _atBindingExtension, getStateful, Output, Repeat){
+				var payload = "<img src=x onerror=\"window.__mvcOutputXss=1\">";
+				window.__mvcOutputXss = 0;
+
+				var model = getStateful({name: payload, plain: "Tom & Jerry", trusted: "<b>bold</b>", items: [{name: payload}, {name: "ok"}]});
+
+				doh.register("Output and Repeat escaping", [
+					function outputNoTemplate(){
+						new Output({value: at(model, "name")}, "outNoTemplate").startup();
+						var node = dom.byId("outNoTemplate");
+						doh.is(0, query("img", node).length, "no element injected");
+						doh.is(payload, node.textContent, "value is shown as text");
+					},
+					function outputNoTemplateUpdate(){
+						var node = dom.byId("outNoTemplate");
+						model.set("name", "<b>bold</b>");
+						doh.is(0, query("b", node).length, "no element injected on update");
+						doh.is("<b>bold</b>", node.textContent);
+						model.set("name", payload);
+					},
+					function outputTemplate(){
+						new Output({value: at(model, "name")}, "outTemplate").startup();
+						var node = dom.byId("outTemplate");
+						doh.is(0, query("img", node).length, "no element injected");
+						doh.is("Hello " + payload, node.textContent, "expression result is shown as text");
+					},
+					function outputTemplatePlain(){
+						new Output({value: at(model, "plain")}, "outPlain").startup();
+						var node = dom.byId("outPlain");
+						doh.is("Tom & Jerry!", node.textContent, "ordinary values are unchanged");
+						doh.is("Tom &amp; Jerry!", node.innerHTML);
+					},
+					function outputRaw(){
+						new Output({value: at(model, "trusted")}, "outRaw").startup();
+						var node = dom.byId("outRaw");
+						doh.is(1, query("b", node).length, "${!expr} still inserts markup");
+						doh.is("bold", node.textContent);
+					},
+					function repeat(){
+						new Repeat({children: at(model, "items")}, "rep").startup();
+						var node = dom.byId("rep");
+						doh.is(0, query("img", node).length, "no element injected");
+						var spans = query("span.item", node);
+						doh.is(2, spans.length);
+						doh.is(payload, spans[0].textContent, "item shown as text");
+						doh.is("ok 1", spans[1].textContent + " " + spans[1].getAttribute("data-index"), "index and plain values unchanged");
+					},
+					{
+						name: "noScriptRan",
+						timeout: 3000,
+						runTest: function(){
+							var d = new doh.Deferred();
+							// onerror of an injected broken image would fire asynchronously
+							setTimeout(d.getTestCallback(function(){
+								doh.is(0, window.__mvcOutputXss, "injected handler did not run");
+							}), 1000);
+							return d;
+						}
+					}
+				]);
+				doh.run();
+			});
+		</script>
+	</head>
+	<body>
+		<span id="outNoTemplate"></span>
+		<span id="outTemplate">Hello ${this.value}</span>
+		<span id="outPlain">${this.value}!</span>
+		<span id="outRaw">${!this.value}</span>
+		<div id="rep"><span class="item" data-index="${this.index}">${this.children[this.index].name}</span></div>
+	</body>
+</html>

@@ -3,8 +3,9 @@ define([
 	"dojo/_base/lang",
 	"dojo/dom",
 	"dijit/_WidgetBase",
-	"dojo/regexp"
-], function(declare, lang, dom, _WidgetBase, regexp){
+	"dojo/regexp",
+	"dojo/string"
+], function(declare, lang, dom, _WidgetBase, regexp, string){
 
 	return declare("dojox.mvc.Output", _WidgetBase, {
 		// summary:
@@ -77,7 +78,11 @@ define([
 			// tags:
 			//		private
 			var outputNode = this.srcNodeRef || this.domNode;
-			outputNode.innerHTML = this.templateString ? this._exprRepl(this.templateString) : this.value;
+			if(this.templateString){
+				outputNode.innerHTML = this._exprRepl(this.templateString);
+			}else{
+				outputNode.textContent = this.value;
+			}
 		},
 	
 		_exprRepl: function(tmpl){
@@ -89,9 +94,12 @@ define([
 				if(!value){return "";}
 				var exp = value.substr(2);
 				exp = exp.substr(0, exp.length - 1);
+				var raw = exp.charAt(0) == "!";
+				if(raw){ exp = exp.substr(1); }
 				with(pThis){
 					var val = eval(exp);
-					return (val || val == 0 ? val : "");
+					val = (val || val == 0 ? val : "");
+					return raw ? val : string.escape(String(val));
 				}
 			};
 			transform = lang.hitch(this, transform);
