@@ -119,7 +119,7 @@ define(["./Annotation", "./Anchor"], function(){
 			//+ '<line x1="1" x2="'+this.labelShape.getTextWidth()+1+'" y1="5" y2="5" style="stroke:'+s.color+';stroke-width:'+s.width+';" />'
 			+ '<text style="fill:'+this.property('fill')+';" font-weight="bold" text-decoration="underline" '
 			+ 'x="0" y="0">'
-			+ this.property('label')
+			+ ta.escapeXml(this.property('label'))
 			+ '</text>'
 			+ '</g>';
 	};
