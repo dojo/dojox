@@ -52,9 +52,11 @@ define([
 		_populate: function(data){
 			// put the content in a common node
 			this.containerNode.innerHTML =
-				"<pre><code class='" + this.lang + "'>" +
+				"<pre><code>" +
 					data.replace(/\</g,"&lt;") +
 				"</code></pre>";
+			// set the class through the DOM so this.lang cannot break out of an attribute
+			domAttr.set(this.containerNode.firstChild.firstChild, "class", this.lang);
 			// highlight it
 			query("pre > code",this.containerNode).forEach(dojox.highlight.init);
 			// FIXME: in ie7, the innerHTML in a real <pre> isn't split by \n's ?
