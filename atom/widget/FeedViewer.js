@@ -9,11 +9,12 @@ define([
 	"dijit/_Templated",
 	"dijit/_Container",
 	"../io/Connection",
+	"../io/model",
 	"dojo/text!./templates/FeedViewer.html",
 	"dojo/text!./templates/FeedViewerEntry.html",
 	"dojo/text!./templates/FeedViewerGrouping.html",
 	"dojo/i18n!./nls/FeedViewerEntry"
-], function (dojo, lang, arrayUtil, connect, declare, domClass, _Widget, _Templated, _Container, Connection, template, entryTemplate, groupingTemplate, i18nViewer) {
+], function (dojo, lang, arrayUtil, connect, declare, domClass, _Widget, _Templated, _Container, Connection, model, template, entryTemplate, groupingTemplate, i18nViewer) {
 dojo.experimental("dojox.atom.widget.FeedViewer");
 
 var FeedViewer = declare("dojox.atom.widget.FeedViewer", [_Widget, _Templated, _Container],{
@@ -190,7 +191,7 @@ var FeedViewer = declare("dojox.atom.widget.FeedViewer", [_Widget, _Templated, _
 		// returns:
 		//		Nothing.
 		var entryWidget = new FeedViewerEntry({"xmethod": this.xmethod});
-		entryWidget.setTitle(entry.title.value);
+		entryWidget.setTitle(entry.title.value, entry.title.type);
 		entryWidget.setTime(this._displayDateForEntry(entry).toLocaleTimeString());
 		entryWidget.entrySelectionTopic = this.entrySelectionTopic;
 		entryWidget.feed = this;
@@ -519,7 +520,7 @@ var FeedViewer = declare("dojox.atom.widget.FeedViewer", [_Widget, _Templated, _
 					this.atomIO.updateEntry(evt.entry, lang.hitch(evt.source,evt.callback), null, true);
 				}
 				this._currentSelection._entryWidget.setTime(this._displayDateForEntry(evt.entry).toLocaleTimeString());
-				this._currentSelection._entryWidget.setTitle(evt.entry.title.value);
+				this._currentSelection._entryWidget.setTitle(evt.entry.title.value, evt.entry.title.type);
 			} else if(entrySelectionEvent.action == "post" && entrySelectionEvent.entry) {
 				if(!this.localSaveOnly){
 					this.atomIO.addEntry(entrySelectionEvent.entry, this.url, lang.hitch(this,this._addEntry));
@@ -566,17 +567,27 @@ var FeedViewerEntry = FeedViewer.FeedViewerEntry = declare("dojox.atom.widget.Fe
 		this.deleteButton.innerHTML = _nlsResources.deleteButton;
 	},
 
-	setTitle: function(/*string*/text){
+	setTitle: function(/*string*/text, /*string?*/type){
 		// summary:
 		//		Function to set the title of the entry.
 		// text:
-		//		The title.
+		//		The title, as it is written in the feed.
+		// type:
+		//		The type of the title. "text" and "text/plain" are shown as text, anything else as HTML.
 		// returns:
 		//		Nothing.
 		if (this.titleNode.lastChild){this.titleNode.removeChild(this.titleNode.lastChild);}
 		
 		var titleTextNode = document.createElement("div");
-		titleTextNode.innerHTML = text;
+		if(/^text(\/plain)?$/i.test(type)){
+			// The model keeps the markup of the feed: entities and CDATA sections.
+			text = String(text || "").replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, function(match, content){
+				return model.util.escapeHtml(content);
+			});
+			titleTextNode.appendChild(document.createTextNode(model.util.unEscapeHtml(text)));
+		}else{
+			titleTextNode.innerHTML = text;
+		}
 		this.titleNode.appendChild(titleTextNode);
 	},
 
