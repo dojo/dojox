@@ -24,6 +24,14 @@ define(["dojo/_base/kernel",
 			return strs[i];
 		}
 		var _strName = _str.name;
+
+		// what JavaScript does with the escapes in a quoted name, but without running it
+		var escapes = {b: "\b", f: "\f", n: "\n", r: "\r", t: "\t", v: "\v", "0": "\0"};
+		function unquote(t){
+			return t.slice(1, -1).replace(/''/g, "'").replace(/\\(?:u([0-9a-fA-F]{4})|x([0-9a-fA-F]{2})|([\s\S]))/g, function(m, u, x, c){
+				return u || x ? String.fromCharCode(parseInt(u || x, 16)) : escapes.hasOwnProperty(c) ? escapes[c] : c;
+			});
+		}
 		if(arg.resultType == "PATH" && arg.evalType == "RESULT"){
 			throw Error("RESULT based evaluation not supported with PATH based results");
 		}
@@ -32,8 +40,10 @@ define(["dojo/_base/kernel",
 			normalize: function(expr){
 				var subx = [];
 				expr = expr.replace(/'([^']|'')*'/g, function(t){
-					return _strName + "(" + (strs.push(eval(t)) - 1) + ")";
+					return _strName + "(" + (strs.push(unquote(t)) - 1) + ")";
 				});
+				// "#1" stands for a group in parentheses below, so it must not come from the expression
+				expr = expr.replace(/#/g, "\uFFFF");
 				var ll = -1;
 				while(ll != subx.length){
 					ll = subx.length; //TODO: Do expression syntax checking
@@ -52,7 +62,7 @@ define(["dojo/_base/kernel",
 						return subx[$1];
 					});
 				}
-				return expr.split(";");
+				return expr.replace(/\uFFFF/g, "#").split(";");
 			},
 			asPaths: function(paths){
 				var i, j, p, x, n;
@@ -109,7 +119,8 @@ define(["dojo/_base/kernel",
 						start = (start < 0) ? Math.max(0, start + len) : Math.min(len, start);
 						end = (end < 0) ? Math.max(0, end + len) : Math.min(len, end);
 						var i;
-						for(i = start; i < end; i += step){
+						// a step of 0 selects nothing
+						for(i = start; step > 0 && i < end; i += step){
 							add(val, i);
 						}
 					}
