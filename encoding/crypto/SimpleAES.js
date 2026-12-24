@@ -319,7 +319,11 @@ define(["../base64", "./_base", "../../math/random/Simple"],
 		this.encrypt = function(/* String */plaintext, /* String */key){
 			// summary:
 			//		Encrypt the passed plaintext using the key, with a
-			//		hardcoded bit depth of 256.
+			//		hardcoded bit depth of 256.  Throws an Error if plaintext has
+			//		characters above 0xFF, encode such text (as UTF-8 for example) first.
+			if(/[^\x00-\xff]/.test(plaintext)){
+				throw new Error("SimpleAES can only encrypt characters up to 0xFF");
+			}
 			return AESEncryptCtr(plaintext, key, 256);	//	String
 		};
 		this.decrypt = function(/* String */ciphertext, /* String */key){
