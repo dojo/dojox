@@ -21,6 +21,7 @@ define([
 	"./heading/module",
 	"./iconcontainer/module",
 	"./iconmenu/module",
+	"./imagethumbview/module",
 	"./listitem/module",
 	"./longlistmixin/module",
 	"./opener/module",
