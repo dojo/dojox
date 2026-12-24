@@ -366,7 +366,7 @@ define(["dojo/_base/array", "dojo/_base/lang", "dojo/_base/declare", "dojo/_base
 				case "header":
 					var label = this.getLabelForItem(item);
 					if(label && (isNaN(this.labelThreshold) || level < this.labelThreshold)){
-						renderer.innerHTML = label;
+						renderer.textContent = label;
 					}else{
 						domConstruct.empty(renderer);
 					}
@@ -604,7 +604,7 @@ define(["dojo/_base/array", "dojo/_base/lang", "dojo/_base/declare", "dojo/_base
 		_updateHeaderRenderer: function(renderer, item, level){
 			// summary:
 			//		Update a leaf renderer. This creates the renderer if not already created,
-			//		call styleRender for it and set the label as its innerHTML.
+			//		call styleRender for it and set the label as its text.
 			// renderer: DomNode
 			//		The item renderer.
 			// item: Object
@@ -625,7 +625,7 @@ define(["dojo/_base/array", "dojo/_base/lang", "dojo/_base/declare", "dojo/_base
 		_updateLeafRenderer: function(renderer, item, level){
 			// summary:
 			//		Update a leaf renderer. This creates the renderer if not already created,
-			//		call styleRender for it and set the label as its innerHTML.
+			//		call styleRender for it and set the label as its text.
 			// renderer: DomNode
 			//		The item renderer.
 			// item: Object
