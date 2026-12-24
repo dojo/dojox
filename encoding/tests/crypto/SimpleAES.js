@@ -25,6 +25,18 @@ define(['doh', '../../crypto/SimpleAES'], function(doh, SimpleAES){
 		function testDecryptTimestampNonce(t){
 			// text encrypted by earlier versions, which used the time as the nonce
 			t.assertEqual(message, SimpleAES.decrypt("0068e5cf8b010000 95cd176593c16b70ff9f10ed982446e1 5cd96fc2789f8cf7c9c8b5763355217f f2238e1936a6ddf93f3e35a5", key));
+		},
+		function testCharacterRange(t){
+			var text = "\x00\x7f\x80\xe1\xff";
+			t.assertEqual(text, SimpleAES.decrypt(SimpleAES.encrypt(text, key), key));
+
+			var error;
+			try{
+				SimpleAES.encrypt("t\u0171r\u0151", key);
+			}catch(e){
+				error = e;
+			}
+			t.assertTrue(error instanceof Error);
 		}
 	]);
 });
