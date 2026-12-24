@@ -11,6 +11,20 @@ define(['doh', '../../crypto/SimpleAES'], function(doh, SimpleAES){
 			var dt2 = new Date();
 			t.assertEqual(message, SimpleAES.decrypt(enc, key));
 			doh.debug("Decrypt: ", new Date()-dt2, "ms.");
+		},
+		function testNonceIsNotReused(t){
+			// encrypting twice in the same millisecond must not give the same nonce
+			var seen = {};
+			for(var i = 0; i < 200; i++){
+				var nonce = SimpleAES.encrypt("a", key).split(" ")[0];
+				t.assertEqual(16, nonce.length);
+				t.assertFalse(seen.hasOwnProperty(nonce));
+				seen[nonce] = true;
+			}
+		},
+		function testDecryptTimestampNonce(t){
+			// text encrypted by earlier versions, which used the time as the nonce
+			t.assertEqual(message, SimpleAES.decrypt("0068e5cf8b010000 95cd176593c16b70ff9f10ed982446e1 5cd96fc2789f8cf7c9c8b5763355217f f2238e1936a6ddf93f3e35a5", key));
 		}
 	]);
 });

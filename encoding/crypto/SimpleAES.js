@@ -1,5 +1,5 @@
-define(["../base64", "./_base"], 
- function(base64, crypto){
+define(["../base64", "./_base", "../../math/random/Simple"], 
+ function(base64, crypto, Simple){
 
 	// Sbox is pre-computed multiplicative inverse in GF(2^8) used in SubBytes and KeyExpansion [5.1.1]
 	var Sbox =	[0x63,0x7c,0x77,0x7b,0xf2,0x6b,0x6f,0xc5,0x30,0x01,0x67,0x2b,0xfe,0xd7,0xab,0x76,
@@ -173,15 +173,15 @@ define(["../base64", "./_base"],
 
 	  key = key.concat(key.slice(0, nBytes-16));  // key is now 16/24/32 bytes long
 
-	  // initialise counter block (NIST SP800-38A B.2): millisecond time-stamp for nonce in 1st 8 bytes,
+	  // initialise counter block (NIST SP800-38A B.2): random nonce in 1st 8 bytes,
 	  // block counter in 2nd 8 bytes
 	  var blockSize = 16;  // block size fixed at 16 bytes / 128 bits (Nb=4) for AES
 	  var counterBlock = new Array(blockSize);	// block size fixed at 16 bytes / 128 bits (Nb=4) for AES
-	  var nonce = (new Date()).getTime();  // milliseconds since 1-Jan-1970
 
-	  // encode nonce in two stages to cater for JavaScript 32-bit limit on bitwise ops
-	  for (var i=0; i<4; i++) counterBlock[i] = (nonce >>> i*8) & 0xff;
-	  for (var i=0; i<4; i++) counterBlock[i+4] = (nonce/0x100000000 >>> i*8) & 0xff;
+	  // the nonce must never repeat for the same key, a time-stamp does when called twice in a millisecond
+	  var nonce = [0, 0, 0, 0, 0, 0, 0, 0];
+	  new Simple().nextBytes(nonce);
+	  for (var i=0; i<8; i++) counterBlock[i] = nonce[i];
 
 	  // generate key schedule - an expansion of the key into distinct Key Rounds for each round
 	  var keySchedule = KeyExpansion(key);
