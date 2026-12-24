@@ -4,9 +4,10 @@ define([
 	"dojo/_base/declare",
 	"./_Container",
 	"./at",
+	"dojo/string",
 	"./Group",
 	"dijit/form/TextBox"
-], function(array, lang, declare, Container, at){
+], function(array, lang, declare, Container, at, string){
 
 	return declare("dojox.mvc.Generate", [Container], {
 		// summary:
@@ -52,6 +53,16 @@ define([
 		},
 
 		////////////////////// PRIVATE METHODS ////////////////////////
+
+		_quoteProp: function(/*String*/ str){
+			// summary:
+			//		Returns the given string as a single-quoted JavaScript string literal that is safe to
+			//		place inside a data-dojo-props attribute value.
+			// tags:
+			//		private
+			var map = {"\\": "\\\\", "'": "\\'", "\n": "\\n", "\r": "\\r", "\u2028": "\\u2028", "\u2029": "\\u2029"};
+			return string.escape("'" + String(str).replace(/[\\'\n\r\u2028\u2029]/g, function(c){ return map[c]; }) + "'");
+		},
 
 		_setChildrenAttr: function(/*dojo/Stateful*/ value){
 			// summary:
@@ -144,8 +155,8 @@ define([
 			//		private
 
 			var headingClass = (this.classMapping && this.classMapping["Heading"]) ? this.classMapping["Heading"] : this._defaultClassMapping["Heading"];
-			return '<div data-dojo-type="dojox/mvc/Group" data-dojo-props="target: at(\'rel:\', \'' + repeatHeading + '\')" + id="' + this.id + '_r' + this._counter++ + '">'
-			 + '<div class="' + headingClass + '\">' + repeatHeading + '</div>'
+			return '<div data-dojo-type="dojox/mvc/Group" data-dojo-props="target: at(\'rel:\', ' + this._quoteProp(repeatHeading) + ')" + id="' + this.id + '_r' + this._counter++ + '">'
+			 + '<div class="' + headingClass + '\">' + string.escape(String(repeatHeading)) + '</div>'
 			 + this._generateBody(children, true)
 			 + '</div>';
 		},
@@ -162,10 +173,10 @@ define([
 			// tags:
 			//		private
 
-			var html = ['<div data-dojo-type="dojox/mvc/Group" data-dojo-props="target: at(\'rel:\', \'' + groupHeading + '\')" + id="' + this.id + '_g' + this._counter++ + '">'];
+			var html = ['<div data-dojo-type="dojox/mvc/Group" data-dojo-props="target: at(\'rel:\', ' + this._quoteProp(groupHeading) + ')" + id="' + this.id + '_g' + this._counter++ + '">'];
 			if(!hideHeading){
 				var headingClass = (this.classMapping && this.classMapping["Heading"]) ? this.classMapping["Heading"] : this._defaultClassMapping["Heading"];
-				html.push('<div class="' + headingClass + '\">' + groupHeading + '</div>');
+				html.push('<div class="' + headingClass + '\">' + string.escape(String(groupHeading)) + '</div>');
 			}
 			html.push(this._generateBody(model) + '</div>');
 			return html.join("");
@@ -188,10 +199,10 @@ define([
 			var labelClass = (this.classMapping && this.classMapping["Label"]) ? this.classMapping["Label"] : this._defaultClassMapping["Label"];
 			var stringClass = (this.classMapping && this.classMapping["String"]) ? this.classMapping["String"] : this._defaultClassMapping["String"];
 			var rowClass = (this.classMapping && this.classMapping["Row"]) ? this.classMapping["Row"] : this._defaultClassMapping["Row"];
-			var bindingSyntax = 'value: at(\'rel:' + (referToValue && prop || '') + '\', \'' + (referToValue ? 'value' : prop) + '\')'; 
+			var bindingSyntax = 'value: at(' + this._quoteProp('rel:' + (referToValue && prop || '')) + ', ' + this._quoteProp(referToValue ? 'value' : prop) + ')';
 
 			return '<div class="' + rowClass + '\">' +
-					'<label class="' + labelClass + '\">' + prop + ':</label>' +
+					'<label class="' + labelClass + '\">' + string.escape(String(prop)) + ':</label>' +
 					'<input class="' + stringClass + '\" data-dojo-type="' + widClass + '\"' +
 					' data-dojo-props="name: \'' + idname + '\', ' + bindingSyntax + '" id="' + idname + '\"></input>' +
 					'</div>';

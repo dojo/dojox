@@ -2,6 +2,7 @@ dojo.provide("dojox.xmpp.widget.ChatSession");
 
 dojo.require("dijit.layout.LayoutContainer");
 dojo.require("dijit._Templated");
+dojo.require("dojox.xmpp.util");
 
 dojo.declare("dojox.xmpp.widget.ChatSession",
 	[dijit.layout.LayoutContainer, dijit._Templated],
@@ -21,7 +22,7 @@ dojo.declare("dojox.xmpp.widget.ChatSession",
 				//console.log("displayMessage", this, message);
 				if(message) {
 					var name =  message.from ? this.chatWith : "me";
-					this.messages.domNode.innerHTML += "<b>" + name + ":</b> " +   message.body + "<br/>";
+					this.messages.domNode.innerHTML += "<b>" + dojox.xmpp.util.xmlEncode(String(name)) + ":</b> " + dojox.xmpp.util.xmlEncode(String(message.body)) + "<br/>";
 					this.goToLastMessage();
 				}
 				

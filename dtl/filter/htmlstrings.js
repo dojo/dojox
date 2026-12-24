@@ -16,7 +16,7 @@ define([
 		_linebreakss: /(^\s+|\s+$)/g,
 		_linebreaksbr: /\n/g,
 		_removetagsfind: /[a-z0-9]+/g,
-		_striptags: /<[^>]*?>/g,
+		_striptags: /<[^>]*?>|<[a-zA-Z\/!?][^>]*$/g,
 		linebreaks: function(value){
 			// summary:
 			//		Converts newlines into `<p>` and `<br />`s
@@ -47,7 +47,13 @@ define([
 				tags.push(group[0]);
 			}
 			tags = "(" + tags.join("|") + ")";
-			return value.replace(new RegExp("</?\s*" + tags + "\s*[^>]*>", "gi"), "");
+			var re = new RegExp("</?\\s*" + tags + "\\s*[^>]*>", "gi");
+			var previous;
+			do{
+				previous = value;
+				value = value.replace(re, "");
+			}while(value != previous);
+			return value;
 		},
 		striptags: function(value){
 			// summary:
