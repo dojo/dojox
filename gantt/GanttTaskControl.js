@@ -465,7 +465,7 @@ define([
 		showDescTask: function(){
 			var posX = (parseInt(this.cTaskItem[0].style.left) + this.taskItem.duration * this.ganttChart.pixelsPerWorkHour + 10);
 			this.descrTask.style.left = posX + "px";
-			this.descrTask.innerHTML = this.objKeyToStr(this.getTaskOwner());
+			this.descrTask.textContent = this.objKeyToStr(this.getTaskOwner());
 			this.descrTask.style.visibility = 'visible';
 		},
 		hideDescTask: function(){
@@ -813,9 +813,9 @@ define([
 			var divName = domConstruct.create("div", {
 				id: this.taskItem.id,
 				className: "ganttTaskTaskNameItem",
-				title: this.taskItem.name + ", id: " + this.taskItem.id + " ",
-				innerHTML: this.taskItem.name
+				title: this.taskItem.name + ", id: " + this.taskItem.id + " "
 			});
+			divName.textContent = this.taskItem.name;
 			domStyle.set(divName, "top", this.posY + "px");
 			domAttr.set(divName, "tabIndex", 0);
 			if(this.ganttChart.isShowConMenu){
@@ -876,9 +876,9 @@ define([
 		createTaskDescItem: function(){
 			var posX = (this.posX + this.taskItem.duration * this.ganttChart.pixelsPerWorkHour + 10);
 			var divDesc = domConstruct.create("div", {
-				innerHTML: this.objKeyToStr(this.getTaskOwner()),
 				className: "ganttTaskDescTask"
 			});
+			divDesc.textContent = this.objKeyToStr(this.getTaskOwner());
 			domStyle.set(divDesc, {
 				left: posX + "px",
 				top: this.posY + "px"
@@ -891,7 +891,7 @@ define([
 				var countChar = Math.round(width / (this.cTaskNameItem[0].offsetWidth / this.cTaskNameItem[0].firstChild.length));
 				var tName = this.taskItem.name.substring(0, this.cTaskNameItem[0].firstChild.length - countChar - 3);
 				tName += "...";
-				this.cTaskNameItem[0].innerHTML = tName;
+				this.cTaskNameItem[0].textContent = tName;
 			}
 		},
 		refreshTaskItem: function(itemControl){
@@ -1109,9 +1109,9 @@ define([
 				this.taskIdentifier = domConstruct.create("div", {
 					id: "TaskId_" + this.taskItem.id,
 					className: "ganttTaskIdentifier",
-					title: this.taskItem.id,
-					innerHTML: this.taskItem.id
+					title: this.taskItem.id
 				}, this.cTaskNameItem[0].parentNode);
+				this.taskIdentifier.textContent = this.taskItem.id;
 				domStyle.set(this.taskIdentifier, {
 					left: (pos.l + pos.w + 4) + "px",
 					top: (pos.t - 1) + "px"
@@ -1228,7 +1228,7 @@ define([
 			var width = pos - this.posX;
 			this.moveCurrentTaskItem(width, shiftChild);
 			this.project.shiftProjectItem();
-			this.descrTask.innerHTML = this.objKeyToStr(this.getTaskOwner());
+			this.descrTask.textContent = this.objKeyToStr(this.getTaskOwner());
 			this.adjustPanelTime();
 			this.posX = 0;
 			this.maxPosXMove = -1;
@@ -1246,14 +1246,14 @@ define([
 				this.taskItemWidth = parseInt(this.cTaskItem[0].firstChild.firstChild.width);
 				this.resizeTaskItem(width);
 				this.endResizeItem();
-				this.descrTask.innerHTML = this.objKeyToStr(this.getTaskOwner());
+				this.descrTask.textContent = this.objKeyToStr(this.getTaskOwner());
 				return true;
 			}
 		},
 		setTaskOwner: function(owner){
 			owner = (owner == null || owner == undefined) ? "" : owner;
 			this.taskItem.taskOwner = owner;
-			this.descrTask.innerHTML = this.objKeyToStr(this.getTaskOwner());
+			this.descrTask.textContent = this.objKeyToStr(this.getTaskOwner());
 			return true;
 		},
 		setPercentCompleted: function(percentage){
@@ -1316,17 +1316,17 @@ define([
 			this.taskItemWidth = parseInt(this.cTaskItem[0].firstChild.firstChild.width);
 			this.resizeTaskItem(this.taskItemWidth);
 			this.endResizeItem();
-			this.descrTask.innerHTML = this.objKeyToStr(this.getTaskOwner());
+			this.descrTask.textContent = this.objKeyToStr(this.getTaskOwner());
 			return true;
 		},
 		setName: function(name){
 			if(name){
 				this.taskItem.name = name;
-				this.cTaskNameItem[0].innerHTML = name;
+				this.cTaskNameItem[0].textContent = name;
 				this.cTaskNameItem[0].title = name;
 				this.checkWidthTaskNameItem();
 				this.checkPosition();
-				this.descrTask.innerHTML = this.objKeyToStr(this.getTaskOwner());
+				this.descrTask.textContent = this.objKeyToStr(this.getTaskOwner());
 				this.adjustPanelTime();
 			}
 		}

@@ -356,7 +356,7 @@ define([
 			cell.innerHTML = name;
 			cellValue = row.insertCell(row.cells.length);
 			domClass.add(cellValue, "ganttMenuDialogDescCellValue");
-			cellValue.innerHTML = value;
+			cellValue.textContent = value;
 		}
 	});
 });

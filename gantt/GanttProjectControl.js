@@ -40,7 +40,7 @@ define([
 				var countChar = Math.round(width / (this.projectNameItem.offsetWidth / this.projectNameItem.firstChild.length));
 				var pName = this.project.name.substring(0, this.projectNameItem.firstChild.length - countChar - 3);
 				pName += "...";
-				this.projectNameItem.innerHTML = pName;
+				this.projectNameItem.textContent = pName;
 			}
 		},
 		refreshProjectItem: function(projectItem){
@@ -345,9 +345,9 @@ define([
 		createProjectNameItem: function(){
 			var divName = domConstruct.create("div", {
 				className: "ganttProjectNameItem",
-				innerHTML: this.project.name,
 				title: this.project.name
 			});
+			divName.textContent = this.project.name;
 			domStyle.set(divName, {
 				left: "5px",
 				top: this.posY + "px"
@@ -443,7 +443,7 @@ define([
 		setName: function(name){
 			if(name){
 				this.project.name = name;
-				this.projectNameItem.innerHTML = name;
+				this.projectNameItem.textContent = name;
 				this.projectNameItem.title = name;
 				this.checkWidthProjectNameItem();
 			
