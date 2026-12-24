@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta http-equiv="Content-type" content="text/html; charset=utf-8"/>
+	<title>EnhancedGrid Cookie plugin tests</title>
+	<style type="text/css">
+		@import "../../../../dojo/resources/dojo.css";
+		@import "../../resources/Grid.css";
+		@import "../../resources/claroGrid.css";
+		.grid {
+			width: 40em;
+			height: 15em;
+		}
+	</style>
+	<script type="text/javascript" src="../../../../dojo/dojo.js" data-dojo-config="async: true"></script>
+	<script type="text/javascript">
+		require([
+			"doh/runner",
+			"dijit/registry",
+			"dojo/cookie",
+			"dojo/dom-construct",
+			"dojo/data/ItemFileWriteStore",
+			"dojox/grid/EnhancedGrid",
+			"dojox/grid/enhanced/plugins/Cookie"
+		], function(runner, registry, cookie, domConstruct, ItemFileWriteStore, EnhancedGrid){
+
+			var gridId = "cookieTestGrid";
+			var cookieKey = window.location + "/" + gridId;
+
+			function makeGrid(){
+				return new EnhancedGrid({
+					id: gridId,
+					structure: [{name: "Name", field: "name", width: "10em"}],
+					store: new ItemFileWriteStore({data: {identifier: "id", items: [{id: 1, name: "a"}]}}),
+					plugins: {cookie: true},
+					"class": "grid"
+				}, domConstruct.create("div", {}, document.body));
+			}
+
+			function reset(){
+				var old = registry.byId(gridId);
+				if(old){
+					try{
+						old.setCookieEnabled(false);
+						old.destroyRecursive();
+					}catch(e){
+						// a grid whose startup failed may not be destroyable
+					}
+					if(registry.byId(gridId)){
+						registry.remove(gridId);
+					}
+					domConstruct.destroy(old.domNode);
+				}
+				cookie(cookieKey, null, {expires: -1});
+			}
+
+			function cleanUp(){
+				reset();
+			}
+
+			doh.register("dojox.grid.tests.doh.CookiePluginTests", [
+				{
+					setUp: reset,
+					name: "cookieValueIsNotEvaluated",
+					runTest: function(){
+						window.__cookieMarker = 0;
+						cookie(cookieKey, "({\"x\":(window.__cookieMarker = 1)})");
+						var grid = makeGrid();
+						grid.startup();
+						try{
+							runner.assertEqual(0, window.__cookieMarker);
+						}finally{
+							cleanUp();
+						}
+					}
+				},
+				{
+					setUp: reset,
+					name: "invalidCookieIsIgnored",
+					runTest: function(){
+						cookie(cookieKey, "{not json");
+						var grid = makeGrid();
+						var loaded = false;
+						try{
+							grid.startup();
+							grid.addCookieHandler({name: "x", onLoad: function(){ loaded = true; }, onSave: function(){ return {}; }});
+							runner.assertFalse(loaded);
+						}finally{
+							cleanUp();
+						}
+					}
+				},
+				{
+					setUp: reset,
+					name: "validJsonCookieIsLoaded",
+					runTest: function(){
+						cookie(cookieKey, "{\"x\":{\"a\":1}}");
+						var grid = makeGrid();
+						var loaded = null;
+						try{
+							grid.startup();
+							grid.addCookieHandler({name: "x", onLoad: function(v){ loaded = v; }, onSave: function(){ return {}; }});
+							runner.assertEqual(1, loaded && loaded.a);
+						}finally{
+							cleanUp();
+						}
+					}
+				}
+			]);
+			runner.run();
+		});
+	</script>
+</head>
+<body class="claro">
+</body>
+</html>

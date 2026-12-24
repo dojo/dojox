@@ -132,7 +132,8 @@ define([
 				"</td><td class='", cellCssCls,
 				"'><div class='", handleHolderCssCls, "'><span class='", conditionCssCls,
 				"'>", c.condTxt, "&nbsp;</span>",
-				c.formattedVal, "</div></td></tr>"];
+				(c.formattedVal === null || typeof c.formattedVal == "undefined") ? "" : string.escape(String(c.formattedVal)),
+				"</div></td></tr>"];
 			return res.join('');
 		},
 		_modifyFilter: function(){
