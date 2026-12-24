@@ -798,7 +798,7 @@ var _ListInputInputItem = declare("dojox.form._ListInputInputItem", [Widget, Tem
 	_handleKeyDown: null,
 
 	attributeMap: {
-		value: { node: "labelNode", type: "innerHTML" }
+		value: { node: "labelNode", type: "textContent" }
 	},
 
 	postMixInProperties: function(){
@@ -1005,7 +1005,7 @@ var _ListInputInputBox = declare("dojox.form._ListInputInputBox", [ValidationTex
 				}
 			},win.body());
 		}
-		this._sizer.innerHTML = value;
+		this._sizer.textContent = value;
 		var w = domGeometry.getContentBox(this._sizer).w + this.minWidth;
 		domGeometry.setContentSize(this.domNode,{ w : w });
 	},
