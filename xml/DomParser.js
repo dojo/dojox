@@ -46,6 +46,7 @@ dojox.xml.DomParser=new (function(){
 	var eapos=/\&apos;/g;
 	var eamp=/\&amp;/g;
 	var dNs="_def_";
+	var maxEntityLength=1000000;	//	how much longer entities can make a document
 
 	//	create a root node.
 	function _doc(){
@@ -225,8 +226,14 @@ dojox.xml.DomParser=new (function(){
 					});
 				}
 				//	replace instances in the document.
+				var maxLength=str.length+maxEntityLength;
 				for(var i=0; i<eRe.length; i++){
-					str=str.replace(new RegExp(eRe[i].entity, "g"), eRe[i].expression);
+					var parts=str.split(eRe[i].entity);
+					//	entities can contain other entities, so a short document can become very long
+					if(str.length+(parts.length-1)*(eRe[i].expression.length-eRe[i].entity.length)>maxLength){
+						throw new Error("dojox.xml.DomParser: the entities are too long");
+					}
+					str=parts.join(eRe[i].expression);
 				}
 			}
 		}
