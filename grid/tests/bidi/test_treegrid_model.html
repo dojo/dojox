@@ -13,9 +13,30 @@
                 height: 40em;
             }
         </style>
-        <script type="text/javascript" src="../../../../dojo/dojo.js" data-dojo-config="async: true, parseOnLoad: true, has: {'dojo-bidi': true}, mblAlwaysHideAddressBar: true"></script>
+        <!-- The page has a Content Security Policy whose script-src has no 'unsafe-inline' and 'unsafe-eval', and it
+            enforces Trusted Types, as html/tests/csp.html does. dojox-test is the policy that dojoConfig gives to Dojo. -->
+        <meta http-equiv="Content-Security-Policy" content="script-src 'nonce-dojox-test' 'strict-dynamic'; require-trusted-types-for 'script'; trusted-types dojox-test">
+        <script type="text/javascript" nonce="dojox-test">
+            var dojoConfig = {
+                async: true,
+                parseOnLoad: true,
+                has: { "dojo-bidi": true, "csp-restrictions": true },
+                mblAlwaysHideAddressBar: true
+            };
+            if(typeof trustedTypes !== "undefined"){
+                dojoConfig.trustedTypesPolicy = trustedTypes.createPolicy("dojox-test", {
+                    createHTML: function(html){
+                        return html;
+                    },
+                    createScriptURL: function(url){
+                        return url;
+                    }
+                });
+            }
+        </script>
+        <script type="text/javascript" nonce="dojox-test" src="../../../../dojo/dojo.js"></script>
 
-        <script type="text/javascript">
+        <script type="text/javascript" nonce="dojox-test">
 		require([
 			"dojo/ready",
 			"doh/runner",
@@ -74,7 +95,9 @@
 								runner.is("rtl", node.style.direction, "header should have 'direction' style corresponding to 'textDir'");							
 							});
 
-							query("td.dojoxGridCell").forEach(function(node, index, arr){
+							var cells = query("td.dojoxGridCell");
+							runner.t(cells.length > 0, "the grid should have content cells");
+							cells.forEach(function(node, index, arr){
 								if(node.lastChild && node.lastChild.nodeType === 3) {							
 									runner.is(String.fromCharCode(8235), node.lastChild.nodeValue.charAt(0), "content cell should have direction corresponding to 'textDir'");
 								}
@@ -83,8 +106,8 @@
 					}
 				]);
 				runner.register("log", function(){
-					dom.byId('failures').innerHTML = runner._failureCount;
-					dom.byId('errors').innerHTML = runner._errorCount;
+					dom.byId('failures').textContent = runner._failureCount;
+					dom.byId('errors').textContent = runner._errorCount;
 				});
 				runner.run();				
 			});			

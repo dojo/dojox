@@ -6,7 +6,9 @@
 		eval(), javascript: URLs or inline event handlers, and it enforces Trusted Types. The nonce lets the
 		inline scripts below run and 'strict-dynamic' lets the loader add its scripts. dojox-test is the policy
 		that dojoConfig gives to Dojo. There is no default policy, so an HTML string that is assigned without
-		dojox-test throws. Browsers without Trusted Types only check the rest. -->
+		dojox-test throws. Browsers without Trusted Types only check the rest.
+		gfx/tests/test_textbbox.html, grid/tests/bidi/test_styling.html and grid/tests/bidi/test_treegrid_model.html
+		have the same policy. This page tests what they don't use. -->
 	<meta http-equiv="Content-Security-Policy" content="script-src 'nonce-dojox-test' 'strict-dynamic'; require-trusted-types-for 'script'; trusted-types dojox-test">
 	<title>dojox on a page with a Content Security Policy and Trusted Types</title>
 	<style>
@@ -46,19 +48,17 @@
 			"dojo/data/ItemFileWriteStore",
 			"dijit/registry",
 			"dojox/html/metrics",
-			"dojox/gfx",
 			"dojox/charting/Chart",
 			"dojox/charting/widget/Legend",
 			"dojox/grid/DataGrid",
 			"dojox/grid/TreeGrid",
 			"dojox/grid/LazyTreeGrid",
 			"dojox/grid/LazyTreeGridStoreModel",
-			"dijit/tree/ForestStoreModel",
 			"dojox/charting/axis2d/Default",
 			"dojox/charting/plot2d/Lines",
 			"dojo/domReady!"
-		], function(doh, domConstruct, Deferred, ItemFileWriteStore, registry, metrics, gfx, Chart, Legend,
-					DataGrid, TreeGrid, LazyTreeGrid, LazyTreeGridStoreModel, ForestStoreModel){
+		], function(doh, domConstruct, Deferred, ItemFileWriteStore, registry, metrics, Chart, Legend,
+					DataGrid, TreeGrid, LazyTreeGrid, LazyTreeGridStoreModel){
 
 			function place(className){
 				return domConstruct.create("div", {className: className}, document.body);
@@ -131,19 +131,6 @@
 				])
 			]);
 
-			doh.register("dojox.gfx", [
-				test("text and surface", [
-					function(){
-						var node = place("chart"),
-							surface = gfx.createSurface(node, 100, 100);
-						surface.createText({x: 0, y: 20, text: "text"}).setFont({family: "Arial", size: "12pt"});
-						doh.t(gfx._base._getTextBox("text", {font: "normal normal normal 12pt Arial"}).w > 0, "text width");
-						surface.destroy();
-						doh.is(0, node.childNodes.length, "the surface is removed");
-					}
-				])
-			]);
-
 			doh.register("dojox.charting", [
 				test("axis labels, title and legend", [
 					function(){
@@ -174,7 +161,7 @@
 							structure: [
 								{type: "dojox.grid._RowSelector", width: "20px"},
 								{cells: [[
-									{field: "name", name: "Name", editable: true},
+									{field: "name", name: "Name"},
 									{field: "id", name: "Later", formatter: function(){ return deferred; }},
 									{field: "id", name: "No widget", formatter: function(){
 										return {id: "noSuchWidget", declaredClass: "test", startup: function(){}};
@@ -187,57 +174,16 @@
 					},
 					function(){
 						doh.t(grid.domNode.textContent.indexOf("first") >= 0, "row: " + grid.domNode.textContent);
-						doh.t(grid.domNode.textContent.indexOf("Name") >= 0, "header");
 						doh.t(grid.domNode.querySelector(".dojoxGridRowbarTable"), "row selector");
 						deferred.resolve("<b>came later</b>");
 					},
 					function(){
 						doh.t(grid.domNode.textContent.indexOf("came later") >= 0, "deferred cell");
-						grid.edit.setEditCell(grid.getCell(0), 0);
-					},
-					function(){
-						var input = grid.domNode.querySelector("input.dojoxGridInput");
-						doh.is("first", input.value);
-						input.value = "edited";
-						grid.edit.apply();
-					},
-					function(){
-						doh.t(grid.domNode.textContent.indexOf("edited") >= 0, "edited cell");
-						grid.sort();
 						grid.showMessage("<b>message</b>");
 						doh.is("message", grid.messagesNode.textContent);
 						grid.showMessage();
 						doh.is("", grid.messagesNode.textContent);
 						grid.scroller.invalidateNodes();
-					},
-					destroyGrid
-				]),
-
-				test("TreeGrid", [
-					function(){
-						grid = new TreeGrid({
-							treeModel: new ForestStoreModel({
-								store: makeStore(),
-								query: {id: "*"},
-								childrenAttrs: ["kids"]
-							}),
-							structure: [{cells: [[
-								{field: "name", name: "Name"},
-								{field: "kids", children: [{field: "name", name: "Kid"}]}
-							]]}],
-							"class": "grid"
-						}, place());
-						grid.startup();
-					},
-					function(){
-						var expando = grid.domNode.querySelector(".dojoxGridExpandoNode");
-						doh.is("+", expando.textContent.replace(/\s/g, ""));
-						expando.click();
-					},
-					function(){
-						var expando = grid.domNode.querySelector(".dojoxGridExpandoNode");
-						doh.is("-", expando.textContent.replace(/\s/g, ""));
-						doh.t(grid.domNode.textContent.indexOf("child") >= 0, "child row");
 					},
 					destroyGrid
 				]),
