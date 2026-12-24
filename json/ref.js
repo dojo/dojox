@@ -63,6 +63,20 @@ return dojox.json.ref = {
 		var pathResolveRegex = /^(.*\/)?(\w+:\/\/)|[^\/\.]+\/\.\.\/|^.*\/(\/)/;
 		var addProp = this._addProp;
 		var F = function(){};
+		var hasOwn = Object.prototype.hasOwnProperty;
+		function isPrototypeObject(obj){
+			return obj === Object.prototype || obj === Array.prototype;
+		}
+		function setOwn(obj, key, value){
+			if(key === '__proto__'){
+				Object.defineProperty(obj, key, {value: value, writable: true, enumerable: true, configurable: true});
+			}else{
+				obj[key] = value;
+			}
+		}
+		function indexLookup(key){
+			return hasOwn.call(index, key) ? index[key] : undefined;
+		}
 		function walk(it, stop, defaultId, needsPrefix, schema, defaultObject, parent){
 			// this walks the new graph, resolving references and making other changes
 		 	var i, update, val, id = idAttribute in it ? it[idAttribute] : defaultId;
@@ -70,6 +84,9 @@ return dojox.json.ref = {
 		 		id = (prefix + id).replace(pathResolveRegex,'$2$3');
 		 	}
 		 	var target = defaultObject || it;
+			if(isPrototypeObject(target)){
+				target = it;
+			}
 			if(id !== undefined){ // if there is an id available...
 				if(assignAbsoluteIds){
 					it.__id = id;
@@ -80,7 +97,7 @@ return dojox.json.ref = {
 				}
 				// if the id already exists in the system, we should use the existing object, and just
 				// update it... as long as the object is compatible
-				if(index[id] && ((it instanceof Array) == (index[id] instanceof Array))){
+				if(indexLookup(id) && !isPrototypeObject(index[id]) && ((it instanceof Array) == (index[id] instanceof Array))){
 					target = index[id];
 					delete target.$ref; // remove this artifact
 					delete target._loadObject;
@@ -93,7 +110,7 @@ return dojox.json.ref = {
 						target = new F();
 					}
 				}
-				index[id] = target; // add the prefix, set _id, and index it
+				setOwn(index, id, target); // add the prefix, set _id, and index it
 				if(timeStamps){
 					timeStamps[id] = args.time;
 				}
@@ -126,13 +143,14 @@ return dojox.json.ref = {
 							// make sure it is a safe reference
 							delete it[i];// remove the property so it doesn't resolve to itself in the case of id.propertyName lazy values
 							var path = ref.toString().replace(/(#)([^\.\[])/,'$1.$2').match(/(^([^\[]*\/)?[^#\.\[]*)#?([\.\[].*)?/); // divide along the path
-							if(index[(prefix + ref).replace(pathResolveRegex,'$2$3')]){
+							if(indexLookup((prefix + ref).replace(pathResolveRegex,'$2$3'))){
 								ref = index[(prefix + ref).replace(pathResolveRegex,'$2$3')];
-							}else if((ref = (path[1]=='$' || path[1]=='this' || path[1]==='') ? root : index[(prefix + path[1]).replace(pathResolveRegex,'$2$3')])){  // a $ indicates to start with the root, otherwise start with an id
+							}else if((ref = (path[1]=='$' || path[1]=='this' || path[1]==='') ? root : indexLookup((prefix + path[1]).replace(pathResolveRegex,'$2$3')))){  // a $ indicates to start with the root, otherwise start with an id
 								// if there is a path, we will iterate through the path references
 								if(path[3]){
 									path[3].replace(/(\[([^\]]+)\])|(\.?([^\.\[]+))/g,function(t,a,b,c,d){
-										ref = ref && ref[b ? b.replace(/[\"\'\\]/,'') : d];
+										var segment = b ? b.replace(/[\"\'\\]/,'') : d;
+										ref = (segment === '__proto__' || segment === 'constructor' || segment === 'prototype') ? null : ref && ref[segment];
 									});
 								}
 							}
@@ -172,10 +190,10 @@ return dojox.json.ref = {
 							}
 						}
 					}
-					it[i] = val;
+					setOwn(it, i, val);
 					if(target!=it && !target.__isDirty){// do updates if we are updating an existing object and it's not dirty
 						var old = target[i];
-						target[i] = val; // only update if it changed
+						setOwn(target, i, val); // only update if it changed
 						if(update && val !== old && // see if it is different
 								!target._loadObject && // no updates if we are just lazy loading
 								!(i.charAt(0) == '_' && i.charAt(1) == '_') && i != "$ref" &&

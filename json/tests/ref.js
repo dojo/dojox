@@ -50,6 +50,17 @@ doh.register("dojox.json.tests.ref", [
 		t.t(testObj.aTime instanceof Date);
 		t.t(testObj.eats.meows);
 	},
+	function prototypePollution(t) {
+		var out = dojox.json.ref.resolveJson(JSON.parse('{"id":"__proto__","pollutedRef":"yes"}'));
+		t.f({}.pollutedRef);
+		t.f(out === Object.prototype);
+		var index = {};
+		dojox.json.ref.resolveJson(JSON.parse('{"id":"1","x":{"$ref":"#.__proto__"}}'), {idPrefix: "/svc/", index: index, assignAbsoluteIds: true});
+		dojox.json.ref.resolveJson(JSON.parse('{"id":"1","x":{"pollutedRef":"yes"}}'), {idPrefix: "/svc/", index: index, assignAbsoluteIds: true});
+		t.f({}.pollutedRef);
+		delete Object.prototype.pollutedRef;
+		delete Object.prototype.id;
+	},
 	function secondLevelLazy(t) {
 		var testStr = '[{$ref:1,foo:"bar"},{$ref:2, me:{$ref:2},first:{$ref:1}}]';
 		var mirrorObj = dojox.json.ref.fromJson(testStr);
