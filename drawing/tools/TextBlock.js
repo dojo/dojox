@@ -1,5 +1,5 @@
-define(["dojo", "dijit/registry", "../util/oo", "../manager/_registry", "../stencil/Text", "dojo/string"],
-function(dojo, dijit, oo, registry, StencilText, string){
+define(["dojo", "dijit/registry", "../util/oo", "../manager/_registry", "../stencil/Text"],
+function(dojo, dijit, oo, registry, StencilText){
 
 	var conEdit;
 	dojo.addOnLoad(function(){
@@ -19,8 +19,16 @@ function(dojo, dijit, oo, registry, StencilText, string){
 		}
 	});
 	
-	var escapeHtml = function(/*String*/str){
-		return string.escape(String(str));
+	var setLines = function(/*DomNode*/node, /*String[]*/lines){
+		// summary:
+		//		Sets plain text lines as the content of node, separated by <br> elements.
+		dojo.attr(node, "textContent", "");
+		dojo.forEach(lines, function(line, i){
+			if(i){
+				dojo.create("br", null, node);
+			}
+			node.appendChild(dojo.doc.createTextNode(line));
+		});
 	};
 
 	var TextBlock = oo.declare(
@@ -380,7 +388,7 @@ StencilData: {
 				var w = Math.max(d.w, this.style.text.minWidth);
 				
 				var txt = this.cleanText(conEdit.innerHTML, true);
-				conEdit.innerHTML = "";
+				dojo.attr(conEdit, "textContent", "");
 				conEdit.blur();
 				this.destroyAnchors();
 
@@ -500,24 +508,20 @@ StencilData: {
 				//		then measured.
 
 				var r = "(<br\\s*/*>)|(\\n)|(\\r)";
-				// the text is plain text and is escaped before it is
-				// measured as HTML; line breaks are the only markup used
-				var brHtml = function(s){
-					return dojo.map(s.split(/<br\s*\/*>|\n|\r/i), escapeHtml).join("<br/>");
-				};
+				// the text is plain text; line breaks are added as <br> elements
 				this.showParent({width:width || "auto", height:"auto"});
 				this.createTextField(str);
 				var txt = "";
 				var el = conEdit;
-				el.innerHTML = "X";
+				dojo.attr(el, "textContent", "X");
 				var h = dojo.marginBox(el).h;
 				
-				el.innerHTML = escapeHtml(str);
+				dojo.attr(el, "textContent", str);
 				
 				if(!width || new RegExp(r, "gi").test(str)){
 					// has line breaks in text
 					txt = str.replace(new RegExp(r, "gi"), "\n");
-					el.innerHTML = brHtml(str);
+					setLines(el, str.split(/<br\s*\/*>|\n|\r/i));
 				
 				}else if(dojo.marginBox(el).h == h){
 					// one line
@@ -528,14 +532,14 @@ StencilData: {
 					var ar = str.split(" ");
 					var strAr = [[]];
 					var line = 0;
-					el.innerHTML = "";
+					dojo.attr(el, "textContent", "");
 					while(ar.length){
 						var word = ar.shift();
-						el.innerHTML += escapeHtml(word)+" "; //urk, always an extra space
+						el.appendChild(dojo.doc.createTextNode(word+" ")); //urk, always an extra space
 						if(dojo.marginBox(el).h > h){
 							line++;
 							strAr[line] = [];
-							el.innerHTML = escapeHtml(word)+" ";
+							dojo.attr(el, "textContent", word+" ");
 						}
 						strAr[line].push(word)
 					}
@@ -546,7 +550,7 @@ StencilData: {
 					txt = strAr.join("\n");
 					
 					// get the resultant height
-					el.innerHTML = escapeHtml(txt).replace("\n", "<br/>");
+					setLines(el, txt.split("\n"));
 					
 				}
 				
@@ -679,7 +683,7 @@ StencilData: {
 				t = text.substr(0,caret.start) + val + text.substr(caret.end);
 				t = this.cleanText(t,true);
 				this.setSavedCaret(Math.min(t.length,(caret.end + val.length)));
-				node.innerHTML = t;
+				dojo.attr(node, "textContent", t);
 				this.setSelection(node,"stored");
 			},
 			
