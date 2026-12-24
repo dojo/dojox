@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<title>dojox.image.SlideShow title escaping</title>
+	<script>var djConfig = { isDebug:true }</script>
+	<script src="../../../dojo/dojo.js"></script>
+	<script type="text/javascript">
+		dojo.require("doh.runner");
+		dojo.require("dojox.image.SlideShow");
+		dojo.require("dojo.data.ItemFileReadStore");
+
+		var PAYLOAD = '<img id="slideShowInjected" src="x" onerror="window.slideShowMarker=(window.slideShowMarker||0)+1">';
+
+		// Build a SlideShow fed from a store whose only item has the given title,
+		// and wait until the title has been written to titleNode.
+		function showTitle(title, titleTemplate){
+			var d = new doh.Deferred();
+			var params = { imageHeight: 100, imageWidth: 100 };
+			if(titleTemplate){ params.titleTemplate = titleTemplate; }
+			var ss = new dojox.image.SlideShow(params, dojo.create("div", null, dojo.body()));
+			ss.startup();
+			var store = new dojo.data.ItemFileReadStore({
+				data: { identifier: "id", items: [
+					{ id: 1, imageUrl: dojo.moduleUrl("dojox.image.tests", "images/square.jpg").toString(), title: title }
+				]}
+			});
+			ss.setDataStore(store, { query: {}, count: 1 });
+			var tries = 0;
+			var poll = function(){
+				if(ss.titleNode.firstChild || ++tries > 40){
+					// give a possible onerror handler time to fire
+					setTimeout(function(){ d.callback(ss); }, 500);
+				}else{
+					setTimeout(poll, 100);
+				}
+			};
+			poll();
+			return d;
+		}
+
+		dojo.addOnLoad(function(){
+			doh.register("dojox.image.tests.SlideShowTitle", [
+				{
+					name: "title markup from the store is not parsed as HTML",
+					timeout: 15000,
+					runTest: function(t){
+						window.slideShowMarker = 0;
+						var d = showTitle(PAYLOAD);
+						d.addCallback(function(ss){
+							t.f(!!dojo.byId("slideShowInjected"), "injected element present");
+							t.is(0, ss.titleNode.getElementsByTagName("img").length);
+							t.is(0, window.slideShowMarker, "onerror handler ran");
+							t.is(PAYLOAD, ss.titleNode.textContent.replace(/ \(1 of 1\)\s*$/, ""));
+							t.is(1, dojo.query(".slideShowCounterText", ss.titleNode).length);
+							return true;
+						});
+						return d;
+					}
+				},
+				{
+					name: "titleTemplate HTML is still rendered",
+					timeout: 15000,
+					runTest: function(t){
+						var d = showTitle("Tom & Jerry", '<b class="customTitle">${title}</b><u class="customCount">${current}/${total}</u>');
+						d.addCallback(function(ss){
+							var b = dojo.query("b.customTitle", ss.titleNode)[0];
+							t.t(!!b, "template markup not rendered");
+							t.is("Tom & Jerry", b.textContent);
+							t.is("1/1", dojo.query("u.customCount", ss.titleNode)[0].textContent);
+							return true;
+						});
+						return d;
+					}
+				}
+			]);
+			doh.run();
+		});
+	</script>
+</head>
+<body>
+</body>
+</html>
