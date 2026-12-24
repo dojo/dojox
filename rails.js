@@ -28,15 +28,24 @@ dojox.rails.live = function(selector, evtName, fn){
 dojo.ready((function(d, dr, dg){
 	return function() {
 		var q = d.query, live = dr.live,
-				csrfToken = q("meta[name=csrf-token]").attr("content"),
-		    csrfParam = q("meta[name=csrf-param]").attr("content");
+				csrfToken = q("meta[name=csrf-token]").attr("content")[0],
+		    csrfParam = q("meta[name=csrf-param]").attr("content")[0];
+
+		var isSameOrigin = function(url){
+			var a = d.doc.createElement("a"), loc = dg.location;
+			a.href = url;
+			a.href = a.href; // makes IE fill in host for relative URLs
+			return a.protocol == loc.protocol && a.host.replace(a.protocol == "https:" ? /:443$/ : /:80$/, "") == loc.host;
+		};
 
 		var createFormForLink = function(url, method){
-			var form = '<form style="display:none" method="post" action="'+ url +'">' +
-				'<input type="hidden" name="_method" value="'+ method +'" />' +
-				'<input type="hidden" name="'+ csrfParam +'" value="'+ csrfToken +'" />' +
-				'</form>';
-			return dojo.place(form, dojo.body());
+			var form = d.create("form", {style: "display:none", method: "post", action: url}, d.body());
+			d.create("input", {type: "hidden", name: "_method", value: method}, form);
+			// the token is only meant for our own server
+			if(csrfParam && isSameOrigin(url)){
+				d.create("input", {type: "hidden", name: csrfParam, value: csrfToken}, form);
+			}
+			return form;
 		};
 
 		var disable = function(elements){
@@ -67,6 +76,10 @@ dojo.ready((function(d, dr, dg){
 					type   =  d.attr(el, "data-type") || "javascript",
 					method = (d.attr(el, "method")    || d.attr(el, "data-method") || "get").toLowerCase(),
 					url    =  d.attr(el, "action")    || d.attr(el, "href");
+
+			if (type == "javascript" && !isSameOrigin(url)){
+				type = "text"; // don't run code from another server
+			}
 
 			if (tag != "form" && method != "get"){
 					el = createFormForLink(url, method);
