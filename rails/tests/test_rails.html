@@ -3,6 +3,8 @@
 <html>
 <head>
 	<title>dojox.rails test</title>
+	<meta name="csrf-param" content="authenticity_token">
+	<meta name="csrf-token" content="test-token">
 	<style type="text/css">
 		body {
 			font-family: helvetica;
@@ -86,6 +88,40 @@
 
 		dojo.addOnLoad(function(){
 			createDom();
+      doh.register('other origins', [
+        function escapesFormAttributes(t) {
+          var submit = HTMLFormElement.prototype.submit, form;
+          HTMLFormElement.prototype.submit = function(){ form = this; };
+          try {
+            var a = dojo.create('a', {href: '/posts/1', 'data-method': 'delete"><i id="injected"></i>'}, dojo.body());
+            dojo.query(a).trigger('click');
+            t.is('delete"><i id="injected"></i>', form.elements._method.value);
+            t.f(dojo.byId('injected'));
+          } finally { HTMLFormElement.prototype.submit = submit; }
+        },
+        function sendsTokenOnlyToSameOrigin(t) {
+          var submit = HTMLFormElement.prototype.submit, form;
+          HTMLFormElement.prototype.submit = function(){ form = this; };
+          try {
+            dojo.query(dojo.create('a', {href: '/posts/1', 'data-method': 'delete'}, dojo.body())).trigger('click');
+            t.is('test-token', form.elements.authenticity_token.value);
+            dojo.query(dojo.create('a', {href: 'http://other.example/posts/1', 'data-method': 'delete'}, dojo.body())).trigger('click');
+            t.is('http://other.example/posts/1', form.action);
+            t.f(form.elements.authenticity_token);
+          } finally { HTMLFormElement.prototype.submit = submit; }
+        },
+        function runsScriptOnlyFromSameOrigin(t) {
+          var xhr = dojo.xhr, types = [];
+          dojo.xhr = function(m, io){ types.push(io.handleAs); };
+          try {
+            dojo.forEach(['/x.js', 'http://other.example/x.js', location.protocol + '//' + location.hostname + ':81/x.js', location.protocol + '//' + location.hostname + (location.protocol == 'https:' ? ':80' : ':443') + '/x.js'], function(url){
+              dojo.query(dojo.create('a', {href: url, 'data-remote': 'true'}, dojo.body())).trigger('click');
+            });
+          } finally { dojo.xhr = xhr; }
+          t.is(['javascript', 'text', 'text', 'text'], types);
+        }
+      ]);
+
       doh.register('data-remote', [
         {
           name: 'success events',
