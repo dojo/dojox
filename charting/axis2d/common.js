@@ -89,7 +89,10 @@ define(["dojo/_base/lang", "dojo/_base/window", "dojo/dom-geometry", "dojox/gfx"
 				}
 				clearNode(s);
 				s.font = font;
-				p.innerHTML = String(text).replace(/\s/g, "&nbsp;");
+				// The label is data, not markup: the gfx path renders the
+				// same string as plain text, so escape it here too.
+				p.innerHTML = String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;")
+					.replace(/>/g, "&gt;").replace(/\s/g, "&nbsp;");
 				s.color = fontColor;
 				// measure the size
 				s.position = "absolute";
