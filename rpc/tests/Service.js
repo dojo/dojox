@@ -1,6 +1,7 @@
 dojo.provide("dojox.rpc.tests.Service");
 dojo.require("dojo.io.script");
 dojo.require("dojox.rpc.Service");
+dojo.require("dojox.rpc.ProxiedPath");
 dojo.require("dojox.rpc.JsonRPC");
 dojo.require("dojox.rpc.Rest");
 dojo.require("dojox.rpc.Client");
@@ -747,4 +748,47 @@ doh.register("dojox.rpc.tests.serviceNames",
 			}});
 			t.is("function", typeof svc.ns.method);
 		}
+]);
+
+doh.register("dojox.rpc.tests.pathEnvelope",
+[
+	function pathArgumentsStayInTarget(t){
+		var svc = new dojox.rpc.Service({
+			target: "https://example.test/app/api",
+			envelope: "PATH",
+			transport: "GET",
+			services: { getItem: { parameters: [{name: "id", optional: true}] } }
+		});
+		var method = svc._smd.services.getItem;
+		t.is("https://example.test/app/api/item-1",
+			svc._getRequest(method, ["item-1"]).target);
+		t.is("https://example.test/app/api/..%2F..%2Fadmin%2Fusers",
+			svc._getRequest(method, ["../../admin/users"]).target);
+		t.is("https://example.test/app/api/id/..%2F..%2Fadmin",
+			svc._getRequest(method, [{id: "../../admin"}]).target);
+		t.is("https://example.test/app/api/5%3Fdebug%3D1%23x",
+			svc._getRequest(method, ["5?debug=1#x"]).target);
+		var threw = false;
+		try{
+			svc._getRequest(method, [".."]);
+		}catch(e){
+			threw = true;
+		}
+		t.t(threw);
+	},
+	function proxiedPathArgumentsStayInTarget(t){
+		var svc = new dojox.rpc.Service({
+			target: "https://example.test/app/api",
+			envelope: "PROXIED-PATH",
+			transport: "GET",
+			services: { getItem: {
+				proxyUrl: "https://example.test/proxy.php",
+				parameters: [{name: "id", optional: true}]
+			} }
+		});
+		var target = svc._getRequest(svc._smd.services.getItem,
+			["../../admin/users"]).target;
+		t.t(target.indexOf("..%252F..%252Fadmin%252Fusers") != -1);
+		t.is(-1, target.indexOf("/../"));
+	}
 ]);
