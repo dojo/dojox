@@ -116,7 +116,13 @@ define("dojox/rpc/OfflineRest", ["dojo", "dojox", "dojox/data/ClientFilter", "do
 						if(loadedObjects[id]){
 							return backup;
 						}
-						var result = dojo.fromJson(dojox.storage.get(getStorageKey(id),namespace)) || backup;
+						var result;
+						try{
+							result = JSON.parse(dojox.storage.get(getStorageKey(id),namespace));
+						}catch(e){
+							// stored value is missing or not valid JSON
+						}
+						result = result || backup;
 						
 						loadedObjects[id] = result;
 						for(var i in result){

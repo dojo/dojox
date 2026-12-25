@@ -131,7 +131,11 @@ dojo.declare("dojox.storage.WhatWGStorageProvider", [ dojox.storage.Provider ], 
 		if(dojo.isString(results) && (/^string:/.test(results))){
 			results = results.substring("string:".length);
 		}else{
-			results = dojo.fromJson(results);
+			try{
+				results = JSON.parse(results);
+			}catch(e){
+				results = null;
+			}
 		}
 		
 		return results;

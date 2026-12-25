@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html>
+	<head>
+		<title>dojox.rpc.OfflineRest: locally stored data is parsed, not evaluated</title>
+
+		<script type="text/javascript" src="../../../dojo/dojo.js" data-dojo-config="isDebug: true"></script>
+
+		<script type="text/javascript">
+			dojo.require("doh.runner");
+			dojo.require("dojox.storage");
+			dojo.require("dojox.json.ref");
+			dojo.require("dojox.rpc.OfflineRest");
+
+			dojo.addOnLoad(function(){
+				var namespace = "dojox_rpc_OfflineRest";
+				var url = "/offlineRestNoEval/item";
+				var service = {
+					_getRequest: function(id){
+						return {url: url};
+					}
+				};
+
+				function getOffline(storedValue){
+					// Rest._get falls back to the locally stored copy when offline
+					var d = new doh.Deferred();
+					dojox.storage.manager.addOnLoad(function(){
+						// the providers reject the underscores in OfflineRest's namespace, which is
+						// unrelated to what is tested here
+						dojox.storage.isValidNamespace = function(){ return true; };
+						dojox.storage.put(url.replace(/[^0-9A-Za-z_]/g, "_"), storedValue, function(){}, namespace);
+						var dfd = dojox.rpc.Rest._get(service, "item");
+						dfd.addBoth(function(result){
+							// wrapped, since a Deferred would treat an Error result as a failure
+							d.callback({value: result});
+						});
+					});
+					return d;
+				}
+
+				function goOffline(){
+					Object.defineProperty(navigator, "onLine", {get: function(){ return false; }, configurable: true});
+				}
+				function goOnline(){
+					delete navigator.onLine;
+				}
+
+				doh.register("dojox.rpc.OfflineRest.noeval", [
+					{
+						name: "craftedStoredValueNotEvaluated",
+						timeout: 5000,
+						setUp: function(){
+							window.__offlineMarker = [];
+							goOffline();
+						},
+						runTest: function(t){
+							var d = new doh.Deferred();
+							getOffline("(window.__offlineMarker.push(1),{})").addCallback(function(wrapped){
+								var result = wrapped.value;
+								try{
+									t.is(0, window.__offlineMarker.length, "stored value was evaluated");
+									t.t(result instanceof Error, "an unparsable stored value is reported as a failed load");
+									d.callback(true);
+								}catch(e){
+									d.errback(e);
+								}
+							});
+							return d;
+						},
+						tearDown: function(){
+							goOnline();
+							delete window.__offlineMarker;
+						}
+					},
+					{
+						name: "writtenValueStillReadBack",
+						timeout: 5000,
+						setUp: goOffline,
+						tearDown: goOnline,
+						runTest: function(t){
+							var d = new doh.Deferred();
+							getOffline(dojox.json.ref.toJson({name: "x", list: [1, 2, 3]})).addCallback(function(wrapped){
+								var result = wrapped.value;
+								try{
+									t.is("x", result.name);
+									t.is([1, 2, 3], result.list);
+									d.callback(true);
+								}catch(e){
+									d.errback(e);
+								}
+							});
+							return d;
+						}
+					}
+				]);
+				doh.run();
+			});
+		</script>
+	</head>
+	<body>
+		<h1>dojox.rpc.OfflineRest: locally stored data is parsed, not evaluated</h1>
+	</body>
+</html>
