@@ -1,6 +1,7 @@
 dojo.provide("dojox.data.tests.stores.JsonQueryRestStore");
 dojo.require("dojox.data.ClientFilter");
 dojo.require("dojox.data.JsonQueryRestStore");
+dojo.require("dojox.json.query");
 
 dojox.data.tests.stores.JsonQueryRestStore.error = function(t, d, errData){
 	// summary:
@@ -199,6 +200,51 @@ doh.register("dojox.data.tests.stores.JsonQueryRestStore",
 					onError: dojo.partial(dojox.data.tests.stores.JsonQueryRestStore.error, doh, d)
 				});
 				return d; //Object
+			}
+		},
+		{
+			name: "Query string for values without quotes or backslashes is unchanged",
+			runTest: function(t){
+				var args = {query: {name: "Car", price: 15}};
+				t.is("[?(@.name='Car'&@.price=15)]", jsonStore._toJsonQuery(args));
+			}
+		},
+		{
+			name: "Query string keeps a value containing a single quote as one literal",
+			runTest: function(t){
+				var items = [{name: "a' || 'b"}, {name: "a"}, {name: "b"}];
+				var args = {query: {name: "a' || 'b"}};
+				var q = jsonStore._toJsonQuery(args);
+				t.is("[?(@.name='a\\' || \\'b')]", q);
+				var found = dojox.json.query(q)(items);
+				t.is(1, found.length);
+				t.is("a' || 'b", found[0].name);
+			}
+		},
+		{
+			name: "Query string keeps values with backslashes and double quotes as one literal",
+			runTest: function(t){
+				var items = [{name: "a\\"}, {name: "a\\' || 1"}, {name: 'say "hi"'}, {name: "a"}];
+				for(var i = 0; i < items.length; i++){
+					var q = jsonStore._toJsonQuery({query: {name: items[i].name}});
+					var found = dojox.json.query(q)(items);
+					t.is(1, found.length);
+					t.is(items[i].name, found[0].name);
+				}
+			}
+		},
+		{
+			name: "Query string keeps attribute names and sort attributes containing a single quote as one literal",
+			runTest: function(t){
+				var items = [{"a'b": 2, x: 1}, {"a'b": 1, x: 1}];
+				var q = jsonStore._toJsonQuery({query: {"a'b": 1}, sort: [{attribute: "a'b"}]});
+				var found = dojox.json.query(q)(items);
+				t.is(1, found.length);
+				t.is(1, found[0]["a'b"]);
+				q = jsonStore._toJsonQuery({sort: [{attribute: "a'b"}]});
+				found = dojox.json.query(q)(items);
+				t.is(2, found.length);
+				t.is(1, found[0]["a'b"]);
 			}
 		}
 	]
