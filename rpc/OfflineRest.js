@@ -13,8 +13,21 @@ define("dojox/rpc/OfflineRest", ["dojo", "dojox", "dojox/data/ClientFilter", "do
 	});
 	var dontSave;
 	function getStorageKey(key){
-		// returns a key that is safe to use in storage
-		return key.replace(/[^0-9A-Za-z_]/g,'_');
+		// returns a key that is safe to use in storage: only letters,
+		// numbers and underscores, as the storage providers require.
+		// Every other character is encoded as _ plus its four-digit
+		// hex code, so distinct ids can never collide: replacing
+		// punctuation with a plain "_" mapped /a/b, /a-b and /a_b
+		// to the same key, letting one resource overwrite (and be
+		// read back as) another. The obj_ prefix also keeps object
+		// keys apart from the "dirty" change queue stored alongside.
+		return "obj_" + String(key).replace(/[^0-9A-Za-z]/g, function(ch){
+			var hex = ch.charCodeAt(0).toString(16);
+			while(hex.length < 4){
+				hex = "0" + hex;
+			}
+			return "_" + hex;
+		});
 	}
 	function saveObject(object,id){
 		// save the object into local storage
