@@ -85,6 +85,10 @@ define("dojox/rpc/Rest", ["dojo", "dojox"], function(dojo, dojox) {
 				id = dojo.objectToQuery(id);
 				id = id ? "?" + id: "";
 			}
+			if(id != null && /(^|[\/\\])\.{1,2}([\/\\]|$)|#/.test(String(id).split("?")[0].replace(/%2e/gi, ".").replace(/%2f/gi, "/").replace(/%5c/gi, "\\"))){
+				// the id may be a sub-path, or carry a query string, but it can not leave the service path or contain a fragment
+				throw new Error("Invalid id");
+			}
 			if(args && args.sort && !args.queryStr){
 				id += (id ? "&" : "?") + "sort("
 				for(var i = 0; i<args.sort.length; i++){
