@@ -29,9 +29,9 @@ dojo.declare("dojox.widget._FileInfoPane",
 			this._onError("Load", new Error("No item defined"));
 		}else{
 			// File names, paths and sizes are store data, not markup.
-			this.nameNode.textContent = store.getLabel(item);
-			this.pathNode.textContent = store.getIdentity(item);
-			this.sizeNode.textContent = store.getValue(item, "size");
+			dojo.attr(this.nameNode, "textContent", store.getLabel(item));
+			dojo.attr(this.pathNode, "textContent", store.getIdentity(item));
+			dojo.attr(this.sizeNode, "textContent", store.getValue(item, "size"));
 			this.parentWidget.scrollIntoView(this);
 			this.inherited(arguments);
 		}

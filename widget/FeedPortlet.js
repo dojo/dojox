@@ -4,6 +4,7 @@ dojo.require("dijit.Tooltip");
 dojo.require("dijit.form.TextBox");
 dojo.require("dijit.form.Button");
 dojo.require("dojox.data.GoogleFeedStore");
+dojo.require("dojo.string");
 
 dojo.declare("dojox.widget.FeedPortlet", dojox.widget.Portlet, {
 	// summary:
@@ -60,9 +61,7 @@ dojo.declare("dojox.widget.FeedPortlet", dojox.widget.Portlet, {
 	},
 
 	_escapeHtml: function(value){
-		return String(value == null ? "" : value)
-			.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
-			.replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+		return dojo.string.escape(String(value == null ? "" : value));
 	},
 
 	_getTitle: function(item){
