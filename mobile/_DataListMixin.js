@@ -42,6 +42,28 @@ define([
 			this.setStore(store, this.query, this.queryOptions);
 		},
 
+
+		_sanitizeHref: function(/*String*/href){
+			// summary:
+			//		Drops executable href schemes coming from store data.
+			// description:
+			//		Store items are data, not markup or code for this page.
+			//		A javascript:, vbscript: or data:text/html href would run
+			//		script in this page when the item is clicked, so it is
+			//		replaced with an empty href. Other values, including
+			//		http:, https:, tel:, mailto:, relative and # hrefs, are
+			//		kept as they are. Control characters and spaces are
+			//		ignored while checking, because browsers strip them
+			//		from URLs (for example "java\tscript:").
+			if(href == null){ return href; }
+			var normalized = String(href).replace(/[\u0000-\u0020\u007f]/g, "");
+			if(/^(javascript|vbscript):/i.test(normalized) ||
+					/^data:text\/html(?:[;,]|$)/i.test(normalized)){
+				return "";
+			}
+			return href;
+		},
+
 		createListItem: function(/*Object*/item){
 			// summary:
 			//		Creates a list item widget.
@@ -60,6 +82,9 @@ define([
 			// that is why for now as a workaround we keep the code here
 			if(has("dojo-bidi") && typeof attr["dir"] == "undefined"){
 				attr["dir"] = this.isLeftToRight() ? "ltr" : "rtl";
+			}
+			if("href" in attr){
+				attr.href = this._sanitizeHref(attr.href);
 			}
 			var w = new this.itemRenderer(attr);
 			item._widgetId = w.id;
