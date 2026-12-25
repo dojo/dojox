@@ -29,9 +29,9 @@ define(["dojo/_base/declare", "dojo/dom-construct", "dojo/dom-style"],
 					domStyle.set(renderer, "background", this.getColorForItem(item).toHex());
 				case "content":
 					if(level == 0){
-						renderer.firstChild.innerHTML = this.getLabelForItem(item);
+						renderer.firstChild.textContent = this.getLabelForItem(item);
 					}else{
-						renderer.firstChild.innerHTML = null;
+						renderer.firstChild.textContent = "";
 					}
 					break;
 				case "header":

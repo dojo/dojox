@@ -49,7 +49,7 @@ define(["dojo/_base/declare", "dojo/dom-geometry", "dojo/dom-construct", "dojo/d
 				this.inherited(arguments);
 			}else{
 				domStyle.set(renderer, "background", this.getColorForItem(item).toHex());
-				renderer.firstChild.innerHTML = this.getLabelForItem(item);
+				renderer.firstChild.textContent = this.getLabelForItem(item);
 			}
 		}
 	});
