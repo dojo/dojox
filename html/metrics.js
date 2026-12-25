@@ -1,6 +1,6 @@
 define(["dojo/_base/kernel","dojo/_base/lang", "dojo/_base/sniff", "dojo/ready", "dojo/_base/unload",
-		"dojo/_base/window", "dojo/dom-geometry"],
-  function(kernel,lang,has,ready,UnloadUtil,Window,DOMGeom){
+		"dojo/_base/window", "dojo/dom-geometry", "dojo/dom-attr"],
+  function(kernel,lang,has,ready,UnloadUtil,Window,DOMGeom,domAttr){
 	var dhm = lang.getObject("dojox.html.metrics",true);
 	var dojox = lang.getObject("dojox");
 
@@ -110,7 +110,7 @@ define(["dojo/_base/kernel","dojo/_base/lang", "dojo/_base/sniff", "dojo/ready",
 			m.className = className;
 		}
 		// take a measure
-		m.innerHTML = text;
+		domAttr.set(m, "innerHTML", text);
 		var box = DOMGeom.position(m);
 		// position doesn't report right (reports 1, since parent is 1)
 		// So we have to look at the scrollWidth to get the real width
@@ -144,8 +144,11 @@ define(["dojo/_base/kernel","dojo/_base/lang", "dojo/_base/sniff", "dojo/ready",
 				f.contentWindow.onresize = f.contentWindow.parent[dojox._scopeName].html.metrics._fontresize;
 			};
 		}
-		//The script tag is to work around a known firebug race condition.  See comments in bug #9046
-		f.setAttribute("src", "javascript:'<html><head><script>if(\"loadFirebugConsole\" in window){window.loadFirebugConsole();}</script></head><body></body></html>'");
+		if(has("ie") || has("trident")){
+			// Other browsers: no src, which gives an empty about:blank document, while a javascript: URL
+			// is blocked on pages whose Content Security Policy doesn't allow inline script.
+			f.setAttribute("src", "javascript:'<html><head></head><body></body></html>'");
+		}
 		Window.body().appendChild(f);
 		dhm.initOnFontResize = function(){};
 	};

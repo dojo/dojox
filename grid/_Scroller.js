@@ -3,8 +3,9 @@ define([
 	"dojo/_base/declare",
 	"dojo/_base/lang",
 	"./util",
-	"dojo/_base/html"
-], function(dijitRegistry, declare, lang, util, html){
+	"dojo/_base/html",
+	"dojo/dom-construct"
+], function(dijitRegistry, declare, lang, util, html, domConstruct){
 
 	var indexInParent = function(inNode){
 		var i=0, n, p=inNode.parentNode;
@@ -433,7 +434,7 @@ define([
 				delete inNodes[inPageIndex];
 				this.removePage(inPageIndex, p);
 				cleanNode(p);
-				p.innerHTML = '';
+				domConstruct.empty(p);
 			}
 			return p;
 		},

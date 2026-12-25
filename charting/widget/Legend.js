@@ -1,7 +1,7 @@
 define(["dojo/_base/declare", "dijit/_WidgetBase", "dojox/gfx","dojo/_base/array", "dojo/has", "dojo/has!dojo-bidi?../bidi/widget/Legend",
-		"dojox/lang/functional", "dojo/dom", "dojo/dom-construct", "dojo/dom-class","dijit/registry"],
+		"dojox/lang/functional", "dojo/dom", "dojo/dom-construct", "dojo/dom-class","dijit/registry", "dojo/dom-attr"],
 		function(declare, _WidgetBase, gfx, arr, has, BidiLegend, df,
-				dom, domConstruct, domClass, registry){
+				dom, domConstruct, domClass, registry, domAttr){
 
 	var Legend = declare(has("dojo-bidi")? "dojox.charting.widget.NonBidiLegend" : "dojox.charting.widget.Legend", _WidgetBase, {
 		// summary:
@@ -126,7 +126,7 @@ define(["dojo/_base/declare", "dijit/_WidgetBase", "dojox/gfx","dojo/_base/array
 
 			// populate the skeleton
 			this._makeIcon(div, dyn);
-			text.innerHTML = String(label);
+			domAttr.set(text, "innerHTML", String(label));
 			if(has("dojo-bidi")){
 				text.dir = this.getTextDir(label, text.dir);
 			}

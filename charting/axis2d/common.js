@@ -1,5 +1,5 @@
-define(["dojo/_base/lang", "dojo/_base/window", "dojo/dom-geometry", "dojox/gfx", "dojo/has"],
-	function(lang, win, domGeom, g, has){
+define(["dojo/_base/lang", "dojo/_base/window", "dojo/dom-geometry", "dojox/gfx", "dojo/has", "dojo/dom-attr"],
+	function(lang, win, domGeom, g, has, domAttr){
 
 	var common = lang.getObject("dojox.charting.axis2d.common", true);
 	
@@ -89,7 +89,7 @@ define(["dojo/_base/lang", "dojo/_base/window", "dojo/dom-geometry", "dojox/gfx"
 				}
 				clearNode(s);
 				s.font = font;
-				p.innerHTML = String(text).replace(/\s/g, "&nbsp;");
+				domAttr.set(p, "innerHTML", String(text).replace(/\s/g, "&nbsp;"));
 				s.color = fontColor;
 				// measure the size
 				s.position = "absolute";

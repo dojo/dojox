@@ -683,7 +683,7 @@ define(["./_base", "dojo/_base/lang", "dojo/_base/declare", "dojo/_base/kernel",
 					domConstruct.destroy(this._parent.lastChild);
 				}
 			}else{
-				this._parent.innerHTML = "";
+				domConstruct.empty(this._parent);
 			}
 			this._parent = null;
 		},

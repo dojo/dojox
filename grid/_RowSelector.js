@@ -1,7 +1,8 @@
 define([
 	"dojo/_base/declare",
+	"dojo/dom-attr",
 	"./_View"
-], function(declare, _View){
+], function(declare, domAttr, _View){
 
 return declare('dojox.grid._RowSelector', _View, {
 	// summary:
@@ -19,7 +20,7 @@ return declare('dojox.grid._RowSelector', _View, {
 	},
 	buildRowContent: function(inRowIndex, inRowNode){
 		var w = this.contentWidth || 0;
-		inRowNode.innerHTML = '<table class="dojoxGridRowbarTable" style="width:' + w + 'px;height:1px;" border="0" cellspacing="0" cellpadding="0" role="presentation"><tr><td class="dojoxGridRowbarInner">&nbsp;</td></tr></table>';
+		domAttr.set(inRowNode, "innerHTML", '<table class="dojoxGridRowbarTable" style="width:' + w + 'px;height:1px;" border="0" cellspacing="0" cellpadding="0" role="presentation"><tr><td class="dojoxGridRowbarInner">&nbsp;</td></tr></table>');
 	},
 	renderHeader: function(){
 	},
