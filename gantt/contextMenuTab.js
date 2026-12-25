@@ -18,10 +18,11 @@ define([
 	"dojo/request",
 	"dojo/dom",
 	"dojo/dom-class",
+	"dojo/dom-attr",
 	"dojo/domReady!"
 ], function(GanttTaskControl, Menu, Dialog, NumberSpinner, Button, CheckBox, DateTextBox, TimeTextBox, TextBox, Form,
 		registry, declare, arrayUtil, lang, html, locale, request, 
-		dom, domClass){
+		dom, domClass, domAttr){
 	return declare("dojox.gantt.contextMenuTab", [], {
 		constructor: function(id, description, type, showOInfo, tabMenu, withDefaultValue){
 			this.id = id;
@@ -356,7 +357,7 @@ define([
 			cell.innerHTML = name;
 			cellValue = row.insertCell(row.cells.length);
 			domClass.add(cellValue, "ganttMenuDialogDescCellValue");
-			cellValue.textContent = value;
+			domAttr.set(cellValue, "textContent", value);
 		}
 	});
 });

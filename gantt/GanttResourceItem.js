@@ -199,7 +199,7 @@ define([
 				title: owner,
 				className: "ganttOwnerNameItem"
 			});
-			ownerName.textContent = owner;
+			domAttr.set(ownerName, "textContent", owner);
 			domStyle.set(ownerName, "top", posY + "px");
 			return ownerName;
 		},
@@ -286,7 +286,7 @@ define([
 				className: "ganttTaskNameItem",
 				title: owner
 			});
-			taskNameItem.textContent = owner;
+			domAttr.set(taskNameItem, "textContent", owner);
 			domStyle.set(taskNameItem, "top", posY + "px");
 			return taskNameItem;
 		},
@@ -441,7 +441,7 @@ define([
 				var width = taskNameItem.offsetWidth + taskNameItem.offsetLeft - this.ganttChart.maxWidthPanelNames,
 					countChar = Math.round(width / (taskNameItem.offsetWidth / taskNameItem.firstChild.length)),
 					tName = taskNameItem.id.substring(0, taskNameItem.firstChild.length - countChar - 3);
-				taskNameItem.textContent = tName + "...";
+				domAttr.set(taskNameItem, "textContent", tName + "...");
 			}
 		},
 		createPanelOwners: function(){
