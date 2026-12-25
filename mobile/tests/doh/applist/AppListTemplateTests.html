@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta http-equiv="Content-type" content="text/html; charset=utf-8"/>
+	<title>dojox.mobile.app.List template substitution</title>
+	<script type="text/javascript" src="../../../../../dojo/dojo.js" data-dojo-config="async: false"></script>
+	<script type="text/javascript">
+		dojo.require("doh.runner");
+		dojo.require("dojox.mobile.app.List");
+
+		dojo.addOnLoad(function(){
+			var payload = "\"><img src=x onerror=\"window.listMarker=1\"><b x=\"";
+
+			function render(items, cb){
+				var list = new dojox.mobile.app.List({
+					items: items,
+					itemTemplate: dojo.moduleUrl("dojox.mobile.tests.doh.applist", "item.html").toString()
+				}, dojo.create("div", null, dojo.body()));
+				// the template is loaded asynchronously; wait for the rows
+				var d = new doh.Deferred(), tries = 0;
+				(function poll(){
+					var rows = dojo.query(".row", list.domNode);
+					if(rows.length >= items.length){
+						setTimeout(function(){
+							try{ cb(rows); d.callback(true); }catch(e){ d.errback(e); }
+						}, 300);
+					}else if(++tries > 50){
+						d.errback(new Error("list did not render"));
+					}else{
+						setTimeout(poll, 100);
+					}
+				})();
+				return d;
+			}
+
+			doh.register("dojox.mobile.tests.doh.applist", [
+				function valueIsEscapedInAttributeAndText(){
+					window.listMarker = undefined;
+					return render([{label: payload}], function(rows){
+						doh.assertEqual(0, dojo.query("img", rows[0]).length);
+						doh.assertEqual(payload, dojo.attr(rows[0], "title"));
+						doh.assertEqual(payload, dojo.query(".txt", rows[0])[0].textContent);
+						doh.assertEqual(undefined, window.listMarker);
+					});
+				},
+				function angleBracketsAndAmpersandAreEscaped(){
+					return render([{label: "<u>a</u> & b's"}], function(rows){
+						doh.assertEqual(0, dojo.query("u", rows[0]).length);
+						doh.assertEqual("<u>a</u> & b's", dojo.query(".txt", rows[0])[0].textContent);
+						doh.assertEqual("<u>a</u> & b's", dojo.attr(rows[0], "title"));
+					});
+				},
+				function normalValueRenders(){
+					return render([{label: "Hello world 42"}], function(rows){
+						doh.assertEqual("Hello world 42", dojo.attr(rows[0], "title"));
+						doh.assertEqual("Hello world 42", dojo.query(".txt", rows[0])[0].textContent);
+					});
+				}
+			]);
+			doh.run();
+		});
+	</script>
+</head>
+<body></body>
+</html>

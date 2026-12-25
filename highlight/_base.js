@@ -356,7 +356,10 @@ define([
 			// See these 4 lines? This is IE's notion of "node.innerHTML = text". Love this browser :-/
 			var container = document.createElement('div'),
 				environment = node.parentNode.parentNode;
-			container.innerHTML = '<pre><code class="' + className + '">' + text + '</code></pre>';
+			container.innerHTML = '<pre><code></code></pre>';
+			// set the class through the DOM so it cannot break out of an attribute
+			container.firstChild.firstChild.className = className;
+			container.firstChild.firstChild.innerHTML = text;
 			environment.replaceChild(container.firstChild, node.parentNode);
 		}else{
 			node.className = className;

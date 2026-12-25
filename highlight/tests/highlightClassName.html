@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta http-equiv="Content-type" content="text/html; charset=utf-8"/>
+	<title>dojox.highlight class name handling</title>
+	<script type="text/javascript" src="../../../dojo/dojo.js" data-dojo-config="async: true"></script>
+	<script type="text/javascript">
+		require([
+			"doh/runner",
+			"dojo/dom-construct",
+			"dojo/query",
+			"dojo/Deferred",
+			"dojox/highlight",
+			"dojox/highlight/languages/javascript",
+			"dojox/highlight/widget/Code",
+			"dojo/domReady!"
+		], function(runner, domConstruct, query, Deferred, highlight, jsLang, Code){
+
+			var payload = "x\"><img src=x onerror=\"window.hlMarker=1\" javascript x=\"";
+
+			function makeBlock(className, text){
+				var holder = domConstruct.create("div", null, document.body);
+				var pre = domConstruct.create("pre", null, holder);
+				var code = domConstruct.create("code", null, pre);
+				code.className = className;
+				code.appendChild(document.createTextNode(text));
+				return {holder: holder, code: code};
+			}
+
+			function later(fn){
+				var d = new Deferred();
+				setTimeout(function(){
+					try{ fn(); d.resolve(true); }catch(e){ d.reject(e); }
+				}, 300);
+				return d;
+			}
+
+			runner.register("dojox.highlight.tests.className", [
+				function classNameCannotInjectMarkup(){
+					var b = makeBlock(payload, "var a = 1;");
+					highlight.init(b.code);
+					runner.assertEqual(0, query("img", b.holder).length);
+					return later(function(){
+						runner.assertEqual(undefined, window.hlMarker);
+					});
+				},
+				function classNameIsKeptAsText(){
+					var b = makeBlock(payload, "var a = 1;");
+					highlight.init(b.code);
+					var code = query("pre > code", b.holder)[0];
+					runner.assertEqual(payload, code.className);
+					runner.assertEqual("var a = 1;", code.textContent);
+				},
+				function normalClassStillHighlighted(){
+					var b = makeBlock("javascript", "var a = 'x';");
+					highlight.init(b.code);
+					var code = query("pre > code", b.holder)[0];
+					runner.assertEqual("javascript", code.className);
+					runner.assertEqual(1, query("span.string", code).length);
+					runner.assertEqual("var a = 'x';", code.textContent);
+				},
+				function widgetLangCannotInjectMarkup(){
+					var src = domConstruct.create("div", {innerHTML: "var a = 1;"}, document.body);
+					var w = new Code({lang: "x'><img src=x onerror=window.hlMarker2=1>"}, src);
+					runner.assertEqual(0, query("img", w.domNode).length);
+					return later(function(){
+						runner.assertEqual(undefined, window.hlMarker2);
+						w.destroy();
+					});
+				},
+				function widgetNormalLang(){
+					var src = domConstruct.create("div", {innerHTML: "var a = 'x';"}, document.body);
+					var w = new Code({lang: "javascript"}, src);
+					runner.assertEqual(1, query("ol span.string", w.domNode).length);
+					w.destroy();
+				}
+			]);
+			runner.run();
+		});
+	</script>
+</head>
+<body></body>
+</html>

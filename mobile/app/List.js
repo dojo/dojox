@@ -569,7 +569,7 @@ dojo.require("dijit._WidgetBase");
 			return key.charAt(0) == "!" ? value :
 				// Safer substitution, see heading "Attribute values" in
 				// http://www.w3.org/TR/REC-html40/appendix/notes.html#h-B.3.2
-				value.toString().replace(/"/g,"&quot;"); //TODO: add &amp? use encodeXML method?
+				value.toString().replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#x27;");
 
 		},
 

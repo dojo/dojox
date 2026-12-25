@@ -17,8 +17,9 @@ define([
 	"dijit/form/ValidationTextBox",
 	"dijit/InlineEditBox",
 	"dojo/i18n!dijit/nls/common",
-	"dojo/_base/declare"
-], function(kernel, lang, array, jsonUtil, fx, win, connect, domClass, domStyle, domConstruct, domGeometry, keys, Widget, TemplatedMixin, FormValueWidget, ValidationTextBox, InlineEditBox, i18nCommon, declare){
+	"dojo/_base/declare",
+	"dojo/dom-attr"
+], function(kernel, lang, array, jsonUtil, fx, win, connect, domClass, domStyle, domConstruct, domGeometry, keys, Widget, TemplatedMixin, FormValueWidget, ValidationTextBox, InlineEditBox, i18nCommon, declare, domAttr){
 kernel.experimental("dojox.form.ListInput");
 
 /*=====
@@ -798,7 +799,7 @@ var _ListInputInputItem = declare("dojox.form._ListInputInputItem", [Widget, Tem
 	_handleKeyDown: null,
 
 	attributeMap: {
-		value: { node: "labelNode", type: "innerHTML" }
+		value: { node: "labelNode", type: "textContent" }
 	},
 
 	postMixInProperties: function(){
@@ -1005,7 +1006,7 @@ var _ListInputInputBox = declare("dojox.form._ListInputInputBox", [ValidationTex
 				}
 			},win.body());
 		}
-		this._sizer.innerHTML = value;
+		domAttr.set(this._sizer, "textContent", value);
 		var w = domGeometry.getContentBox(this._sizer).w + this.minWidth;
 		domGeometry.setContentSize(this.domNode,{ w : w });
 	},
