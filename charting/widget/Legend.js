@@ -126,7 +126,8 @@ define(["dojo/_base/declare", "dijit/_WidgetBase", "dojox/gfx","dojo/_base/array
 
 			// populate the skeleton
 			this._makeIcon(div, dyn);
-			text.innerHTML = String(label);
+			// Series and slice labels are data, not markup.
+			text.textContent = String(label);
 			if(has("dojo-bidi")){
 				text.dir = this.getTextDir(label, text.dir);
 			}
