@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta http-equiv="Content-type" content="text/html; charset=utf-8"/>
+	<title>dojox.mobile store list href schemes</title>
+	<script type="text/javascript" src="../../../../../dojo/dojo.js" data-dojo-config="async: false"></script>
+	<script type="text/javascript">
+		dojo.require("doh.runner");
+		dojo.require("dojo.store.Memory");
+		dojo.require("dojox.mobile.EdgeToEdgeStoreList");
+
+		dojo.addOnLoad(function(){
+			function hrefs(items){
+				var store = new dojo.store.Memory({data: items});
+				var list = new dojox.mobile.EdgeToEdgeStoreList({store: store}, dojo.create("div", null, dojo.body()));
+				list.startup();
+				var result = dojo.map(list.getChildren(), function(child){ return child.href; });
+				list.destroyRecursive();
+				return result;
+			}
+
+			doh.register("dojox.mobile.tests.doh.edgetoedgestorelist.StoreListHref", [
+				function executableSchemesAreDropped(){
+					doh.assertEqual(["", "", "", ""], hrefs([
+						{id: 1, label: "a", href: "javascript:window.hrefMarker=1"},
+						{id: 2, label: "b", href: "  JaVaScRiPt:window.hrefMarker=1"},
+						{id: 3, label: "c", href: "vbscript:msgbox(1)"},
+						{id: 4, label: "d", href: "data:text/html,<script>window.hrefMarker=1<\/script>"}
+					]));
+					doh.assertEqual(undefined, window.hrefMarker);
+				},
+				function normalHrefsAreKept(){
+					doh.assertEqual(
+						["https://example.com/", "/relative", "#view1", "tel:+123"],
+						hrefs([
+							{id: 1, label: "a", href: "https://example.com/"},
+							{id: 2, label: "b", href: "/relative"},
+							{id: 3, label: "c", href: "#view1"},
+							{id: 4, label: "d", href: "tel:+123"}
+						]));
+				}
+			]);
+			doh.run();
+		});
+	</script>
+</head>
+<body></body>
+</html>
