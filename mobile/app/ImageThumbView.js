@@ -298,7 +298,7 @@ dojo.declare("dojox.mobile.app.ImageThumbView", dijit._WidgetBase, {
 					"class": "mblThumbLabel"
 				}, thumbDiv);
 			}
-			labelNode.textContent = item[this.labelParam] || "";
+			dojo.attr(labelNode, "textContent", item[this.labelParam] || "");
 		}
 
 	    dojo.style(thumbDiv, "display", "");
