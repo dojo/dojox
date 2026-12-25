@@ -560,7 +560,7 @@ dojo.declare("dojox.image.SlideShow",
 		//		The String title of the image
 
 		this.titleNode.innerHTML = dojo.string.substitute(this.titleTemplate,{
-			title: title,
+			title: dojo.string.escape(String(title)),
 			current: 1 + this.imageIndex,
 			total: this.maxPhotos || ""
 		});

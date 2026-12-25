@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<title>dojox.av.widget.Status tests</title>
+	<script type="text/javascript" src="../../../dojo/dojo.js" data-dojo-config="async: false, isDebug: true"></script>
+	<script type="text/javascript">
+		dojo.require("doh.runner");
+		dojo.require("dojox.av.widget.Status");
+
+		var PAYLOAD = '<img id="statusInjected" src="x" onerror="window.statusMarker=(window.statusMarker||0)+1">';
+
+		dojo.addOnLoad(function(){
+			doh.register("dojox.av.tests.Status", [
+				{
+					name: "title and status text are not parsed as HTML",
+					timeout: 5000,
+					runTest: function(t){
+						window.statusMarker = 0;
+						var d = new doh.Deferred();
+						var w = new dojox.av.widget.Status({}, dojo.create("div", null, dojo.body()));
+						w.title = PAYLOAD;
+						w.setStatus("ERROR: " + PAYLOAD, true);
+						setTimeout(d.getTestCallback(function(){
+							t.f(!!dojo.byId("statusInjected"), "injected img present");
+							t.is(0, w.titleNode.getElementsByTagName("img").length);
+							t.is(0, window.statusMarker, "onerror handler ran");
+							t.is(PAYLOAD, dojo.query(".statusTitle", w.titleNode)[0].textContent);
+							t.is("ERROR: " + PAYLOAD, dojo.query(".statusInfo", w.titleNode)[0].textContent);
+						}), 500);
+						return d;
+					}
+				},
+				{
+					name: "ordinary title and status are unchanged",
+					runTest: function(t){
+						var w = new dojox.av.widget.Status({}, dojo.create("div", null, dojo.body()));
+						w.title = "My Movie";
+						w.setStatus("Playing");
+						t.is("My Movie", dojo.query(".statusTitle", w.titleNode)[0].innerHTML);
+						t.is("Playing", dojo.query(".statusInfo", w.titleNode)[0].innerHTML);
+					}
+				}
+			]);
+			doh.run();
+		});
+	</script>
+</head>
+<body>
+</body>
+</html>
