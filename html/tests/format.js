@@ -349,6 +349,38 @@ doh.register("dojox.html.tests.format",
 				}
 				return null;
 			}
+		},
+		{
+			name: "Format:  script in the HTML doesn't run",
+			timeout: 5000,
+			runTest: function(t){
+				// summary:
+				//		prettyPrint() returns text, so nothing in the HTML should load or run.
+				var deferred = new doh.Deferred();
+				var ran = 0;
+				window.formatTestScript = function(){
+					ran++;
+				};
+				var txt = "<p>a</p><img src=\"data:,\" onerror=\"formatTestScript()\">";
+				var formattedTxt = dojox.html.format.prettyPrint(txt);
+				setTimeout(deferred.getTestCallback(function(){
+					// IE8 has no document without a window
+					if(document.implementation.createHTMLDocument){
+						doh.is(0, ran, "onerror handler ran");
+					}
+					doh.t(formattedTxt.indexOf("onerror=\"formatTestScript()\"") > 0, formattedTxt);
+				}), 500);
+				return deferred;
+			}
+		},
+		{
+			name: "Format:  noscript",
+			runTest: function(t){
+				if(document.implementation.createHTMLDocument){
+					doh.is("<noscript>\n\t<b>a</b>\n</noscript>\n",
+						dojox.html.format.prettyPrint("<noscript><b>a</b></noscript>"));
+				}
+			}
 		}
 	]
 );

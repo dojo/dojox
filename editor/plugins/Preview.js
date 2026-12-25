@@ -6,9 +6,10 @@ define([
 	"dijit/form/Button",
 	"dojo/_base/connect",
 	"dojo/_base/declare",
+	"dojo/string",
 	"dojo/i18n",
 	"dojo/i18n!dojox/editor/plugins/nls/Preview"
-], function(dojo, dijit, dojox, _Plugin) {
+], function(dojo, dijit, dojox, _Plugin, Button, connect, declare, string) {
 
 var Preview = dojo.declare("dojox.editor.plugins.Preview", _Plugin, {
 	// summary:
@@ -67,6 +68,12 @@ var Preview = dojo.declare("dojox.editor.plugins.Preview", _Plugin, {
 		try{
 			var content = this.editor.get("value");
 			var head = "\t\t<meta http-equiv='Content-Type' content='text/html; charset=UTF-8'>\n";
+			// The window has the page's origin, so don't run script that's in the content.  Use the policy that the
+			// editor has for its own iframe, in dijit versions that have it.
+			var policy = "contentSecurityPolicy" in this.editor ? this.editor.contentSecurityPolicy : "script-src 'none'";
+			if(policy){
+				head += "\t\t<meta http-equiv='Content-Security-Policy' content='" + string.escape(policy) + "'>\n";
+			}
 			var i;
 			// Apply the stylesheets, then apply the styles.
 			if(this.stylesheets){
@@ -78,7 +85,9 @@ var Preview = dojo.declare("dojox.editor.plugins.Preview", _Plugin, {
 				head += ("\t\t<style>" + this.styles + "</style>\n");
 			}
 			content = "<html>\n\t<head>\n" + head + "\t</head>\n\t<body>\n" + content + "\n\t</body>\n</html>";
-			var win = window.open("javascript: ''", this._nlsResources["preview"], "status=1,menubar=0,location=0,toolbar=0");
+			// No URL: the new window shows an empty about:blank document, while a javascript: URL
+			// is blocked on pages whose Content Security Policy doesn't allow inline script.
+			var win = window.open("", this._nlsResources["preview"], "status=1,menubar=0,location=0,toolbar=0");
 			win.document.open();
 			win.document.write(content);
 			win.document.close();
