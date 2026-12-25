@@ -200,6 +200,38 @@ doh.register("dojox.jsonPath.tests.jsonPath",
 				var success = '["reference","fiction","fiction","fiction"]';
 				doh.assertEqual(success,result);
 			}
+		},
+		{
+			name: "a step of 0 selects nothing",
+			runTest: function(t) {
+				doh.assertEqual([], dojox.jsonPath.query([1, 2, 3], "$[0:3:0]"));
+				doh.assertEqual([1, 3], dojox.jsonPath.query([1, 2, 3], "$[0:3:2]"));
+			}
+		},
+		{
+			name: "# in an expression",
+			runTest: function(t) {
+				try{
+					dojox.jsonPath.query({a: 1}, "$.(#0)"); // not a script, but it has to end
+				}catch(e){}
+				doh.assertEqual([5], dojox.jsonPath.query({"#0": 5}, "$['#0']"));
+				doh.assertEqual([5], dojox.jsonPath.query({"#0": 5}, "$.#0"));
+			}
+		},
+		{
+			name: "quoted names are not evaluated",
+			runTest: function(t) {
+				dojox.jsonPath.tests.evaluated = false;
+				try{
+					dojox.jsonPath.query({a: 1}, "$['\\''+(dojox.jsonPath.tests.evaluated=true)//']");
+				}catch(e){}
+				doh.assertFalse(dojox.jsonPath.tests.evaluated);
+				doh.assertEqual([1, 2, 3], [
+					dojox.jsonPath.query({"a b": 1}, "$['a b']")[0],
+					dojox.jsonPath.query({"\u00e9\n": 2}, "$['\\u00e9\\n']")[0],
+					dojox.jsonPath.query({"it's": 3}, "$['it''s']")[0]
+				]);
+			}
 		}
 	]
 );
