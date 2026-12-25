@@ -4,8 +4,9 @@ define([
 	"dojo/dom",
 	"dijit/_WidgetBase",
 	"dojo/regexp",
-	"dojo/string"
-], function(declare, lang, dom, _WidgetBase, regexp, string){
+	"dojo/string",
+	"dojo/dom-attr"
+], function(declare, lang, dom, _WidgetBase, regexp, string, domAttr){
 
 	return declare("dojox.mvc.Output", _WidgetBase, {
 		// summary:
@@ -81,7 +82,7 @@ define([
 			if(this.templateString){
 				outputNode.innerHTML = this._exprRepl(this.templateString);
 			}else{
-				outputNode.textContent = this.value;
+				domAttr.set(outputNode, "textContent", this.value);
 			}
 		},
 	
