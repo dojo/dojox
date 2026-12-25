@@ -4,6 +4,7 @@ dojo.require("dijit.Tooltip");
 dojo.require("dijit.form.TextBox");
 dojo.require("dijit.form.Button");
 dojo.require("dojox.data.GoogleFeedStore");
+dojo.require("dojo.string");
 
 dojo.declare("dojox.widget.FeedPortlet", dojox.widget.Portlet, {
 	// summary:
@@ -59,18 +60,31 @@ dojo.declare("dojox.widget.FeedPortlet", dojox.widget.Portlet, {
 		}
 	},
 
+	_escapeHtml: function(value){
+		return dojo.string.escape(String(value == null ? "" : value));
+	},
+
 	_getTitle: function(item){
 		// summary:
-		//		Gets the title of a feed item.
+		//		Gets the title of a feed item, escaped as text. Feed
+		//		titles are data from the feed, not markup for this page.
 		var t = this.store.getValue(item, "title");
-		return this.local ? t.text : t;
+		return this._escapeHtml(this.local ? t.text : t);
 	},
 
 	_getLink: function(item){
 		// summary:
-		//		Gets the href link of a feed item.
+		//		Gets the href link of a feed item. Only http, https,
+		//		mailto and relative links are kept; executable schemes
+		//		such as javascript: are dropped.
 		var l = this.store.getValue(item, "link");
-		return this.local ? l.href : l;
+		l = String((this.local ? l.href : l) || "");
+		var normalized = l.replace(/[\u0000-\u0020]/g, "");
+		if(/^[a-z][a-z0-9+.-]*:/i.test(normalized) &&
+				!/^(https?|mailto):/i.test(normalized)){
+			return "#";
+		}
+		return this._escapeHtml(l);
 	},
 
 	_getContent: function(item){
@@ -83,10 +97,10 @@ dojo.declare("dojox.widget.FeedPortlet", dojox.widget.Portlet, {
 		if(this.local){
 			c = c.text;
 		}
-		// Filter out any sneaky scripts in the code
-		c = c.split("<script").join("<!--").split("</script>").join("-->");
-		c = c.split("<iframe").join("<!--").split("</iframe>").join("-->");
-		return c;
+		// The summary comes from the feed, so show it as text. The
+		// old script/iframe substring filter missed event handlers,
+		// uppercase tags and every other active element.
+		return this._escapeHtml(c);
 
 	},
 
