@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<title>dojox.editor.plugins.Preview with script in the content</title>
+	<script>var djConfig = { isDebug:true }</script>
+	<script src="../../../dojo/dojo.js"></script>
+	<script type="text/javascript">
+		dojo.require("doh.runner");
+		dojo.require("dijit.Editor");
+		dojo.require("dojox.editor.plugins.Preview");
+
+		// The windows that script in the content ran in.  It may also run in the editor itself, depending on dijit.
+		var ran = [];
+		function previewTestScript(win){
+			ran.push(win);
+		}
+
+		// Preview the given HTML, and call check(scriptRan, doc, url) with the document of the preview window and the
+		// URL that it was opened with.  An iframe takes the place of the window, so that no popup blocker gets in the way.
+		function preview(html, props, check){
+			var d = new doh.Deferred();
+			var ed = new dijit.Editor(dojo.mixin({ extraPlugins: ["preview"] }, props),
+				dojo.create("div", null, dojo.body()));
+			ed.startup();
+			ed.onLoadDeferred.addCallback(function(){
+				ed.set("value", html);
+				var plugin = dojo.filter(ed._plugins, function(p){
+					return p && p.declaredClass == "dojox.editor.plugins.Preview";
+				})[0];
+				var frame, url, realOpen = window.open;
+				window.open = function(u){
+					url = u;
+					frame = dojo.create("iframe", null, dojo.body());
+					return frame.contentWindow;
+				};
+				try{
+					plugin._preview();
+				}finally{
+					window.open = realOpen;
+				}
+				setTimeout(d.getTestCallback(function(){
+					var win = frame.contentWindow;
+					check(dojo.indexOf(ran, win) >= 0, win.document, url);
+					dojo.destroy(frame);
+					ed.destroy();
+				}), 500);
+			});
+			return d;
+		}
+
+		var HTML = '<p>preview me</p><img src="data:," onerror="parent.previewTestScript(window)">';
+
+		dojo.addOnLoad(function(){
+			doh.register("dojox.editor.tests.editorPreviewScript", [
+				{
+					name: "script in the content doesn't run",
+					timeout: 15000,
+					runTest: function(t){
+						return preview(HTML, null, function(scriptRan, doc, url){
+							t.f(scriptRan, "onerror handler ran");
+							t.t(/preview me/.test(doc.body.textContent), doc.body.textContent);
+							t.f(/^javascript:/i.test(url), "javascript: URL");
+						});
+					}
+				},
+				{
+					name: "an editor that allows script in its content",
+					timeout: 15000,
+					runTest: function(t){
+						return preview(HTML, { contentSecurityPolicy: "" }, function(scriptRan){
+							t.t(scriptRan, "onerror handler didn't run");
+						});
+					}
+				}
+			]);
+			doh.run();
+		});
+	</script>
+</head>
+<body class="claro">
+</body>
+</html>
