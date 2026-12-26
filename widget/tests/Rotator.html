@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<title>dojox/widget/Rotator in markup</title>
+	<style>
+		.rotator { width: 300px; height: 40px; overflow: hidden; }
+	</style>
+	<script nonce="dojox-test">
+		// With ?csp in the URL, the page has a Content Security Policy that doesn't allow eval()
+		var csp = /[?&]csp\b/.test(location.search);
+		if(csp){
+			document.write('<meta http-equiv="Content-Security-Policy" content="script-src \'nonce-dojox-test\' \'strict-dynamic\'">');
+		}
+		var dojoConfig = {
+			async: true,
+			has: { "csp-restrictions": csp }
+		};
+
+		// Global that the text of transitionParams refers to
+		function ease(n){
+			return n;
+		}
+	</script>
+	<script nonce="dojox-test" src="../../../dojo/dojo.js"></script>
+	<script nonce="dojox-test">
+		require([
+			"doh/runner",
+			"dojo/dom-construct",
+			"dojo/dom-style",
+			"dojo/fx/easing",
+			"dojo/parser",
+			"dojox/widget/Rotator",
+			"dojox/widget/rotator/Pan",
+			"dojo/domReady!"
+		], function(doh, domConstruct, domStyle, easing, parser, Rotator){
+
+			function create(transitionParams){
+				return new Rotator(transitionParams && {transitionParams: transitionParams}, domConstruct.create("div", null, document.body));
+			}
+
+			doh.register("dojox.widget.tests.Rotator", [
+				function transitionParams(t){
+					parser.parse();
+					t.is({duration: 20, quick: true, easing: easing.backOut}, rotator.transitionParams);
+					t.is({duration: 20, quick: true, easing: easing.backOut}, rotator.panes[0].params);
+				},
+				function transitionParamsOfPane(t){
+					t.is({duration: 10, quick: true, easing: easing.linear}, rotator.panes[1].params);
+				},
+				function defaults(t){
+					t.is({duration: 500}, create().transitionParams);
+					t.is({quick: true, duration: 500}, create("quick: true").transitionParams);
+				},
+				function expression(t){
+					if(csp){
+						t.e(SyntaxError, {create: create}, "create", ["duration: 10 * 2"]);
+					}else{
+						t.is({duration: 20, easing: ease}, create("duration: 10 * 2, easing: ease").transitionParams);
+					}
+				},
+				{
+					name: "next",
+					timeout: 5000,
+					runTest: function(t){
+						var d = new doh.Deferred();
+						rotator.next().then(d.getTestCallback(function(){
+							t.is(1, rotator.idx);
+							t.is("none", domStyle.get(rotator.panes[0].node, "display"));
+							t.is("block", domStyle.get(rotator.panes[1].node, "display"));
+						}));
+						return d;
+					}
+				}
+			]);
+			doh.run();
+		});
+	</script>
+</head>
+<body>
+	<div data-dojo-type="dojox/widget/Rotator" data-dojo-id="rotator" class="rotator"
+		data-dojo-props="transition: 'dojox.widget.rotator.pan', transitionParams: 'duration: 20, quick: true, easing: \'backOut\''">
+		<div>Pane 1</div>
+		<div transitionParams="duration: 10, easing: 'linear'">Pane 2</div>
+	</div>
+</body>
+</html>

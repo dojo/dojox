@@ -5,6 +5,7 @@ define([
 	"dojo/_base/lang",
 	"dojo/_base/array",
 	"dojo/_base/fx",
+	"dojo/_base/json",
 	"dojo/dom",
 	"dojo/dom-attr",
 	"dojo/dom-construct",
@@ -16,8 +17,8 @@ define([
 	"dojo/query",
 	"dojo/fx/easing",
 	"dojo/NodeList-dom"
-], function(aspect, declare, Deferred, lang, array, fx, dom, domAttr, domConstruct, domGeometry, domStyle, topic,
-			on, parser, query){
+], function(aspect, declare, Deferred, lang, array, fx, json, dom, domAttr, domConstruct, domGeometry, domStyle, topic,
+			on, parser, query, easing){
 
 	// build friendly strings
 	var _defaultTransition = "dojox.widget.rotator.swap", // please do NOT change
@@ -25,6 +26,16 @@ define([
 		_displayStr = "display",
 		_noneStr = "none",
 		_zIndex = "zIndex";
+
+	function _parseParams(/*String?*/text){
+		// summary:
+		//		Converts the text of transitionParams, such as "duration: 500, quick: true", to an object.
+		var params = json.fromJson("{" + (text || "") + "}");
+		if(typeof params.easing == "string"){
+			params.easing = easing[params.easing];
+		}
+		return params;
+	}
 
 	var Rotator = declare("dojox.widget.Rotator", null, {
 		// summary:
@@ -93,8 +104,12 @@ define([
 		transition: _defaultTransition,
 
 		// transitionParams: string
-		//		Parameters for the transition. The string is read in and eval'd as an
-		//		object.  If the duration is absent, the default value will be used.
+		//		Parameters for the transition. The string is read in as the properties of an
+		//		object, such as "duration: 500, quick: true".  If the duration is absent, the
+		//		default value will be used.  The easing is a function, or the name of a function
+		//		of dojo/fx/easing, such as "easing: 'backOut'".
+		//		The values can be any expression, but on a page with has("csp-restrictions") the
+		//		string has to be JSON5.
 		transitionParams: "duration:" + _defaultTransitionDuration,
 
 		// panes: array
@@ -111,7 +126,7 @@ define([
 				t = _t.transition,
 				tt = _t._transitions = {},
 				idm = _t._idMap = {},
-				tp = _t.transitionParams = eval("({ " + _t.transitionParams + " })"),
+				tp = _t.transitionParams = _parseParams(_t.transitionParams),
 				node = _t._domNode = dom.byId(node),
 				cb = _t._domNodeContentBox = domGeometry.getContentBox(node); // we are going to assume the rotator will not be changing size
 
@@ -354,7 +369,7 @@ define([
 			// summary:
 			// 		Initializes a new pane node.
 			var tp = this.transitionParams,
-				q = { node: node, idx: index, params: lang.mixin({}, tp, eval("({ " + (domAttr.get(node, "transitionParams") || "") + " })")) },
+				q = { node: node, idx: index, params: lang.mixin({}, tp, _parseParams(domAttr.get(node, "transitionParams"))) },
 				r = q.trans = domAttr.get(node, "transition") || this.transition,
 				tt = this._transitions,
 				panes = this.panes,
