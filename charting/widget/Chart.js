@@ -1,23 +1,25 @@
-define(["dojo/_base/kernel", "dojo/_base/lang", "dojo/_base/array","dojo/dom-attr","dojo/_base/declare", "dojo/query",
+define(["dojo/_base/lang", "dojo/_base/array","dojo/dom-attr","dojo/_base/declare", "dojo/query",
 	"dijit/_WidgetBase", "../Chart", "dojo/has", "dojo/has!dojo-bidi?../bidi/widget/Chart", 
 	"dojox/lang/utils", "dojox/lang/functional","dojox/lang/functional/lambda"],
-	function(kernel, lang, arr, domAttr, declare, query, _WidgetBase, ChartBase, has, BidiChart, du, df, dfl){
+	function(lang, arr, domAttr, declare, query, _WidgetBase, ChartBase, has, BidiChart, du, df, dfl){
 
 	var collectParams, collectAxisParams, collectPlotParams,
 		collectActionParams, collectDataParams,
 		notNull = function(o){ return o; },
+		// the value of an attribute that holds an object or the name of a global
+		evaluate = function(text){ return du.coerceType(null, text); },
 		dc = lang.getObject("dojox.charting");
 
 
 	collectParams = function(node, type, kw){
-		var dp = eval("(" + type + ".prototype.defaultParams)");
+		var dp = type.prototype.defaultParams;
 		var x, attr;
 		for(x in dp){
 			if(x in kw){ continue; }
 			attr = node.getAttribute(x);
 			kw[x] = du.coerceType(dp[x], attr == null || typeof attr == "undefined" ? dp[x] : attr);
 		}
-		var op = eval("(" + type + ".prototype.optionalParams)");
+		var op = type.prototype.optionalParams;
 		for(x in op){
 			if(x in kw){ continue; }
 			attr = node.getAttribute(x);
@@ -32,13 +34,10 @@ define(["dojo/_base/kernel", "dojo/_base/lang", "dojo/_base/array","dojo/dom-att
 		if(!name){ return null; }
 		var o = {name: name, kwArgs: {}}, kw = o.kwArgs;
 		if(type){
-			if(dc.axis2d[type]){
-				type = kernel._scopeName + "x.charting.axis2d." + type;
-			}
-			var axis = eval("(" + type + ")");
-			if(axis){ kw.type = axis; }
+			type = dc.axis2d[type] || evaluate(type);
+			if(type){ kw.type = type; }
 		}else{
-			type = kernel._scopeName + "x.charting.axis2d.Default";
+			type = dc.axis2d.Default;
 		}
 		collectParams(node, type, kw);
 		// compatibility conversions
@@ -62,20 +61,17 @@ define(["dojo/_base/kernel", "dojo/_base/lang", "dojo/_base/array","dojo/dom-att
 		if(!name){ return null; }
 		var o = {name: name, kwArgs: {}}, kw = o.kwArgs;
 		if(type){
-			if(dc.plot2d && dc.plot2d[type]){
-				type = kernel._scopeName + "x.charting.plot2d." + type;
-			}
-			var plot = eval("(" + type + ")");
-			if(plot){ kw.type = plot; }
+			type = dc.plot2d && dc.plot2d[type] || evaluate(type);
+			if(type){ kw.type = type; }
 		}else{
-			type = kernel._scopeName + "x.charting.plot2d.Default";
+			type = dc.plot2d.Default;
 		}
 		collectParams(node, type, kw);
 		// TODO
 		// we have factorized axis & label management in CartesianBase and thus is is not anymore
 		// accessible to the default collect mechanism. Longer term we must get rid of that
 		// and leverage dojo/parser
-		var dp = eval("(" + type + ".prototype.baseParams)");
+		var dp = type.prototype.baseParams;
 		var x, attr;
 		for(x in dp){
 			if(x in kw){ continue; }
@@ -91,12 +87,9 @@ define(["dojo/_base/kernel", "dojo/_base/lang", "dojo/_base/array","dojo/dom-att
 		if(!plot){ plot = "default"; }
 		var o = {plot: plot, kwArgs: {}}, kw = o.kwArgs;
 		if(type){
-			if(dc.action2d[type]){
-				type = kernel._scopeName + "x.charting.action2d." + type;
-			}
-			var action = eval("(" + type + ")");
-			if(!action){ return null; }
-			o.action = action;
+			type = dc.action2d[type] || evaluate(type);
+			if(!type){ return null; }
+			o.action = type;
 		}else{
 			return null;
 		}
@@ -114,17 +107,17 @@ define(["dojo/_base/kernel", "dojo/_base/lang", "dojo/_base/array","dojo/dom-att
 		t = ga("marker");
 		if(t != null){ kw.marker = t; }
 		t = ga("stroke");
-		if(t != null){ kw.stroke = eval("(" + t + ")"); }
+		if(t != null){ kw.stroke = evaluate(t); }
 		t = ga("outline");
-		if(t != null){ kw.outline = eval("(" + t + ")"); }
+		if(t != null){ kw.outline = evaluate(t); }
 		t = ga("shadow");
-		if(t != null){ kw.shadow = eval("(" + t + ")"); }
+		if(t != null){ kw.shadow = evaluate(t); }
 		t = ga("fill");
-		if(t != null){ kw.fill = eval("(" + t + ")"); }
+		if(t != null){ kw.fill = evaluate(t); }
 		t = ga("font");
 		if(t != null){ kw.font = t; }
 		t = ga("fontColor");
-		if(t != null){ kw.fontColor = eval("(" + t + ")"); }
+		if(t != null){ kw.fontColor = evaluate(t); }
 		t = ga("legend");
 		if(t != null){ kw.legend = t; }
 		t = ga("data");
@@ -136,25 +129,25 @@ define(["dojo/_base/kernel", "dojo/_base/lang", "dojo/_base/array","dojo/dom-att
 		t = ga("array");
 		if(t != null){
 			o.type = "data";
-			o.data = eval("(" + t + ")");
+			o.data = evaluate(t);
 			return o;
 		}
 		t = ga("store");
 		if(t != null){
 			o.type = "store";
-			o.data = eval("(" + t + ")");
+			o.data = evaluate(t);
 			t = ga("field");
 			o.field = t != null ? t : "value";
 			t = ga("query");
 			if(!!t){ kw.query = t; }
 			t = ga("queryOptions");
-			if(!!t){ kw.queryOptions = eval("(" + t + ")"); }
+			if(!!t){ kw.queryOptions = evaluate(t); }
 			t = ga("start");
 			if(!!t){ kw.start = Number(t); }
 			t = ga("count");
 			if(!!t){ kw.count = Number(t); }
 			t = ga("sort");
-			if(!!t){ kw.sort = eval("("+t+")"); }
+			if(!!t){ kw.sort = evaluate(t); }
 			t = ga("valueFn");
 			if(!!t){ kw.valueFn = dfl.lambda(t); }
 			return o;
@@ -224,7 +217,8 @@ define(["dojo/_base/kernel", "dojo/_base/lang", "dojo/_base/array","dojo/dom-att
 				return new action.action(c, action.plot, action.kwArgs);
 			});
 			
-			var render = df.foldl(series, function(render, series){
+			// series is a NodeList, and foldl() handles that as a dictionary
+			var render = df.foldl(lang._toArray(series), function(render, series){
 				if(series.type == "data"){
 					c.addSeries(series.name, series.data, series.kwArgs);
 					render = true;

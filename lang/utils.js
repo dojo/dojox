@@ -1,5 +1,5 @@
-define(["..", "dojo/_base/lang"], 
-  function(dojox, lang){
+define(["..", "dojo/_base/kernel", "dojo/_base/lang", "dojo/has!csp-restrictions?dojo/json5"],
+  function(dojox, kernel, lang, json5){
 	var du = lang.getObject("lang.utils", true, dojox);
 	
 	var empty = {}, opts = Object.prototype.toString;
@@ -15,7 +15,27 @@ define(["..", "dojo/_base/lang"],
 		}
 		return o;
 	}
-	
+
+	var evaluate = function(text){
+		// Returns the value that a text stands for. The text is usually the value of an attribute.
+		if(typeof text != "string"){
+			return text;	// it's a value already
+		}
+		if(!json5){
+			return kernel.eval("(" + text + ")");
+		}
+		// has("csp-restrictions"): the text can only be JSON5, or the name of a global, such as "my.store"
+		try{
+			return json5.parse(text);
+		}catch(e){
+			var value = lang.getObject(lang.trim(text));
+			if(value === undefined){
+				throw e;
+			}
+			return value;
+		}
+	};
+
 	lang.mixin(du, {
 		coerceType: function(target, source){
 			// summary:
@@ -23,13 +43,15 @@ define(["..", "dojo/_base/lang"],
 			// target: Object
 			//		object, which typeof result is used to coerce "source" object.
 			// source: Object
-			//		object, which will be forced to change type.
+			//		object, which will be forced to change type. Unless "target" is a string, a string is evaluated
+			//		as a JavaScript expression in the global scope. With has("csp-restrictions") it can only be
+			//		JSON5 or the name of a global, such as "my.store".
 			switch(typeof target){
-				case "number":	return Number(eval("(" + source + ")"));
+				case "number":	return Number(evaluate(source));
 				case "string":	return String(source);
-				case "boolean":	return Boolean(eval("(" + source + ")"));
+				case "boolean":	return Boolean(evaluate(source));
 			}
-			return eval("(" + source + ")");
+			return evaluate(source);
 		},
 		
 		updateWithObject: function(target, source, conv){
