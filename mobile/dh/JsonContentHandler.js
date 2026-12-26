@@ -5,8 +5,9 @@ define([
 	"dojo/_base/lang",
 	"dojo/_base/Deferred",
 	"dojo/json",
-	"dojo/dom-construct"
-], function(dojo, array, declare, lang, Deferred, json, domConstruct){
+	"dojo/dom-construct",
+	"dojo/has"
+], function(dojo, array, declare, lang, Deferred, json, domConstruct, has){
 
 	// module:
 	//		dojox/mobile/dh/JsonContentHandler
@@ -212,7 +213,12 @@ define([
 							}else if(t === "object"){
 								params[prop] = json.parse(v);
 							}else if(t === "function"){
-								params[prop] = lang.getObject(v, false) || new Function(v);
+								var func = lang.getObject(v, false) || !has("csp-restrictions") && new Function(v);
+								if(func){
+									params[prop] = func;
+								}else{
+									console.error("dojox/mobile/dh/JsonContentHandler: \"@" + prop + "\": \"" + v + "\" is not the name of a function");
+								}
 							}
 						}
 					}
