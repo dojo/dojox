@@ -1,4 +1,11 @@
 define([
+	"doh/main",
+	"require",
 	"dojox/widget/tests/_Invalidating",
 	"dojox/widget/tests/Selection"
-], 1);
+], function(doh, require){
+	doh.registerUrl("dojox.widget.tests.Rotator", require.toUrl("./Rotator.html"), 999999);
+	doh.registerUrl("dojox.widget.tests.Rotator with a CSP", require.toUrl("./Rotator.html?csp"), 999999);
+	doh.registerUrl("dojox.widget.tests.UpgradeBar", require.toUrl("./UpgradeBar.html"), 999999);
+	doh.registerUrl("dojox.widget.tests.UpgradeBar with a CSP", require.toUrl("./UpgradeBar.html?csp"), 999999);
+});

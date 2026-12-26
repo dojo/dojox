@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<title>dojox/widget/UpgradeBar in markup</title>
+	<script nonce="dojox-test">
+		// With ?csp in the URL, the page has a Content Security Policy that doesn't allow eval()
+		var csp = /[?&]csp\b/.test(location.search);
+		if(csp){
+			document.write('<meta http-equiv="Content-Security-Policy" content="script-src \'nonce-dojox-test\' \'strict-dynamic\'">');
+		}
+		var dojoConfig = {
+			async: true,
+			has: { "csp-restrictions": csp }
+		};
+
+		// Globals that the markup refers to
+		var app = {
+			version: 3,
+			isOld: function(){
+				return false;
+			},
+			isTooOld: function(){
+				return true;
+			}
+		};
+	</script>
+	<script nonce="dojox-test" src="../../../dojo/dojo.js"></script>
+	<script nonce="dojox-test">
+		require([
+			"doh/runner",
+			"dojo/domReady",
+			"dojo/parser",
+			"dijit/registry",
+			"dojox/widget/UpgradeBar",
+			"dojo/domReady!"
+		], function(doh, domReady, parser, registry){
+			var bar;
+
+			doh.register("dojox.widget.tests.UpgradeBar", [
+				{
+					name: "firstTrueNotification",
+					timeout: 5000,
+					runTest: function(t){
+						var d = new doh.Deferred();
+						parser.parse();
+						bar = registry.byId("bar");
+						// the bar also waits for domReady() to check its notifications
+						domReady(d.getTestCallback(function(){
+							t.is("too old", bar.messageNode.innerHTML);
+						}));
+						return d;
+					}
+				},
+				function nameOfFunction(t){
+					t.is(false, bar.notifications[0].validate());
+					t.is(true, bar.notifications[1].validate());
+				},
+				function expression(t){
+					// with the policy it can't be evaluated, so it counts as true, like any expression that fails
+					t.is(csp, bar.notifications[2].validate());
+				},
+				function expressionThatFails(t){
+					t.is(true, bar.notifications[3].validate());
+				}
+			]);
+			doh.run();
+		});
+	</script>
+</head>
+<body>
+	<div data-dojo-type="dojox/widget/UpgradeBar" id="bar">
+		<div validate="app.isOld">old</div>
+		<div validate="app.isTooOld">too old</div>
+		<div validate="app.version &lt; 3">old version</div>
+		<div validate="!noSuchApp.version">missing</div>
+	</div>
+</body>
+</html>

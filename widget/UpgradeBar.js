@@ -39,9 +39,11 @@ var UpgradeBar = declare("dojox.widget.UpgradeBar", [_WidgetBase, _TemplatedMixi
 	//		Markup and programmatic are supported. Markup is a little
 	//		cleaner, since a majority of the parameters are the HTML
 	//		snippets to be displayed. In markup, the validate code should
-	//		be an expression that will evaluate to true or false. This
+	//		be an expression that will evaluate to true or false, or the
+	//		name of a function that returns true or false. This
 	//		expression is wrapped in a try/catch, so if it blows up, it
-	//		is assumed to be true and trigger the bar.
+	//		is assumed to be true and trigger the bar. On a page with
+	//		has("csp-restrictions") only the name of a function works.
 	//		In programmatic, a function should be used that returns true
 	//		or false. You would need to use your own try/catch in that.
 	// example:
@@ -58,6 +60,7 @@ var UpgradeBar = declare("dojox.widget.UpgradeBar", [_WidgetBase, _TemplatedMixi
 	//
 	//	|	<div validate="!google.gears">
 	//	|	<div validate="has('ie')<8">
+	//	|	<div validate="myApp.isOldBrowser">
 	notifications:[],
 
 	// buttonCancel:String
@@ -85,9 +88,9 @@ var UpgradeBar = declare("dojox.widget.UpgradeBar", [_WidgetBase, _TemplatedMixi
 						validate:function(){
 							// the function that fires to determine if the
 							// bar shows or not.
-							var evals = true;
+							var evals = true, func = lang.getObject(val);
 							try{
-								evals = dojo.eval(val);
+								evals = lang.isFunction(func) ? func() : dojo.eval(val);
 							}catch(e){ /* squelch. it's true.*/ }
 							return evals;
 						}
