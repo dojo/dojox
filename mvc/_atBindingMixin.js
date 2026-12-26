@@ -5,8 +5,9 @@ define([
 	"dojo/has",
 	"dojo/Stateful",
 	"./resolve",
-	"./sync"
-], function(array, lang, declare, has, Stateful, resolve, sync){
+	"./sync",
+	"dojo/has!csp-restrictions?./_parseProps"
+], function(array, lang, declare, has, Stateful, resolve, sync, parseProps){
 	var getLogContent = (has("mvc-bindings-log-api")) ? function(/*dojo/Stateful*/ target, /*String*/ targetProp){
 			return [target._setIdAttr || !target.declaredClass ? target : target.declaredClass, targetProp].join(":");
 	} : "";
@@ -215,11 +216,11 @@ define([
 			// summary:
 			//		Sets data binding described in data-mvc-bindings.
 
-			var list = eval("({" + value + "})");
+			var list = parseProps ? parseProps(value, this) : eval("({" + value + "})");
 			for(var prop in list){
 				var h = list[prop];
 				if((h || {}).atsignature != "dojox.mvc.at"){
-					console.warn(prop + " in " + dataBindAttr + " is not a data binding handle.");
+					console.warn(prop + " in " + this.dataBindAttr + " is not a data binding handle.");
 				}else{
 					this._setAtWatchHandle(prop, h);
 				}

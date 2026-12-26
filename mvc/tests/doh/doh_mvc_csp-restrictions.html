@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta http-equiv="Content-type" content="text/html; charset=utf-8">
+		<title>MVC DOH data-mvc-* attributes without eval() Test</title>
+
+		<!-- WidgetList.js runs this page twice. With ?csp-restrictions it has a Content Security Policy that
+			 doesn't allow eval(), and has("csp-restrictions"). Without it, JavaScript expressions still work. -->
+
+		<script type="text/javascript" nonce="dojox-test">
+			var csp = /csp-restrictions/.test(location.search);
+			if(csp){
+				document.write('<meta http-equiv="Content-Security-Policy" content="script-src \'self\' \'nonce-dojox-test\'"/>');
+			}
+			dojoConfig = {async: true, has: {"csp-restrictions": csp}};
+			var at, model, converters;
+		</script>
+		<script type="text/javascript" src="../../../../dojo/dojo.js"></script>
+
+		<script type="text/javascript" nonce="dojox-test">
+			require([
+				"doh/runner",
+				"dojo/_base/array",
+				"dijit/_WidgetBase",
+				"dojox/mvc/at",
+				"dojox/mvc/getStateful",
+				"dojox/mvc/WidgetList",
+				"dijit/form/TextBox",
+				"dojo/domReady!"
+			], function(doh, array, _WidgetBase, _at, getStateful, WidgetList){
+
+				at = _at;
+				model = getStateful({name: "Anne", people: [{Serial: "A111", First: "Anne"}, {Serial: "B111", First: "Ben"}]});
+				converters = {
+					upper: {
+						format: function(value){ return value.toUpperCase(); }
+					},
+					ignoreCase: function(dst, src){
+						return String(dst).toLowerCase() == String(src).toLowerCase();
+					}
+				};
+
+				function create(/*String*/ bindings){
+					var w = new _WidgetBase({"data-mvc-bindings": bindings});
+					w.startup();
+					return w;
+				}
+
+				function errorOf(/*Function*/ func){
+					try{
+						func();
+					}catch(e){
+						return e.name;
+					}
+				}
+
+				doh.register("dojox.mvc.tests.doh.csp-restrictions", [
+					function childProps(){
+						var list = new WidgetList({
+							children: model.people,
+							"data-mvc-child-type": "dijit/form/TextBox",
+							"data-mvc-child-props": "value: at(this.target, 'First'), title: 'at(this, \\'x\\')', tabIndex: 3"
+						});
+						list.startup();
+						var children = list.getChildren();
+						doh.is(["Anne", "Ben"], array.map(children, function(child){ return child.get("value"); }));
+						doh.is("at(this, 'x')", children[0].title, "at() in a string");
+						doh.is(3, children[0].tabIndex);
+
+						children[1].set("value", "Bill");
+						doh.is("Bill", model.people[1].First, "from the widget to the model");
+						model.people[1].set("First", "Ben");
+						doh.is("Ben", children[1].get("value"), "from the model to the widget");
+						list.destroyRecursive();
+					},
+					function childBindings(){
+						var list = new WidgetList({
+							children: model.people,
+							templateString: "<div><span data-dojo-type='dijit/_WidgetBase' data-dojo-attach-point='labelNode'></span>" +
+								"<input data-dojo-type='dijit/form/TextBox' data-dojo-attach-point='inputNode'></div>",
+							"data-mvc-child-bindings": "labelNode: {value: at(\"rel:\", 'Serial')}, 'inputNode': {value: at('rel:', 'First')}"
+						});
+						list.startup();
+						doh.is(["A111 Anne", "B111 Ben"], array.map(list.getChildren(), function(child){
+							return child.labelNode.get("value") + " " + child.inputNode.get("value");
+						}));
+						list.destroyRecursive();
+					},
+					function bindings(){
+						var w = create("value: at(model, 'name').direction(at.from).transform(converters.upper), other: at('model', 'name')");
+						doh.is("ANNE", w.get("value"));
+						doh.is("Anne", w.get("other"));
+						w.set("value", "Ben");
+						doh.is("Anne", model.name, "at.from");
+						w.set("other", "Chad");
+						doh.is("Chad", model.name, "both directions");
+						doh.is("CHAD", w.get("value"));
+						w.destroy();
+						model.set("name", "Anne");
+					},
+					function equals(){
+						var w = create("value: at(model, 'name').equals(converters.ignoreCase)");
+						w.set("value", "ANNE");
+						doh.is("Anne", model.name, "equal for ignoreCase()");
+						w.set("value", "Ben");
+						doh.is("Ben", model.name);
+						w.destroy();
+						model.set("name", "Anne");
+					},
+					function bindingToItself(){
+						var w = create("copy: at(this, 'value')");
+						w.set("value", 5);
+						doh.is(5, w.get("copy"));
+						w.destroy();
+					},
+					function comments(){
+						var w = create("/* value: at(oldModel, 'name'), */ // it's the name\nvalue: at(model, 'name')");
+						doh.is("Anne", w.get("value"));
+						w.destroy();
+					},
+					function notDefined(){
+						doh.is("ReferenceError", errorOf(function(){ create("value: at(noSuchModel, 'name')"); }));
+					},
+					function notABinding(){
+						var messages = [], warn = console.warn;
+						console.warn = function(message){ messages.push(message); };
+						try{
+							create("value: 'x'").destroy();
+						}finally{
+							console.warn = warn;
+						}
+						doh.is(["value in data-mvc-bindings is not a data binding handle."], messages);
+					},
+					function expressions(){
+						var bindings = "value: at(model, 'name').transform({format: function(value){ return value + '!'; }})";
+						if(csp){
+							doh.is("SyntaxError", errorOf(function(){ create(bindings); }));
+						}else{
+							var w = create(bindings);
+							doh.is("Anne!", w.get("value"));
+							w.destroy();
+						}
+					}
+				]);
+				doh.run();
+			});
+		</script>
+	</head>
+	<body>
+	</body>
+</html>

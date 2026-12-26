@@ -12,6 +12,12 @@ define([
 		//		Returns a pointer to data binding target (a dojo/Stateful property), called at handle, which is used for start synchronization with data binding source (another dojo/Stateful property).
 		// description:
 		//		Typically used in data-dojo-props so that a widget can synchronize its attribute with another dojo/Stateful, like shown in the example.
+		//
+		//		With has("csp-restrictions") data-dojo-props has to be JSON5, so use at() in data-mvc-bindings, data-mvc-child-props and
+		//		data-mvc-child-bindings instead. The arguments of at() and of the methods of its handle can then be strings, properties of
+		//		"this" and global variables:
+		//
+		// |		<input type="text" data-dojo-type="dijit/form/TextBox" data-mvc-bindings="value: at(model, 'value')">
 		// target: dojo/Stateful|String
 		//		dojo/Stateful to be synchronized.
 		// targetProp: String
