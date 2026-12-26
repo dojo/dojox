@@ -240,4 +240,7 @@ define([
 			doh.t(array.every(simpleChildrenWithRegularDijitInMixin, function(child){ return child.isMyWidget && child.isMyMixin && child.addChild && !child._setValueAttr; }), "simpleChildrenWithRegularDijitInMixin should be created by My.Widget, My.Mixin and dijit/_Container");
 		}
 	]);
+
+	doh.registerUrl("dojox.mvc.tests.doh.csp-restrictions", require.toUrl("dojox/mvc/tests/doh/doh_mvc_csp-restrictions.html"), 999999);
+	doh.registerUrl("dojox.mvc.tests.doh.csp-restrictions", require.toUrl("dojox/mvc/tests/doh/doh_mvc_csp-restrictions.html") + "?csp-restrictions", 999999);
 });
