@@ -1,6 +1,7 @@
 dojo.provide("dojox.secure.sandbox");
 dojo.require("dojox.secure.DOM");
 dojo.require("dojox.secure.capability");
+dojo.require("dojox.secure.fromJson");
 dojo.require("dojo.NodeList-fx");
 dojo.require("dojo._base.url");
 
@@ -330,9 +331,8 @@ dojox.secure._safeDojoFunctions = function(element,wrap) {
 			return element.ownerDocument.getElementById(id); // use the safe document
 		},
 		fromJson : function(str) {
-			// make sure it is safe before passing it to the unsafe dojo.fromJson
-			dojox.secure.capability.validate(str,[],{});
-			return dojo.fromJson(str);
+			// use the JSON parser that does not evaluate its input
+			return dojox.secure.fromJson(str);
 		}
 	};
 	for (var i = 0; i < safeFunctions.length; i++) {

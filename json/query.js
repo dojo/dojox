@@ -196,6 +196,23 @@ define(["dojo/_base/kernel", "dojo/_base/lang", "dojox", "dojo/_base/array"], fu
 		query.replace(/(\]|\)|push|pop|shift|splice|sort|reverse)\s*\(/,function(){
 			throw new Error("Unsafe function call");
 		});
+		var badName = /^(__proto__|constructor|prototype|call|apply|bind)$/;
+		query.replace(/[\w\$]+/g,function(name){
+			// the strings have been replaced, so these are the names that are used directly in the expression
+			if(badName.test(name)){
+				throw new Error("Unsafe property access");
+			}
+		});
+		query.replace(/\[\s*`([0-9]+)\s*`?\]/g,function(t,a){
+			// a string that is used as a property name
+			var name = str[a].substring(1,str[a].length-1);
+			if(badName.test(name) || name.indexOf("\\") > -1){ // escapes could spell a bad name
+				throw new Error("Unsafe property access");
+			}
+		});
+		if(/`[0-9]+\s*\+\s*`[0-9]+/.test(query)){
+			throw new Error("Unsafe property access"); // names can not be assembled from strings
+		}
 
 		query = query.replace(/([^<>=]=)([^=])/g,"$1=$2"). // change the equals to comparisons except operators ==, <=, >=
 			replace(/@|(\.\s*)?[a-zA-Z\$_]+(\s*:)?/g,function(t){
