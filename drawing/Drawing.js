@@ -1,7 +1,7 @@
 define(["dojo", "./defaults", "./manager/_registry", "./manager/keys", "./manager/Mouse",
 "./manager/Canvas","./manager/Undo","./manager/Anchors","./manager/Stencil","./manager/StencilUI",
-  "./util/common"], 
-function(dojo, defaults, registry, keys, Mouse, Canvas, Undo, Anchors, Stencil, StencilUI, utilCommon){
+  "./util/common", "dojo/has"], 
+function(dojo, defaults, registry, keys, Mouse, Canvas, Undo, Anchors, Stencil, StencilUI, utilCommon, has){
 	return dojo.declare("dojox.drawing.Drawing", [], {
 		// summary:
 		//		Drawing is a project that sits on top of DojoX GFX and uses SVG and
@@ -119,7 +119,9 @@ function(dojo, defaults, registry, keys, Mouse, Canvas, Undo, Anchors, Stencil, 
 			this.srcRefNode = node; // need this?
 			this.domNode = node;
 			if(props.plugins){
-				this.plugins = eval(props.plugins);
+				// it's text when it comes from an attribute
+				this.plugins = !has("csp-restrictions") ? eval(props.plugins) :
+					typeof props.plugins == "string" ? dojo.fromJson(props.plugins) : props.plugins;
 			}else{
 				this.plugins = [];
 			}
