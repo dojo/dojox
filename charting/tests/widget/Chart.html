@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<title>dojox/charting/widget/Chart in markup</title>
+	<style>
+		.chart { width: 300px; height: 200px; }
+	</style>
+	<script nonce="dojox-test">
+		// With ?csp in the URL, the page has a Content Security Policy that doesn't allow eval()
+		var csp = /[?&]csp\b/.test(location.search);
+		if(csp){
+			document.write('<meta http-equiv="Content-Security-Policy" content="script-src \'nonce-dojox-test\' \'strict-dynamic\'">');
+		}
+		var dojoConfig = {
+			async: true,
+			has: { "csp-restrictions": csp }
+		};
+
+		// Globals that the markup refers to
+		var points = [3, 1, 2],
+			names = [{value: 1, text: "one"}, {value: 2, text: "two"}, {value: 3, text: "three"}],
+			app = {};
+		function dollars(text){
+			return "$" + text;
+		}
+	</script>
+	<script nonce="dojox-test" src="../../../../dojo/dojo.js"></script>
+	<script nonce="dojox-test">
+		require([
+			"doh/runner",
+			"dojo/parser",
+			"dojo/fx/easing",
+			"dojo/data/ItemFileReadStore",
+			"dijit/registry",
+			"dojox/lang/utils",
+			"dojox/charting/plot2d/Columns",
+			"dojox/charting/plot2d/Grid",
+			"dojox/charting/action2d/Highlight",
+			"dojox/charting/action2d/Tooltip",
+			"dojox/charting/axis2d/Default",
+			"dojox/charting/widget/Chart",
+			"dojo/domReady!"
+		], function(doh, parser, easing, ItemFileReadStore, registry, utils, Columns, Grid, Highlight, Tooltip){
+			var widget, chart;
+
+			app.store = new ItemFileReadStore({data: {items: [{n: "b", v: 20}, {n: "a", v: 10}, {n: "c", v: 30}]}});
+
+			doh.register("dojox.charting.tests.widget.Chart", [
+				function markup(t){
+					parser.parse();
+					widget = registry.byId("chart");
+					chart = widget.chart;
+					t.t(widget.domNode.querySelectorAll("svg rect").length >= 9, "columns");
+				},
+				function axes(t){
+					var x = chart.axes.x.opt, y = chart.axes.y.opt;
+					t.is(0, x.min);
+					t.is(4, x.max);
+					t.f(x.minorTicks);
+					t.is(names, x.labels);
+					t.is("red", x.majorTick.color);
+					t.is("8pt Tahoma", x.font);
+					t.t(y.vertical);
+					t.is(dollars, y.labelFunc);
+				},
+				function plots(t){
+					t.t(chart.stack[0] instanceof Columns, "Columns");
+					t.is(0.5, chart.stack[0].opt.gap);
+					t.t(chart.stack[1] instanceof Grid, "Grid");
+				},
+				function actions(t){
+					var highlight = widget.actions[0], tooltip = widget.actions[1];
+					t.t(highlight instanceof Highlight, "Highlight");
+					t.is(100, highlight.duration);
+					t.is(easing.backOut, highlight.easing);
+					t.t(tooltip instanceof Tooltip, "Tooltip");
+					t.is(Tooltip.prototype.defaultParams.text, tooltip.text);
+					t.is(["after-centered", "before-centered"], tooltip.defaultPosition);
+				},
+				function series(t){
+					t.is([1, 2, 0.5], chart.getSeries("numbers").data);
+					var run = chart.getSeries("array");
+					t.is(points, run.data);
+					t.is({color: "navy", width: 2}, run.stroke);
+					t.is("lightblue", run.fill);
+				},
+				function seriesFromStore(t){
+					t.is([10, 20, 30], chart.getSeries("store").data);
+				},
+				function unknownName(t){
+					t.e(Error, utils, "coerceType", [null, "app.noSuchStore.name"]);
+				}
+			]);
+			doh.run();
+		});
+	</script>
+</head>
+<body>
+	<div data-dojo-type="dojox/charting/widget/Chart" id="chart" class="chart">
+		<div class="axis" name="x" min="0" max="4" minorTicks="false" labels="names" majorTick="{color: 'red', length: 4}" font="8pt Tahoma"></div>
+		<div class="axis" name="y" type="dojox.charting.axis2d.Default" vertical="true" includeZero="true" labelFunc="dollars"></div>
+		<div class="plot" name="default" type="Columns" gap=".5"></div>
+		<div class="plot" name="grid" type="dojox.charting.plot2d.Grid"></div>
+		<div class="series" name="numbers" data="1, 2, 0.5"></div>
+		<div class="series" name="array" array="points" stroke="{color: 'navy', width: 2}" fill="'lightblue'"></div>
+		<div class="series" name="store" store="app.store" field="v" queryOptions="{ignoreCase: true}" sort="[{attribute: 'n'}]"></div>
+		<div class="action" type="Highlight" duration="100"></div>
+		<div class="action" type="Tooltip"></div>
+	</div>
+</body>
+</html>
