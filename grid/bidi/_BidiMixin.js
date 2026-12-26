@@ -114,6 +114,10 @@ define(["../../main", "dojo/_base/lang", "../_Builder", "dijit/_BidiSupport",
 			},
 			formatEditing: function(inDatum, inRowIndex){
 				this.needFormatNode(inDatum, inRowIndex);
+				if(inDatum && inDatum.replace){
+					// escape quotes to avoid XSS
+					inDatum = inDatum.replace(/"/g, '&quot;');
+				}
 				return '<input class="dojoxGridInput" ' + this._getTextDirMarkup(inDatum) + ' type="text" value="' + inDatum + '">';
 			},
 			_enforceTextDirWithUcc: function(textDir, text){
@@ -141,7 +145,7 @@ define(["../../main", "dojo/_base/lang", "../_Builder", "dijit/_BidiSupport",
 				this.needFormatNode(inDatum, inRowIndex);
 				var h = [ '<select dir = \"' + (this.grid.isLeftToRight() ? 'ltr' : 'rtl') + '\" class="dojoxGridSelect">' ];
 				for(var i = 0, o, v; ((o = this.options[i]) !== undefined) && ((v = this.values[i]) !== undefined); i++){
-					v = v.replace ? v.replace(/&/g, '&amp;').replace(/</g, '&lt;') : v;
+					v = v.replace ? v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;') : v;
 					o = o.replace ? o.replace(/&/g, '&amp;').replace(/</g, '&lt;') : o;
 					if(this.textDir || this.grid.textDir){
 						o = this._enforceTextDirWithUcc(this.textDir || this.grid.textDir, o);
