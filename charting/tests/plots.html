@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<title>Pie, spider and stacked charts</title>
+	<style>
+		.chart { width: 300px; height: 200px; }
+	</style>
+	<script nonce="dojox-test">
+		// With ?csp in the URL, the page has a Content Security Policy that doesn't allow eval()
+		var csp = /[?&]csp\b/.test(location.search);
+		if(csp){
+			document.write('<meta http-equiv="Content-Security-Policy" content="script-src \'nonce-dojox-test\' \'strict-dynamic\'">');
+		}
+		var dojoConfig = {
+			async: true,
+			locale: "en-us",
+			has: { "csp-restrictions": csp }
+		};
+	</script>
+	<script nonce="dojox-test" src="../../../dojo/dojo.js"></script>
+	<script nonce="dojox-test">
+		require([
+			"doh/runner",
+			"dojo/_base/array",
+			"dojo/dom-construct",
+			"dojox/charting/Chart",
+			"dojox/charting/plot2d/common",
+			"dojox/charting/plot2d/Pie",
+			"dojox/charting/plot2d/Spider",
+			"dojox/charting/plot2d/StackedBars",
+			"dojox/charting/plot2d/StackedColumns",
+			"dojox/charting/action2d/MoveSlice",
+			"dojox/charting/action2d/Tooltip",
+			"dojox/charting/axis2d/Default",
+			"dojo/domReady!"
+		], function(doh, array, domConstruct, Chart, common, Pie, Spider, StackedBars, StackedColumns, MoveSlice, Tooltip){
+
+			function create(plot){
+				plot.htmlLabels = false;
+				plot.animate = null;
+				return new Chart(domConstruct.create("div", {"class": "chart"}, document.body)).addPlot("default", plot);
+			}
+
+			function texts(chart){
+				return array.map(chart.node.querySelectorAll("text"), function(node){
+					return node.textContent;
+				});
+			}
+
+			function stacked(type, vertical){
+				return create({type: type}).
+					addAxis("x", {vertical: vertical}).
+					addAxis("y", {vertical: !vertical}).
+					addSeries("a", [1, 2, 3]).
+					addSeries("b", [3, 1, 2]).
+					render();
+			}
+
+			// Returns the angles, in multiples of PI, that an action calculates for the slices of a pie
+			function angles(Action, startAngle, data){
+				var chart = create({type: Pie, startAngle: startAngle}).addSeries("a", data),
+					action = new Action(chart, "default");
+				chart.render().fireEvent("a", "onmouseover", 0);
+				return array.map(action.angles, function(angle){
+					return Math.round(angle / Math.PI * 1000) / 1000;
+				});
+			}
+
+			doh.register("dojox.charting.tests.plots", [
+				function pieOfNumbers(t){
+					t.is(["25.0%", "75.0%"], texts(create({type: Pie}).addSeries("a", [1, 3, -2, null]).render()));
+				},
+				function pieOfObjects(t){
+					t.is(["one", "75.0%"], texts(create({type: Pie}).addSeries("a", [{y: 1, text: "one"}, {y: 3}]).render()));
+				},
+				function pieWithoutSlices(t){
+					var chart = create({type: Pie}).addSeries("a", [0, -1]).render();
+					t.is(0, chart.node.querySelectorAll("path").length);
+					t.is(1, chart.node.querySelectorAll("circle").length);
+				},
+				function spider(t){
+					var chart = create({type: Spider}).
+						addSeries("a", {data: {x: 1, y: 2, z: 3}}).
+						addSeries("b", {data: {x: 3, y: 1, z: 1}}).
+						render();
+					t.is(["x", "y", "z"], array.filter(texts(chart), isNaN).sort());
+				},
+				function stackedColumns(t){
+					t.is(5, stacked(StackedColumns, false).axes.y.getScaler().bounds.to);
+				},
+				function stackedBars(t){
+					t.is(5, stacked(StackedBars, true).axes.y.getScaler().bounds.to);
+				},
+				function stackedStats(t){
+					var stats = common.collectStackedStats([{data: [1, 2]}, {data: [3, 1, 2]}]);
+					t.is(3, stats.hmax);
+					t.is(4, stats.vmax);
+				},
+				function moveSlice(t){
+					t.is([0, 0.5, 2], angles(MoveSlice, 0, [1, 3]));
+					t.is([0.5, 1, 2.5], angles(MoveSlice, 90, [{y: 1}, {y: 3}]));
+				},
+				function tooltip(t){
+					t.is([0, 0.5, 2, 2], angles(Tooltip, 0, [1, 3, -2]));
+					t.is([0, 0.5, 2, 2], angles(Tooltip, 90, [{y: 1}, {y: 3}, {y: -2}]));
+				}
+			]);
+			doh.run();
+		});
+	</script>
+</head>
+<body>
+</body>
+</html>

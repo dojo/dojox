@@ -59,16 +59,12 @@ define(["dojo/_base/connect", "dojo/_base/declare", "dojo/_base/array", "./PlotA
 
 			if(!this.angles){
 				// calculate the running total of slice angles
-				var startAngle = m._degToRad(o.plot.opt.startAngle);
-				if(typeof o.run.data[0] == "number"){
-					this.angles = df.map(df.scanl(o.run.data, "+", 0),
-						"* 2 * Math.PI / this", df.foldl(o.run.data, "+", 0));
-				}else{
-					this.angles = df.map(df.scanl(o.run.data, "a + b.y", 0),
-						"* 2 * Math.PI / this", df.foldl(o.run.data, "a + b.y", 0));
-				}
-				this.angles = array.map(this.angles, function(item){
-					return item + startAngle;
+				var startAngle = m._degToRad(o.plot.opt.startAngle),
+					sums = df.scanl(o.run.data, typeof o.run.data[0] == "number" ?
+						function(a, b){ return a + b; } : function(a, b){ return a + b.y; }, 0),
+					total = sums[sums.length - 1];
+				this.angles = array.map(sums, function(sum){
+					return sum * 2 * Math.PI / total + startAngle;
 				});
 			}
 

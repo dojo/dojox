@@ -112,7 +112,9 @@ define(["dojo/_base/lang", "dojo/_base/array", "dojo/_base/Color",
 			if(series.length){
 				// 1st pass: find the maximal length of runs
 				stats.hmin = Math.min(stats.hmin, 1);
-				stats.hmax = df.foldl(series, "seed, run -> Math.max(seed, run.data.length)", stats.hmax);
+				stats.hmax = df.foldl(series, function(seed, run){
+					return Math.max(seed, run.data.length);
+				}, stats.hmax);
 				// 2nd pass: stack values
 				for(var i = 0; i < stats.hmax; ++i){
 					var v = series[0].data[i];
