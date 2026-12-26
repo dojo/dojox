@@ -119,7 +119,8 @@ function(dojo, defaults, registry, keys, Mouse, Canvas, Undo, Anchors, Stencil, 
 			this.srcRefNode = node; // need this?
 			this.domNode = node;
 			if(props.plugins){
-				this.plugins = eval(props.plugins);
+				// it's text when it comes from an attribute
+				this.plugins = typeof props.plugins == "string" ? dojo.fromJson(props.plugins) : props.plugins;
 			}else{
 				this.plugins = [];
 			}

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<title>Plugins of dojox/drawing in markup</title>
+	<style>
+		.drawing { width: 300px; height: 200px; }
+	</style>
+	<script nonce="dojox-test">
+		// With ?csp in the URL, the page has a Content Security Policy that doesn't allow eval()
+		var csp = /[?&]csp\b/.test(location.search);
+		if(csp){
+			document.write('<meta http-equiv="Content-Security-Policy" content="script-src \'nonce-dojox-test\' \'strict-dynamic\'">');
+		}
+		var dojoConfig = {
+			async: true,
+			has: { "csp-restrictions": csp }
+		};
+
+		// Globals that the markup and the tests refer to
+		var app = {
+			created: [],
+			Plugin: function(props){
+				app.created.push(props);
+			},
+			plugins: [{name: "app.Plugin", options: {gap: 5}}]
+		};
+	</script>
+	<script nonce="dojox-test" src="../../../dojo/dojo.js"></script>
+	<script nonce="dojox-test">
+		require([
+			"doh/runner",
+			"dojo/aspect",
+			"dojo/dom",
+			"dojo/dom-construct",
+			"dojo/parser",
+			"dojox/drawing/Drawing",
+			"dojox/drawing/plugins/drawing/Grid",
+			"dojox/drawing/tools/Rect",
+			"dojox/drawing/ui/dom/Toolbar",
+			"dojo/domReady!"
+		], function(doh, aspect, dom, domConstruct, parser, Drawing){
+
+			var count = 0;
+			function create(plugins){
+				var node = domConstruct.create("div", {id: "drawing" + count++, "class": "drawing"}, document.body);
+				return new Drawing({plugins: plugins}, node);
+			}
+
+			// runs check() once the plugins of the drawing have been created
+			function whenReady(drawing, check){
+				var d = new doh.Deferred();
+				aspect.after(drawing, "onSurfaceReady", d.getTestCallback(check));
+				return d;
+			}
+
+			doh.register("dojox.drawing.tests.plugins", [
+				{
+					name: "attributes",
+					timeout: 5000,
+					runTest: function(t){
+						parser.parse();
+						return whenReady(myDrawing, function(){
+							t.is(2, app.created.length);
+							// the plugins attribute of the drawing
+							t.is(myDrawing, app.created[0].drawing);
+							t.is(100, app.created[0].gap);
+							// the options attribute in the toolbar
+							t.is(0.1, app.created[1].zoomInc);
+							t.is(2, app.created[1].maxZoom);
+							t.is(dom.byId("zoom"), app.created[1].node);
+							t.t(myDrawing.domNode.querySelectorAll("line, path").length > 5, "lines of the grid");
+						});
+					}
+				},
+				{
+					name: "array",
+					timeout: 5000,
+					runTest: function(t){
+						app.created = [];
+						return whenReady(create([{name: "app.Plugin", options: {gap: 7}}]), function(){
+							t.is(1, app.created.length);
+							t.is(7, app.created[0].gap);
+						});
+					}
+				},
+				{
+					name: "expression",
+					timeout: 5000,
+					runTest: function(t){
+						if(csp){
+							t.e(SyntaxError, {create: create}, "create", ["app.plugins"]);
+							return;
+						}
+						app.created = [];
+						return whenReady(create("app.plugins"), function(){
+							t.is(5, app.created[0].gap);
+						});
+					}
+				},
+				function none(t){
+					t.is([], create().plugins);
+				}
+			]);
+			doh.run();
+		});
+	</script>
+</head>
+<body>
+	<div data-dojo-type="dojox/drawing/Drawing" data-dojo-id="myDrawing" id="drawing" class="drawing"
+		plugins="[{'name':'app.Plugin', 'options':{gap:100}}, {'name':'dojox.drawing.plugins.drawing.Grid', 'options':{gap:50}}]"></div>
+	<div data-dojo-type="dojox/drawing/ui/dom/Toolbar" drawingId="drawing" class="drawingToolbar vertical">
+		<div tool="dojox.drawing.tools.Rect" selected="true">Rect</div>
+		<div plugin="app.Plugin" options="{zoomInc:.1,minZoom:.5,maxZoom:2}" id="zoom">Zoom</div>
+	</div>
+</body>
+</html>
