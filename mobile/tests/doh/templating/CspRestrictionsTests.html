@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta http-equiv="Content-type" content="text/html; charset=utf-8"/>
+	<title>dojox/mobile/parser and JsonContentHandler without eval()</title>
+
+	<!-- module.js runs this page twice. With ?csp-restrictions it has a Content Security Policy that doesn't
+		 allow eval(), and has("csp-restrictions"). Without it, JavaScript code in the markup still works. -->
+
+	<script type="text/javascript" nonce="dojox-test">
+		var csp = /csp-restrictions/.test(location.search);
+		if(csp){
+			document.write('<meta http-equiv="Content-Security-Policy" content="script-src \'self\' \'nonce-dojox-test\'"/>');
+		}
+		dojoConfig = {async: true, has: {"csp-restrictions": csp}};
+
+		var clicks = [];
+		var app = {
+			data: {items: [1, 2]},
+			click: function(){ clicks.push("click"); }
+		};
+	</script>
+	<script type="text/javascript" src="../../../../../dojo/dojo.js"></script>
+
+	<script type="text/javascript" nonce="dojox-test">
+		require([
+			"doh/runner",
+			"dojo/_base/declare",
+			"dojo/dom-construct",
+			"dojo/when",
+			"dijit/_WidgetBase",
+			"dijit/registry",
+			"dojox/mobile/parser",
+			"dojox/mobile/dh/JsonContentHandler",
+			"dojox/mobile/Button",
+			"dojox/mobile/View",
+			"dojo/domReady!"
+		], function(doh, declare, domConstruct, when, _WidgetBase, registry, parser, JsonContentHandler){
+
+			declare("test.Widget", _WidgetBase, {
+				text: "",
+				count: 0,
+				names: [],
+				data: null,
+				size: null,
+				onClick: function(){ return "default"; }
+			});
+
+			// Returns a node with this markup in it
+			function place(html){
+				return domConstruct.create("div", {innerHTML: html}, document.body);
+			}
+
+			// Returns the messages that func logs with console.error()
+			function errorsOf(func){
+				var messages = [], error = console.error;
+				console.error = function(message){ messages.push(message); };
+				try{
+					func();
+				}finally{
+					console.error = error;
+				}
+				return messages;
+			}
+
+			doh.register("dojox.mobile.tests.doh.parser", [
+				function plainProps(){
+					var w = parser.parse(place('<div data-dojo-type="test.Widget" data-dojo-props="text: \'it\\\'s\',' +
+						' &quot;count&quot;: 2, names: [\'a\', \'b\'], /* comment */ size: {w: 1.5, h: null}"></div>'))[0];
+					doh.is("it's", w.text);
+					doh.is(2, w.count);
+					doh.is(["a", "b"], w.names);
+					doh.is({w: 1.5, h: null}, w.size);
+				},
+				function propsWithExpression(){
+					var node = place('<div data-dojo-type="test.Widget" data-dojo-props="count: this.base + 1, data: app.data"></div>'),
+						error, w;
+					try{
+						w = parser.parse(node, {propsThis: {base: 2}})[0];
+					}catch(e){
+						error = e;
+					}
+					if(csp){
+						doh.is("SyntaxError", error && error.name);
+					}else{
+						doh.is(3, w.count);
+						doh.t(app.data === w.data);
+					}
+				},
+				function objectAttributes(){
+					var ws = parser.parse(place('<iframe></iframe><div data-dojo-type="test.Widget" data="app.data" size="{w: 1, \'h\': [2]}"></div>' +
+						'<div data-dojo-type="test.Widget" data="0"></div>'));
+					doh.t(app.data === ws[0].data, "name of a variable");
+					doh.is({w: 1, h: [2]}, ws[0].size);
+					doh.is(0, ws[1].data, "not window[0]");
+				},
+				function functionName(){
+					var w = parser.parse(place('<button data-dojo-type="dojox/mobile/Button" onClick="app.click">b</button>'))[0];
+					clicks = [];
+					w.domNode.click();
+					doh.is(["click"], clicks);
+				},
+				function functionCode(){
+					var ws;
+					var errors = errorsOf(function(){
+						ws = parser.parse(place('<div data-dojo-type="test.Widget" onClick="return app.data;"></div>' +
+							'<div data-dojo-type="test.Widget" text="next"></div>'));
+					});
+					doh.is(csp ? "default" : app.data, ws[0].onClick());
+					doh.is("next", ws[1].text, "the widget after it");
+					doh.is(csp ? ['dojox/mobile/parser: onClick="return app.data;" is not the name of a function'] : [], errors);
+				}
+			]);
+
+			doh.register("dojox.mobile.tests.doh.JsonContentHandler", [
+				function functionProperties(){
+					var content = '{"class": "dojox.mobile.View", "@id": "jsonView", "children": [' +
+							'{"class": "dojox.mobile.Button", "@id": "byName", "@onClick": "app.click"},' +
+							'{"class": "dojox.mobile.Button", "@id": "byCode", "@onClick": "clicks.push(\'code\')"}]}',
+						id;
+					var errors = errorsOf(function(){
+						when(new JsonContentHandler().parse(content, place("")), function(viewId){ id = viewId; });
+					});
+					doh.is("jsonView", id);
+					clicks = [];
+					registry.byId("byName").domNode.click();
+					doh.is(["click"], clicks);
+					clicks = [];
+					registry.byId("byCode").domNode.click();
+					doh.is(csp ? [] : ["code"], clicks);
+					doh.is(csp ? ['dojox/mobile/dh/JsonContentHandler: "@onClick": "clicks.push(\'code\')" is not the name of a function'] : [], errors);
+				}
+			]);
+
+			doh.run();
+		});
+	</script>
+</head>
+<body>
+</body>
+</html>
