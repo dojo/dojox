@@ -35,7 +35,7 @@ define([
 		
 		rearrangeValues: function(values, transform, baseline){
 			// collect references to non-empty sets
-			var sets = df.filter(values, "x"), n = sets.length;
+			var sets = df.filter(values, function(x){ return x; }), n = sets.length;
 			if(!n){
 				// nothing to do at all
 				return values;
