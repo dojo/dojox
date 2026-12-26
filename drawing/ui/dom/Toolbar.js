@@ -158,7 +158,7 @@ return dojo.declare("dojox.drawing.ui.dom.Toolbar", [], {
 					var p = {name:plugin, options:{}},
 						opt = dojo.attr(node, "options");
 					if(opt){
-						p.options = eval("("+opt+")");
+						p.options = dojo.fromJson(opt);
 					}
 					p.options.node = node;
 					node.innerHTML = "";
