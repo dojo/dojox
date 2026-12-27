@@ -222,9 +222,8 @@ var FeedEntryViewer = declare("dojox.atom.widget.FeedEntryViewer", [_Widget, _Te
 		// entry:
 		//		The Feed Entry to work with.
 		if(entry.title && entry.title.value && entry.title.value !== null){
-			if(entry.title.type == "text"){
-				var titleNode = document.createTextNode(entry.title.value);
-				titleAnchorNode.appendChild(titleNode);
+			if(!isHtmlContent(entry.title)){
+				domAttr.set(titleAnchorNode, "textContent", entry.title.value);
 			}else{
 				var titleViewNode = document.createElement("span");
 				var titleView = new ContentPane({refreshOnShow: true, executeScripts: false}, titleViewNode);
@@ -436,7 +435,7 @@ var FeedEntryViewer = declare("dojox.atom.widget.FeedEntryViewer", [_Widget, _Te
 		//		The Feed Entry to work with.
 		if(entry.summary && entry.summary.value && entry.summary.value !== null){
 			if(!isHtmlContent(entry.summary)){
-				summaryAnchorNode.appendChild(document.createTextNode(entry.summary.value));
+				domAttr.set(summaryAnchorNode, "textContent", entry.summary.value);
 				this.setFieldValidity("summary", true);
 				return;
 			}
@@ -479,7 +478,7 @@ var FeedEntryViewer = declare("dojox.atom.widget.FeedEntryViewer", [_Widget, _Te
 		//		The Feed Entry to work with.
 		if(entry.content && entry.content.value && entry.content.value !== null){
 			if(!isHtmlContent(entry.content)){
-				contentAnchorNode.appendChild(document.createTextNode(entry.content.value));
+				domAttr.set(contentAnchorNode, "textContent", entry.content.value);
 				this.setFieldValidity("content", true);
 				return;
 			}
