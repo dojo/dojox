@@ -6,6 +6,7 @@ define([
 	"dojo/_base/array",
 	"dojo/dom-style",
 	"dojo/dom-construct",
+	"dojo/dom-attr",
 	"dijit/_Widget",
 	"dijit/_Templated",
 	"dijit/_Container",
@@ -14,13 +15,13 @@ define([
 	"dojo/text!./templates/FeedEntryViewer.html",
 	"dojo/text!./templates/EntryHeader.html",
 	"dojo/i18n!./nls/FeedEntryViewer"
-], function (dojo, connect, declare, fx, arrayUtil, domStyle, domConstruct, _Widget, _Templated, _Container, ContentPane, Connection, template, headerTemplate, i18nViewer) {
+], function (dojo, connect, declare, fx, arrayUtil, domStyle, domConstruct, domAttr, _Widget, _Templated, _Container, ContentPane, Connection, template, headerTemplate, i18nViewer) {
 
 dojo.experimental("dojox.atom.widget.FeedEntryViewer");
 
 
 function isHtmlContent(content){
-	var type = (content.type || "text").toLowerCase();
+	var type = String(content.type || "text").toLowerCase();
 	return type === "html" || type === "xhtml" || type === "text/html" || type === "text/xhtml";
 }
 
