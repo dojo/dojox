@@ -1,5 +1,5 @@
-define(["dojo/_base/lang", "dojo/_base/window", "dojo/dom-geometry", "dojox/gfx", "dojo/has"],
-	function(lang, win, domGeom, g, has){
+define(["dojo/_base/lang", "dojo/_base/window", "dojo/dom-geometry", "dojo/dom-attr", "dojox/gfx", "dojo/has"],
+	function(lang, win, domGeom, domAttr, g, has){
 
 	var common = lang.getObject("dojox.charting.axis2d.common", true);
 	
@@ -90,9 +90,9 @@ define(["dojo/_base/lang", "dojo/_base/window", "dojo/dom-geometry", "dojox/gfx"
 				clearNode(s);
 				s.font = font;
 				// The label is data, not markup: the gfx path renders the
-				// same string as plain text, so escape it here too.
-				p.innerHTML = String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;")
-					.replace(/>/g, "&gt;").replace(/\s/g, "&nbsp;");
+				// same string as plain text, so set it as text here too,
+				// keeping whitespace non-breaking for measurement.
+				domAttr.set(p, "textContent", String(text).replace(/\s/g, "\u00a0"));
 				s.color = fontColor;
 				// measure the size
 				s.position = "absolute";
