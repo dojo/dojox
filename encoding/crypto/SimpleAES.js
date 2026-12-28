@@ -173,15 +173,26 @@ define(["../base64", "./_base"],
 
 	  key = key.concat(key.slice(0, nBytes-16));  // key is now 16/24/32 bytes long
 
-	  // initialise counter block (NIST SP800-38A B.2): millisecond time-stamp for nonce in 1st 8 bytes,
+	  // initialise counter block (NIST SP800-38A B.2): random nonce in 1st 8 bytes,
 	  // block counter in 2nd 8 bytes
 	  var blockSize = 16;  // block size fixed at 16 bytes / 128 bits (Nb=4) for AES
 	  var counterBlock = new Array(blockSize);	// block size fixed at 16 bytes / 128 bits (Nb=4) for AES
-	  var nonce = (new Date()).getTime();  // milliseconds since 1-Jan-1970
 
-	  // encode nonce in two stages to cater for JavaScript 32-bit limit on bitwise ops
-	  for (var i=0; i<4; i++) counterBlock[i] = (nonce >>> i*8) & 0xff;
-	  for (var i=0; i<4; i++) counterBlock[i+4] = (nonce/0x100000000 >>> i*8) & 0xff;
+	  // Random 64-bit nonce: a millisecond timestamp repeats for
+	  // encryptions in the same millisecond under the same key,
+	  // reusing the CTR keystream, and is predictable besides.
+	  // (globalThis.crypto: the AMD parameter named crypto
+	  // shadows the global in this module.)
+	  var nonceBytes = new Uint8Array(8);
+	  var webCrypto = typeof globalThis !== 'undefined' ? globalThis.crypto : undefined;
+	  if (webCrypto && webCrypto.getRandomValues) {
+		webCrypto.getRandomValues(nonceBytes);
+	  } else if (typeof require === 'function') {
+		nonceBytes.set(require('crypto').randomBytes(8));
+	  } else {
+		throw new Error('SimpleAES: no secure random source available');
+	  }
+	  for (var i=0; i<8; i++) counterBlock[i] = nonceBytes[i];
 
 	  // generate key schedule - an expansion of the key into distinct Key Rounds for each round
 	  var keySchedule = KeyExpansion(key);
