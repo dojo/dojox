@@ -268,9 +268,6 @@ return {
 				addChild: function(widget, /*Number?*/insertIndex){
 					RoundRectList._addChild.apply(this, arguments);
 					this.redrawBorders();
-					if(dm.applyPngFilter){
-						dm.applyPngFilter(widget.domNode);
-					}
 				},
 
 				redrawBorders: function(){
@@ -308,9 +305,6 @@ return {
 			lang.extend(IconContainer, {
 				addChild: function(widget, /*Number?*/insertIndex){
 					IconContainer._addChild.apply(this, arguments);
-					if(dm.applyPngFilter){
-						dm.applyPngFilter(widget.domNode);
-					}
 				}
 			});
 
@@ -365,57 +359,6 @@ return {
 				}
 			});
 		} // if	(has("ie"))
-
-
-		if(has("ie") <= 6){
-			dm.applyPngFilter = function(root){
-				root = root || win.body();
-				var nodes = root.getElementsByTagName("IMG");
-				var blank = require.toUrl("dojo/resources/blank.gif");
-				for(var i = 0, len = nodes.length; i < len; i++){
-					var img = nodes[i];
-					var w = img.offsetWidth;
-					var h = img.offsetHeight;
-					if(w === 0 || h === 0){
-						// The reason why the image has no width/height may be because
-						// display is "none". If that is the case, let's change the
-						// display to "" temporarily and see if the image returns them.
-						if(domStyle.get(img, "display") != "none"){ continue; }
-						img.style.display = "";
-						w = img.offsetWidth;
-						h = img.offsetHeight;
-						img.style.display = "none";
-						if(w === 0 || h === 0){ continue; }
-					}
-					var src = img.src;
-					if(src.indexOf("resources/blank.gif") != -1){ continue; }
-					img.src = blank;
-					img.runtimeStyle.filter = "progid:DXImageTransform.Microsoft.AlphaImageLoader(src='" + src+"')";
-					img.style.width = w + "px";
-					img.style.height = h + "px";
-				}
-			};
-
-			if(!dm._disableBgFilter && dm.createDomButton){
-				dm._createDomButton_orig = dm.createDomButton;
-				dm.createDomButton = function(/*DomNode*/refNode, /*Object?*/style, /*DomNode?*/toNode){
-					var node = dm._createDomButton_orig.apply(this, arguments);
-					if(node && node.className && node.className.indexOf("mblDomButton") !== -1){
-						var f = function(){
-							if(node.currentStyle && node.currentStyle.backgroundImage.match(/url.*(mblDomButton.*\.png)/)){
-								var img = RegExp.$1;
-								var src = require.toUrl("dojox/mobile/themes/common/domButtons/compat/") + img;
-								node.runtimeStyle.filter = "progid:DXImageTransform.Microsoft.AlphaImageLoader(src='" + src+"',sizingMethod='crop')";
-								node.style.background = "none";
-							}
-						};
-						setTimeout(f, 1000);
-						setTimeout(f, 5000);
-					}
-					return node;
-				};
-			}
-		} // if(has("ie") <= 6)
 
 		dm.loadCssFile = function(/*String*/file){
 			// summary:
@@ -554,9 +497,6 @@ return {
 		ready(function(){
 			if(config.mblLoadCompatCssFiles !== false){
 				dm.loadCompatCssFiles();
-			}
-			if(dm.applyPngFilter){
-				dm.applyPngFilter();
 			}
 		});
 

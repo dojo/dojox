@@ -1,8 +1,5 @@
 @import "../common/domButtons/DomButtonWhiteCross-compat.css";
 /* dojox.mobile.TabBar */
-.dj_ie6 .mblTabBar .mblTabBarButton {
-  display: inline;
-}
 /* barType="tabBar" */
 .mblTabBarTabBar {
   background-color: rgba(0, 0, 0, 0);

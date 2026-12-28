@@ -48,10 +48,6 @@
 	width: 11px;
 	height: 1em;
 }
-.dj_ie6 .soria .dojoxGridArrowButtonNode {
-	background-image:url("../../../dijit/themes/soria/images/spriteArrows.gif");
-	margin-left: 0px;
-}
 
 .soria .dojoxGridSortUp .dojoxGridArrowButtonNode {
 	background-position: -21px;
@@ -138,11 +134,6 @@
 .dj_ff2 .soria .dojoxGridCell {
 	border-left-width: 0px;
 	border-top-width: 0px;
-}
-
-.dj_ie6 .soria .dojoxGridCell {
-	border: 1px solid white;
-	border-right: 1px solid #D5CDB5;
 }
 
 .soria .dojoxGridCellFocus {

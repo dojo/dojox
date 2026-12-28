@@ -175,18 +175,6 @@ return declare("dojox.widget.Standby", [_Widget, _TemplatedMixin],{
 				baseWindow.body().appendChild(this.domNode);
 			}
 
-			//IE 7 has a horrible bug with zoom, so we have to create this node
-			//to cross-check later.  Sigh.
-			if(has("ie") == 7){
-				this._ieFixNode = construct.create("div");
-				domStyle.set(this._ieFixNode, {
-					opacity: "0",
-					zIndex: "-1000",
-					position: "absolute",
-					top: "-1000px"
-				});
-				baseWindow.body().appendChild(this._ieFixNode);
-			}
 			this.inherited(arguments);
 		}
 	},
@@ -260,10 +248,6 @@ return declare("dojox.widget.Standby", [_Widget, _TemplatedMixin],{
 		}
 		domStyle.set(this._centerNode, "display", "none");
 		domStyle.set(this._underlayNode, "display", "none");
-		if(has("ie") == 7 && this._ieFixNode){
-			baseWindow.body().removeChild(this._ieFixNode);
-			delete this._ieFixNode;
-		}
 		if(this._anim){
 			this._anim.stop();
 			delete this._anim;
@@ -284,7 +268,6 @@ return declare("dojox.widget.Standby", [_Widget, _TemplatedMixin],{
 		if(this._displayed){
 			var dir = attr.get(baseWindow.body(), "dir");
 			if(dir){dir = dir.toLowerCase();}
-			var _ie7zoom;
 			var scrollers = this._scrollerWidths();
 
 			var target = this.target;
@@ -302,16 +285,6 @@ return declare("dojox.widget.Standby", [_Widget, _TemplatedMixin],{
 
 			var cntrIndicator = geometry.getMarginBox(this._centerNode);
 			domStyle.set(this._centerNode, "display", curStyle);
-
-			//IE has a horrible zoom bug.  So, we have to try and account for
-			//it and fix up the scaling.
-			if(this._ieFixNode){
-				_ie7zoom = -this._ieFixNode.offsetTop / 1000;
-				box.x = Math.floor((box.x + 0.9) / _ie7zoom);
-				box.y = Math.floor((box.y + 0.9) / _ie7zoom);
-				box.w = Math.floor((box.w + 0.9) / _ie7zoom);
-				box.h = Math.floor((box.h + 0.9) / _ie7zoom);
-			}
 
 			//Figure out how to zIndex this thing over the target.
 			var zi = domStyle.get(target, "zIndex");
@@ -371,15 +344,6 @@ return declare("dojox.widget.Standby", [_Widget, _TemplatedMixin],{
 				var obh = box.h;
 				var obw = box.w;
 				var pnBox = geometry.position(pn, true);
-
-				//More IE zoom corrections.  Grr.
-				if(this._ieFixNode){
-					_ie7zoom = -this._ieFixNode.offsetTop / 1000;
-					pnBox.x = Math.floor((pnBox.x + 0.9) / _ie7zoom);
-					pnBox.y = Math.floor((pnBox.y + 0.9) / _ie7zoom);
-					pnBox.w = Math.floor((pnBox.w + 0.9) / _ie7zoom);
-					pnBox.h = Math.floor((pnBox.h + 0.9) / _ie7zoom);
-				}
 
 				//Shift the parent width/height a bit if scollers are present.
 				pnBox.w -= pn.scrollHeight > pn.clientHeight &&

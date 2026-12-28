@@ -8,9 +8,6 @@
 .dj_gecko .mblListItemSelected {
   background-image: none;
 }
-.dj_ie6 .mblListItem {
-  vertical-align: bottom;
-}
 .mblListItemSelected {
   background-color: #AAAAAA;
 }

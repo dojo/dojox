@@ -20,17 +20,3 @@
 .dj_ie .mblSpinWheelBar {
   filter: progid:DXImageTransform.Microsoft.alpha(opacity=60);
 }
-.dj_ie6 .mblSpinWheelBar,
-.dj_ie7 .mblSpinWheelBar {
-  z-index: -1;
-}
-.dj_ie7 .mblSpinWheelSlotTouch {
-  background: white;
-  filter: alpha(opacity=0);
-  height: 200px;
-}
-.dj_ie6 .mblSpinWheelSlotTouch {
-  background: white;
-  filter: alpha(opacity=0);
-  height: 200px;
-}

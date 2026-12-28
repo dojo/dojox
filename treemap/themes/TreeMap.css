@@ -74,7 +74,6 @@
 }
 
 .dj_iequircks .dojoxTreeMapIEHack.dojoxTreeMapSelected,
-.dj_ie7 .dojoxTreeMapIEHack.dojoxTreeMapSelected + div,
 .dj_ie8 .dojoxTreeMapIEHack.dojoxTreeMapSelected + div {
 	border:  1px solid red;
 	z-index: 20;

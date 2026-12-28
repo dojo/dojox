@@ -42,9 +42,6 @@
 	border-width:1px;
 	border-color: #FFFFFF #BCBCBC #BCBCBC #FFFFFF;
 }
-.dj_ie6 .claro .dojoxGridHeader .dojoxGridCell {
-	border-color:#BCBCBC #BCBCBC #BCBCBC #e5edf4;
-}
 .claro .dojoxGridHeader .dojoxGridCellOver {
 	background: #9dcfff;
 }
@@ -95,11 +92,6 @@
 .dj_ie .claro .dojoxGridHeader .dojoxGridRowTable {
 	border-collapse:separate;
 }
-.dj_ie6 .claro .dojoxGridHeader .dojoxGridRowTable,
-.dj_ie7 .claro .dojoxGridHeader .dojoxGridRowTable {
-	border-collapse:collapse;
-	border-right: 0px;
-}
 .claro .dojoxGridHeader .dojoxGridRowTable tr {
 	background: none;
 }
@@ -126,10 +118,6 @@
 .claro .dojoxGridRowbarTable {
 	background:transparent url("images/header_shadow.png") repeat-x scroll center bottom;
 }
-.dj_ie6 .claro .dojoxGridRowbar,
-.dj_ie6 .claro .dojoxGridRowbarTable {
-	background-image:none;
-}
 .claro .dojoxGridRowbarInner {
 	border:none;
 	border-bottom:1px solid #ccc;
@@ -150,10 +138,6 @@
 .dj_ie .claro .dojoxGridMasterView .dojoxGridRowTable {
 	border-collapse:separate;/*IE, separate is must to show the border of tr and td*/
 }
-.dj_ie6 .claro .dojoxGridMasterView .dojoxGridRowTable,
-.dj_ie7 .claro .dojoxGridMasterView .dojoxGridRowTable {
-	border-collapse: collapse;
-}
 .claro .dojoxGridRowTable tr {
 	background:url("images/row_back.png") #fff repeat-x;
 }
@@ -171,21 +155,6 @@
 	border:1px solid transparent;
 	border-color: transparent #E5DAC8 #E5DAC8 transparent;
 }
-.dj_ie7 .claro .dojoxGridCell,
-.dj_ie7 .claro .dojoxGridHeader .dojoxGridCell {
-	border-left: 0px;
-}
-.dj_ie6 .claro .dojoxGridCell {
-	border-color: #F5F5F5;
-}
-.dj_ie6 .claro .dojoxGridRowOdd .dojoxGridCell {
-	border-left-color:#f4f9fd;
-	border-right-color:#f4f9fd;
-}
-.dj_ie6 .claro .dojoxGridRowSelected .dojoxGridCell {
-	border-left-color:#d3e9fb;
-	border-right-color:#d3e9fb;
-}
 .claro .dojoxGridRowSelected .dojoxGridCell {
 	border-top:1px solid #BFD6EB;
 	border-bottom:1px solid #BFD6EB;
@@ -201,17 +170,8 @@
 	border-top:1px solid #769DC0;
 	border-bottom:1px solid #769DC0;
 }
-.dj_ie6 .claro .dojoxGridRowOver .dojoxGridCell,
-.dj_ie7 .claro .dojoxGridRowOver .dojoxGridCell {
-	border-right:1px solid #ABD6FF;
-}
 .claro .dojoxGridRowActive .dojoxGridCell {
 	background:url("images/td_button_down.png") #7DBEFA repeat-x;
-}
-.dj_ie6 .claro .dojoxGridRowActive .dojoxGridCell,
-.dj_ie7 .claro .dojoxGridRowActive .dojoxGridCell {
-	border-left:1px solid #7DBEFA;
-	border-right:1px solid #7DBEFA;
 }
 
 /*  Double Affordance Hover Effect */
@@ -225,9 +185,6 @@
 }
 .claro .dojoxGridDoubleAffordance .dojoxGridRowActive .dojoxGridCellActive {
 	background:url("images/td_button_down.png") #93cafe repeat-x;
-}
-.dj_ie6 .claro .dojoxGridCell {
-	background-image:none !important;
 }
 
 /* editing */
@@ -276,9 +233,6 @@
 	cursor: pointer;
 	background-position: 1px 0px; /* for closed state */
 }
-.dj_ie6 .claro .dojoxGridExpandoNode {
-	background-image: url('../../../dijit/themes/claro/images/treeExpandImages8bit.png');
-}
 .claro .dojoxGridRowOver .dojoxGridExpandoNode {
 	background-position: -17px 0px;
 }
@@ -295,8 +249,7 @@
 	visibility: visible !important;
 	width: 18px !important;
 }
-.claro .dojoxGridTreeModel .dojoxGridNoChildren .dojoxGridExpandoNode,
-.dj_ie6 .claro .dojoxGridTreeModel .dojoxGridNoChildren .dojoxGridExpandoNode {
+.claro .dojoxGridTreeModel .dojoxGridNoChildren .dojoxGridExpandoNode {
 	background-image:none;
 }
 .claro .dojoxGridExpandoNodeInner {
@@ -308,9 +261,6 @@
 
 .claro .dojoxGridSummaryRow .dojoxGridCell {
 	border:1px solid transparent;
-}
-.dj_ie6 .claro .dojoxGridSummaryRow .dojoxGridCell {
-	border-color:#fff
 }
 .claro tr.dojoxGridSubRowAlt {
 	background-color:#f4f9fd;

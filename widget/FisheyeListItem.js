@@ -49,21 +49,11 @@ define(["dojo/_base/declare", "dojo/_base/sniff", "dojo/dom", "dojo/dom-attr", "
 
 			// set image
 			var parent;
-			if((this.iconSrc.toLowerCase().substring(this.iconSrc.length-4)==".png") && has("ie") < 7){
-				/* we set the id of the new fisheyeListItem to the id of the div defined in the HTML */
-				if(this._hasParent(this.imgNode) && this.id != ""){
-					parent = this.imgNode.parentNode;
-					attr.set(parent, "id", this.id);
-				}
-				style.set(this.imgNode, "filter", "progid:DXImageTransform.Microsoft.AlphaImageLoader(src='"+this.iconSrc+"', sizingMethod='scale')");
-				this.imgNode.src = this._blankGif.toString();
-			}else{
-				if(this._hasParent(this.imgNode) && this.id != ""){
-					parent = this.imgNode.parentNode;
-					attr.set(parent, "id", this.id);
-				}
-				this.imgNode.src = this.iconSrc;
+			if(this._hasParent(this.imgNode) && this.id != ""){
+				parent = this.imgNode.parentNode;
+				attr.set(parent, "id", this.id);
 			}
+			this.imgNode.src = this.iconSrc;
 
 			// Label
 			if(this.lblNode){

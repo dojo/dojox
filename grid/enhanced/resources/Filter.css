@@ -104,9 +104,6 @@
 	/* for ie6/7 only */
 	position: relative;
 }
-.dj_ie6 .dojoxGridFDPaneRulePane {
-	width: 100%;
-}
 .dojoxGridFDPane .dijitAccordionContainer .dijitContentPane {
 	padding: 6px 9px;
 }
@@ -120,9 +117,6 @@
 	margin: 0;
 	right: 3px;
 	top: 4px;
-}
-.dj_ie6 .dojoxGridFDPane .dijitAccordionTitle .dijitButton {
-	top: 2px;
 }
 .dojoxGridFDPane .dijitAccordionTitleFocus {
 	margin-right: 14px;
@@ -150,10 +144,6 @@
 	position: absolute;
 	right: 0;
 	bottom: 0;
-}
-.dj_ie7 .dojoxGridFDPaneBtns,
-.dj_ie6 .dojoxGridFDPaneBtns {
-	z-index: -1;
 }
 .dojoxGridFDPaneBtns .dijitButton {
 	float: right;
@@ -216,7 +206,6 @@
 }
 .dojoxGridFStatusTip th {
 	max-width: 150px;
-	width: expression(this.clientWidth > 150 ? "150px" : "auto");
 }
 .dojoxGridFStatusTip th div {
 	padding: 2px 5px;
@@ -225,7 +214,6 @@
 	padding: 2px 6px;
 	max-width: 150px;
 	overflow: hidden;
-	width: expression(this.clientWidth > 150 ? "150px" : "auto");
 }
 .dojoxGridFStatusTipHead {
 	margin-bottom: 9px;
@@ -256,10 +244,6 @@
 }
 
 /* clear dlg */
-.dj_ie7 .dojoxGridClearFilterConfirm,
-.dj_ie6 .dojoxGridClearFilterConfirm {
-	width: 300px;
-}
 .dojoxGridClearFilterBtns{
 	padding: 10px;
 	height: 18px;
@@ -285,8 +269,4 @@
 	width: 116px;
 	display:inline-block;
 	vertical-align: middle;
-}
-.dj_ie7 .dojoxGridTrueLabel,
-.dj_ie7 .dojoxGridFalseLabel {
-	display: inline;
 }

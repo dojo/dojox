@@ -132,24 +132,6 @@ var UpgradeBar = declare("dojox.widget.UpgradeBar", [_WidgetBase, _TemplatedMixi
 		if(!this.noRemindButton){
 			domConstruct.destroy(this.dontRemindButtonNode);
 		}
-		if(has("ie")==6){
-			// IE6 is challenged when it comes to 100% width.
-			// It thinks the body has more padding and more
-			// margin than it really does. It would work to
-			// set the body pad and margin to 0, but we can't
-			// set that and disturb a potential layout.
-			//
-			var self = this;
-			var setWidth = function(){
-				var v = win.getBox();
-				style.set(self.domNode, "width", v.w+"px");
-			};
-			this.connect(window, "resize", function(){
-				setWidth();
-			});
-
-			setWidth();
-		}
 		domReady(lang.hitch(this, "checkNotifications"));
 		//this.checkNotifications();
 	},

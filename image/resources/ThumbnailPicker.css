@@ -25,7 +25,6 @@
 .thumbOuter .enabled {
 	background: transparent url("images/buttons.png") no-repeat center center;
 }
-.dj_ie6 .thumbOuter .enabled { background-image: url("images/buttons.gif"); }
 
 .thumbOuter .thumbNav img {
 	width: 48px;
@@ -66,7 +65,6 @@
     border: solid 2px transparent;
 	height: 75px;
 	max-width: 100px;
-	width: expression(this.width > 100 ? 100: true);/*IE Hack*/
 }
 
 .thumbWrapper .thumbNav .imageGalleryThumb {

@@ -12,12 +12,6 @@
 .claro .dojoxGridRowActive td.dojoxGridRowSelected {
 	background-image:url("../../../resources/images/td_button_down.png");
 }
-.dj_ie6 .claro .dojoxGridRowOver .dojoxGridCell {
-	border-color: #ABD6FF;
-}
-.dj_ie6 .claro .dojoxGridRowActive .dojoxGridCell {
-	border-color: #7DBEFA;
-}
 
 /* Pagination */
 .claro .dojoxGridPaginator{

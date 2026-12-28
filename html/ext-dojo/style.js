@@ -362,18 +362,7 @@ define(["dojo/_base/kernel", "dojo/dom-style", "dojo/_base/lang", "dojo/_base/ht
 			;
 			dx = -Bx;
 			dy = -By;
-			if(has("ie") < 8){
-				// on IE < 8 the node must have hasLayout = true
-				n.style.zoom = "1";
-				if(newPosition != "absolute"){
-					var parentWidth = ds(node.parentNode, "width"),
-						tw = abs(w*m11),
-						th = abs(h*m12),
-						wMax = max(tw + th, max(max(th, tw), 0))
-					;
-					dx -= (wMax - w) / 2 - (parentWidth > wMax ? 0 : (wMax - parentWidth) / 2);
-				}
-			}else if(has("ie") == 8){
+			if(has("ie") == 8){
 				// IE8 bug, a filter is applied to positioned descendants
 				// only if the parent has z-index
 				ds(n, "zIndex") == "auto" && (n.style.zIndex = "0");

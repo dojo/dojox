@@ -1,7 +1,4 @@
 @import url("../../mdnd/resources/dnd.css");
-.dj_ie6 .gridContainer *{
-	zoom:1;
-}
 
 .gridContainer{
 	display:block;	
@@ -64,11 +61,6 @@
 	background-color:#FFF;
 }
 
-.dj_ie6 .dropIndicator,
-.dj_ie6 .dojoxPortlet .dijitContentPane,
-.dj_ie6 .dojoxPortlet, .dj_ie6 .dojoxPortlet.dijitTitlePane{
-	margin: 10px;
-}
 .gridContainerZone > *{
 	margin: 10px !important;
 }

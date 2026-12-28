@@ -68,15 +68,8 @@ define(["dojo/_base/kernel", "dojo/_base/query" ,"dojo/_base/lang", "dojo/_base/
 		_makePiece: function(name, vertAttach, vertCoord, horzAttach, horzCoord, sizing){
 			// summary:
 			//		append a shadow pieces to the node, and position it
-			var img;
 			var url = this.shadowPng + name.toUpperCase() + ".png";
-			if(has("ie") < 7){
-				img = domConstruct.create("div");
-				img.style.filter="progid:DXImageTransform.Microsoft.AlphaImageLoader(src='"+url+"'"+
-					(sizing?", sizingMethod='"+sizing+"'":"") + ")";
-			}else{
-				img = domConstruct.create("img", { src:url });
-			}
+			var img = domConstruct.create("img", { src:url });
 	
 			img.style.position="absolute";
 			img.style[vertAttach]=vertCoord+"px";

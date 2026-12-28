@@ -516,9 +516,6 @@ define([
 				var bodyContentBox = html.contentBox(e.sourceView.domNode);
 				//fix #11340
 				var l = e.pageX;
-				if(!this.grid.isLeftToRight() && has('ie') < 8){
-					l -= metrics.getScrollbar().w;
-				}
 				html.style(this.lineDiv, {
 					top: vw.y + "px",
 					left: l + "px",

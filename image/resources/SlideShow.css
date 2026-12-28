@@ -102,10 +102,3 @@
 	background-image: url("images/buttons.gif");
 }
 
-.dj_ie6 .slideShowPager li.currentpage,
-.dj_ie6 .pagination li.disablepage{
-    /*IE 6 and below. Adjust non linked LIs slightly to account for bugs*/
-    margin-right: 5px;
-    padding-right: 0;
-}
-

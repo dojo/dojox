@@ -48,9 +48,6 @@
 	cursor:pointer;
 	right:-20px;
 }
-.dj_ie6 .dojoxUpgradeBarReminderButton {
-	margin-top:2px;
-}
 
 .dojoxUpgradeBarCloseIcon {
 	background: url("../../../dijit/themes/tundra/images/tabClose.png") no-repeat right top;
@@ -62,12 +59,6 @@
 	width: 15px;
 	cursor: pointer;
 }
-.dj_ie6 .dojoxUpgradeBarCloseIcon {
-	background : url("../../../dijit/themes/tundra/images/tabClose.gif") no-repeat right top;
-}
 .dojoxUpgradeBarCloseIcon-hover {
 	background: url("../../../dijit/themes/tundra/images/tabCloseHover.png") no-repeat right top;
-}
-.dj_ie6 .dojoxUpgradeBarCloseIcon-hover {
-	background : url("../../../dijit/themes/tundra/images/tabCloseHover.gif") no-repeat right top;
 }

@@ -227,9 +227,6 @@ return declare("dojox.grid._FocusManager", null, {
 				info.s.scrollLeft = info.n.offsetLeft + info.n.offsetWidth - info.sr.w;
 			}else if(info.n.offsetLeft < info.sr.l){
 				info.s.scrollLeft = info.n.offsetLeft;
-			}else if(has('ie') <= 7 && cell && cell.view.headerNode){
-				// Trac 7158: scroll dojoxGridHeader for IE7 and lower
-				cell.view.headerNode.scrollLeft = info.s.scrollLeft;
 			}
 		}
 	},

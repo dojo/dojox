@@ -70,10 +70,6 @@
 	height: 1em;
 	margin: 2px 4px 0px 5px;
 }
-.dj_ie6 .tundra .dojoxGridArrowButtonNode {
-	background-image:url("../../../dijit/themes/tundra/images/spriteArrows.gif");
-	margin-left: 0px;
-}
 
 .tundra .dojoxGridSortUp .dojoxGridArrowButtonNode {
 	background-position: -21px;
@@ -160,11 +156,6 @@
 .dj_ff2 .tundra .dojoxGridCell {
 	border-left-width: 0px;
 	border-top-width: 0px;
-}
-
-.dj_ie6 .tundra .dojoxGridCell {
-	border: 1px solid white;
-	border-right: 1px solid #D5CDB5;
 }
 
 .tundra .dojoxGridCellFocus {

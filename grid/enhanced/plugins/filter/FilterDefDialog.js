@@ -94,15 +94,6 @@ var FilterAccordionContainer = declare("dojox.grid.enhanced.plugins.filter.Accor
 			return;
 		}
 		this.inherited(arguments);
-		if(parseInt(has('ie'), 10) == 7){
-			//IE7 will fire a lot of "onresize" event during initialization.
-			array.some(this._connects, function(cnnt){
-				if((cnnt[0] || {})[1] == "onresize"){
-					this.disconnect(cnnt);
-					return true;
-				}
-			}, this);
-		}
 		array.forEach(this.getChildren(), function(child){
 			this._modifyChild(child, true);
 		}, this);
@@ -199,7 +190,6 @@ var FilterAccordionContainer = declare("dojox.grid.enhanced.plugins.filter.Accor
 	},
 	_setupTitleDom: function(child){
 		var w = html.contentBox(child._buttonWidget.titleNode).w;
-		if(has('ie') < 8){ w -= 8; }
 		html.style(child._buttonWidget.titleTextNode, "width", w + "px");
 	}
 });
@@ -945,14 +935,7 @@ var FilterDefDialog = declare("dojox.grid.enhanced.plugins.filter.FilterDefDialo
 		//Asign an impossibly large scrollTop to scroll the criteria pane to the bottom.
 		this.filterDefPane.criteriaPane.scrollTop = 1000000;
 		if(cbs.length === 4){
-			if(has('ie') <= 6 && !this.__alreadyResizedForIE6){
-				var size = html.position(cc.domNode);
-				size.w -= metrics.getScrollbar().w;
-				cc.resize(size);
-				this.__alreadyResizedForIE6 = true;
-			}else{
-				cc.resize();
-			}
+			cc.resize();
 		}
 	},
 	removeCriteriaBoxes: function(/* int|CriteriaBox|int[] */cnt,/* bool? */isIdx){

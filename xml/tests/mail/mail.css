@@ -107,19 +107,6 @@ body .dojoSplitPane {
 	padding-right:4px; 
 }
 
-.dj_ie6 .mailIconCancel,
-.dj_ie6 .mailIconOptions,
-.dj_ie6 .mailIconFolderDocuments,
-.dj_ie6 .mailIconFolderInbox,
-.dj_ie6 .mailIconFolderSent,
-.dj_ie6 .mailIconGetMail,
-.dj_ie6 .mailIconNewMessage,
-.dj_ie6 .mailIconMailbox,
-.dj_ie6 .mailIconOk,
-.dj_ie6 .mailIconTrashcanFull {
-	background-image: url('icons.gif');
-}
-
 
 .mailIconCancel { background-position: 0px; }
 .mailIconOptions { background-position: -22px; }
@@ -238,19 +225,6 @@ body .dojoSplitPane {
 	height: 16px;
 	text-align: center;
 	padding-right:4px; 
-}
-
-.dj_ie6 .mailIconCancel,
-.dj_ie6 .mailIconOptions,
-.dj_ie6 .mailIconFolderDocuments,
-.dj_ie6 .mailIconFolderInbox,
-.dj_ie6 .mailIconFolderSent,
-.dj_ie6 .mailIconGetMail,
-.dj_ie6 .mailIconNewMessage,
-.dj_ie6 .mailIconMailbox,
-.dj_ie6 .mailIconOk,
-.dj_ie6 .mailIconTrashcanFull {
-	background-image: url('icons.gif');
 }
 
 
