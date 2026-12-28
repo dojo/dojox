@@ -282,17 +282,17 @@ define(["require", "dojo", "dijit", "dojox", "dojo/text!./resources/Lightbox.htm
 					src = (sr && sr.href) || _t.errorImg;
 				}
 				// FIXME: implement titleTemplate
-				_t.groupCount.innerHTML = " (" + (_t._index + 1) + " of " + Math.max(1, _t.inGroup.length) + ")";
+				dojo.attr(_t.groupCount, "innerHTML", " (" + (_t._index + 1) + " of " + Math.max(1, _t.inGroup.length) + ")");
 				_t.prevButtonNode.style.visibility = "visible";
 				_t.nextButtonNode.style.visibility = "visible";
 			}else{
 				// single images don't have buttons, or counters:
-				_t.groupCount.innerHTML = "";
+				dojo.empty(_t.groupCount);
 				_t.prevButtonNode.style.visibility = "hidden";
 				_t.nextButtonNode.style.visibility = "hidden";
 			}
 			if(!groupData.leaveTitle){
-				_t.textNode.innerHTML = groupData.title;
+				dojo.attr(_t.textNode, "innerHTML", groupData.title);
 			}
 			_t._ready(src);
 		},
@@ -308,7 +308,7 @@ define(["require", "dojo", "dijit", "dojox", "dojo/text!./resources/Lightbox.htm
 				dojo.disconnect(_t._imgError);
 				// trigger the above onload with a new src:
 				_t.imgNode.src = _t.errorImg;
-				_t.textNode.innerHTML = _t.errorMessage;
+				dojo.attr(_t.textNode, "innerHTML", _t.errorMessage);
 			});
 
 			// connect to the onload of the image

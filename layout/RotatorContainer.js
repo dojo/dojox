@@ -462,10 +462,10 @@ declare("dojox.layout.RotatorPager", [Widget, Templated, Contained], {
 		//		Updates the pager's play/pause button, current child, and total number of children.
 		this._state(playing);
 		if(this.current && current){
-			this.current.innerHTML = current;
+			html.attr(this.current, "innerHTML", current);
 		}
 		if(this.total && total){
-			this.total.innerHTML = total;
+			html.attr(this.total, "innerHTML", total);
 		}
 	}
 });

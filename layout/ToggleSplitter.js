@@ -244,7 +244,7 @@ var ToggleSplitter = dojo.declare("dojox.layout.ToggleSplitter", dijit.layout._S
 			arrow = "&#9664";
 		}
 
-		this.a11yText.innerHTML = arrow;
+		dojo.attr(this.a11yText, "innerHTML", arrow);
 	},
 
 	_setStateAttr: function(/*String*/ state){

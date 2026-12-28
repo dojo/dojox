@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="utf-8">
+	<!-- The page enforces Trusted Types. dojox-test is the policy that dojoConfig gives to Dojo; its
+		createHTML() records what it gets. The default policy is there for the test harness: its
+		createScript() lets DOH evaluate code, and its createHTML() records every string that reaches an
+		HTML sink without going through dojox-test, then blocks it. Not covered,
+		because they still write strings to innerHTML: ListInput, the name and type cells of FileList, the
+		popups of the date boxes and of FilePickerTextBox, and the Flash uploaders. -->
+	<meta http-equiv="Content-Security-Policy" content="require-trusted-types-for 'script'; trusted-types dojox-test default">
+	<title>dojox/form widgets on a page that enforces Trusted Types</title>
+	<script>
+		var trustedTypesViolations = [],
+			policyInput = [];
+		var dojoConfig = {
+			async: true,
+			isDebug: true,
+			locale: "en-us",
+			has: { "csp-restrictions": true }
+		};
+		if(typeof trustedTypes !== "undefined"){
+			trustedTypes.createPolicy("default", {
+				createHTML: function(html, type, sink){
+					trustedTypesViolations.push(sink + ": " + html);
+					return null;
+				},
+				createScriptURL: function(url, type, sink){
+					trustedTypesViolations.push(sink + ": " + url);
+					return null;
+				},
+				createScript: function(script){
+					return script;
+				}
+			});
+			dojoConfig.trustedTypesPolicy = trustedTypes.createPolicy("dojox-test", {
+				createHTML: function(html){
+					policyInput.push(html);
+					return html;
+				},
+				createScriptURL: function(url){
+					return url;
+				}
+			});
+		}
+	</script>
+	<script src="../../../dojo/dojo.js"></script>
+	<script>
+		require([
+			"doh/runner", "dojo/dom-construct",
+			"dojox/form/CheckedMultiSelect", "dojox/form/FileInput", "dojox/form/FileUploader",
+			"dojox/form/Manager", "dojox/form/TriStateCheckBox", "dojox/form/Uploader",
+			"dojox/form/uploader/FileList",
+			"dojo/domReady!"
+		], function(doh, domConstruct, CheckedMultiSelect, FileInput, FileUploader, Manager, TriStateCheckBox,
+					Uploader, FileList){
+
+			function place(){
+				return domConstruct.create("div", null, document.body);
+			}
+
+			// Runs create(), then checks that it didn't throw, that no HTML string reached a sink without
+			// going through the configured policy, and that the policy got each of the expected strings.
+			function check(create, expectedPolicyInput){
+				var violations = trustedTypesViolations.length;
+				policyInput = [];
+				create();
+				doh.is([], trustedTypesViolations.slice(violations), "HTML written without the policy");
+				for(var i = 0; i < (expectedPolicyInput || []).length; i++){
+					doh.t(policyInput.indexOf(expectedPolicyInput[i]) >= 0,
+						"policy got " + expectedPolicyInput[i] + " (got: " + policyInput.join(" | ") + ")");
+				}
+			}
+
+			if(typeof trustedTypes === "undefined"){
+				doh.register("trustedTypes", [
+					function skipped(){
+						console.log("Trusted Types not supported by this browser; tests skipped");
+					}
+				]);
+				doh.run();
+				return;
+			}
+
+			doh.register("widgets", [
+				function checkedMultiSelect(){
+					var s;
+					check(function(){
+						s = new CheckedMultiSelect({ multiple: true, options: [
+							{ label: "<b>a</b>", value: "a" },
+							{ label: "b", value: "b", selected: true }
+						] }, place());
+						s.startup();
+					}, ["<b>a</b>", "b"]);
+					var items = s._getChildren();
+					doh.is("<b>a</b>", items[0].labelNode.innerHTML.toLowerCase());
+					doh.is("b", items[1].labelNode.innerHTML);
+					s.destroyRecursive();
+				},
+
+				function fileInput(){
+					var f;
+					check(function(){
+						f = new FileInput({ label: "Browse" }, place());
+						f.startup();
+						f.setLabel("<b>Choose</b>");
+					}, ["<b>Choose</b>"]);
+					doh.is("<b>choose</b>", f.titleNode.innerHTML.toLowerCase());
+					f.destroy();
+				},
+
+				function fileList(){
+					var uploader, list, policy = dojoConfig.trustedTypesPolicy;
+					check(function(){
+						uploader = new Uploader({ label: "Browse" }, place());
+						uploader.startup();
+						list = new FileList({ uploaderId: uploader.id }, place());
+						list.startup();
+						list._progress({ percent: "25%" });
+					}, ["25%"]);
+					doh.is("25%", list.percentTextNode.innerHTML);
+					doh.is("25%", list.percentBarNode.style.width);
+
+					// The cells of the type and the name are not covered here, so these two are TrustedHTML
+					var type = policy.createHTML("TXT"), name = policy.createHTML("a.txt");
+					check(function(){
+						list._addRow(1, type, name, 2048);
+					}, ["1", list.convertBytes(2048).value]);
+					var cells = list.listNode.rows[0].cells;
+					doh.is("1", cells[0].innerHTML);
+					doh.is(list.convertBytes(2048).value, cells[3].innerHTML);
+					list.destroy();
+					uploader.destroy();
+				},
+
+				function fileUploader(){
+					var u, files = place(), button = domConstruct.create("button", {
+						innerHTML: "Browse &amp; send",
+						type: "button"
+					}, document.body);
+					files.id = "uploaderFiles";
+					check(function(){
+						u = new FileUploader({
+							force: "html",
+							fileListId: "uploaderFiles",
+							showProgress: true,
+							progressMessage: "<i>Loading</i>"
+						}, button);
+						u.startup();
+					}, ["Browse &amp; send", "<i>Loading</i>"]);
+					doh.is("Browse & send", u.insideNode.textContent);
+					doh.is("<i>loading</i>", u.progTextNode.innerHTML.toLowerCase());
+					check(function(){
+						u.fileList = [{ name: "a.txt", size: 2048 }];
+						u._addToFileList();
+					});
+					doh.is(1, files.getElementsByTagName("table").length);
+					doh.is("a.txt", files.getElementsByTagName("td")[1].innerHTML);
+					check(function(){
+						u.fileList = [];
+						u._addToFileList();
+					});
+					doh.is("", files.innerHTML);
+					u.destroy();
+				},
+
+				function manager(){
+					var m, node = place();
+					node.appendChild(domConstruct.create("button", { name: "go", type: "button", innerHTML: "old" }));
+					node.appendChild(domConstruct.create("span", { "class": "dojoFormValue", innerHTML: "old" }));
+					check(function(){
+						m = new Manager({}, node);
+						m.startup();
+						m.point = node.getElementsByTagName("span")[0];
+						m.formNodeValue("go", "<b>send</b>");
+						m.formPointValue("point", "<i>text</i>");
+					}, ["<b>send</b>", "<i>text</i>"]);
+					doh.is("<b>send</b>", m.formNodeValue("go").toLowerCase());
+					doh.is("<i>text</i>", m.formPointValue("point").toLowerCase());
+					m.destroyRecursive();
+				},
+
+				function triStateCheckBox(){
+					var c;
+					check(function(){
+						c = new TriStateCheckBox({}, place());
+						c.startup();
+						c.set("checked", "mixed");
+						c.set("checked", true);
+					});
+					c.destroy();
+				}
+			]);
+
+			doh.run();
+		});
+	</script>
+</head>
+<body class="claro">
+</body>
+</html>

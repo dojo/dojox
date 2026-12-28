@@ -559,11 +559,11 @@ dojo.declare("dojox.image.SlideShow",
 		// title: String
 		//		The String title of the image
 
-		this.titleNode.innerHTML = dojo.string.substitute(this.titleTemplate,{
+		dojo.attr(this.titleNode, "innerHTML", dojo.string.substitute(this.titleTemplate,{
 			title: dojo.string.escape(String(title)),
 			current: 1 + this.imageIndex,
 			total: this.maxPhotos || ""
-		});
+		}));
 	},
 	
 	_fitImage: function(img) {
