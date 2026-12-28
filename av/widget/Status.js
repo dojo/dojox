@@ -1,4 +1,4 @@
-define(['dojo', 'dijit', 'dijit/_Widget', 'dijit/_TemplatedMixin'],function(dojo, dijit, _Widget, _TemplatedMixin){
+define(['dojo', 'dijit', 'dijit/_Widget', 'dijit/_TemplatedMixin', 'dojo/string'],function(dojo, dijit, _Widget, _TemplatedMixin, string){
 
 return dojo.declare("dojox.av.widget.Status", [_Widget, _TemplatedMixin], {
 	// summary:
@@ -91,7 +91,7 @@ return dojo.declare("dojox.av.widget.Status", [_Widget, _TemplatedMixin], {
 			}
 		}
 		//console.log(this.titleNode, "title:",this.title, "str:",str)
-		this.titleNode.innerHTML = '<span class="statusTitle">'+this.title+'</span> <span class="statusInfo">'+str+'</span>';
+		this.titleNode.innerHTML = '<span class="statusTitle">'+string.escape(String(this.title))+'</span> <span class="statusInfo">'+string.escape(String(str))+'</span>';
 	},
 
 	toSeconds: function(time){
