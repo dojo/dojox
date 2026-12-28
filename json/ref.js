@@ -69,7 +69,14 @@ return dojox.json.ref = {
 		}
 		function setOwn(obj, key, value){
 			if(key === '__proto__'){
-				Object.defineProperty(obj, key, {value: value, writable: true, enumerable: true, configurable: true});
+				try{
+					Object.defineProperty(obj, key, {value: value, writable: true, enumerable: true, configurable: true});
+				}catch(e){
+					// IE8 only supports defineProperty on DOM objects and throws
+					// for plain objects. Plain assignment is safe there because
+					// IE8 has no __proto__ accessor to trigger.
+					obj[key] = value;
+				}
 			}else{
 				obj[key] = value;
 			}
