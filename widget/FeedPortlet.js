@@ -49,7 +49,7 @@ dojo.declare("dojox.widget.FeedPortlet", dojox.widget.Portlet, {
 	onFeedError: function(){
 		// summary:
 		//		Called when a feed fails to load successfully.
-		this.containerNode.innerHTML = "Error accessing the feed."
+		dojo.attr(this.containerNode, "innerHTML", "Error accessing the feed.");
 	},
 
 	addChild: function(child){

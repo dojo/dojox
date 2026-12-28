@@ -145,7 +145,7 @@ dojo.require("dojo.data.ItemFileWriteStore");
 		var _chart = chart;
 		
 		if(!_chart){
-			domNode.innerHTML = "";  // any other content in the node disrupts the chart rendering
+			dojo.empty(domNode);  // any other content in the node disrupts the chart rendering
 			_chart = new dojox.charting.Chart2D(domNode);
 		}
 		
@@ -328,14 +328,14 @@ dojo.require("dojo.data.ItemFileWriteStore");
 	// set up a title presentation
 	var setupTitle = function(/*DomNode*/domNode, /*object*/store){
 		if(store.title){
-			domNode.innerHTML = store.title;
+			dojo.attr(domNode, "innerHTML", store.title);
 		}
 	};
 	
 	// set up a footer presentation
 	var setupFooter = function(/*DomNode*/domNode, /*object*/store){
 		if(store.footer){
-			domNode.innerHTML = store.footer;
+			dojo.attr(domNode, "innerHTML", store.footer);
 		}
 	};
 	
@@ -868,23 +868,23 @@ dojo.require("dojo.data.ItemFileWriteStore");
 			}
 			
 			if(this.chartNode){
-				this.chartNode.innerHTML = "";
+				dojo.empty(this.chartNode);
 			}
 			
 			if(this.legendNode){
-				this.legendNode.innerHTML = "";
+				dojo.empty(this.legendNode);
 			}
 			
 			if(this.gridNode){
-				this.gridNode.innerHTML = "";
+				dojo.empty(this.gridNode);
 			}
 			
 			if(this.titleNode){
-				this.titleNode.innerHTML = "";
+				dojo.empty(this.titleNode);
 			}
 			
 			if(this.footerNode){
-				this.footerNode.innerHTML = "";
+				dojo.empty(this.footerNode);
 			}
 		}
 		

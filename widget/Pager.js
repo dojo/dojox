@@ -158,7 +158,8 @@ return declare("dojox.widget.Pager",
 			pagerItem = (typeof itemClass == "string" ? lang.getObject(itemClass) : itemClass);
 
 		var contentContainer = domConstruct.create('div', {
-				innerHTML: item.content
+				// dojo/data/ItemFileReadStore keeps the value in an array; Trusted Types needs a string
+				innerHTML: lang.isArray(item.content) ? item.content.join() : item.content
 			});
 
 		return new pagerItem({

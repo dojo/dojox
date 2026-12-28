@@ -2,11 +2,12 @@ define([
 	"dojo/_base/declare",
 	"dojo/_base/lang",
 	"dojo/_base/html",
+	"dojo/dom-attr",
 	"dojo/_base/event",
 	"dojo/_base/array",
 	"dojo/_base/connect",
 	"dojo/query"
-], function(declare, lang, html, event, array, connect, query) {
+], function(declare, lang, html, domAttr, event, array, connect, query) {
 
 	var _dojoxRotator = "dojoxRotator",
 		_play = _dojoxRotator + "Play",
@@ -174,7 +175,7 @@ define([
 					break;
 				case "onAfterTransition":
 					if(this._info){
-						this._info.innerHTML = this._buildInfo(r);
+						domAttr.set(this._info, "innerHTML", this._buildInfo(r));
 					}
 
 					// helper function for selecting the current tab
