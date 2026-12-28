@@ -4,6 +4,7 @@ define([
 	"dojo/_base/lang",
 	"dojo/sniff",
 	"dojo/_base/window",
+	"dojo/dom-attr",
 	"dojo/dom-class",
 	"dojo/dom-construct",
 	"dojo/dom-geometry",
@@ -16,7 +17,7 @@ define([
 	"./viewRegistry",
 	"./_css3",
 	"dojo/has!dojo-bidi?dojox/mobile/bidi/IconItem"
-], function(declare, event, lang, has, win, domClass, domConstruct, domGeometry, domStyle, ItemBase, Badge, TransitionEvent, iconUtils, lazyLoadUtils, viewRegistry, css3, BidiIconItem){
+], function(declare, event, lang, has, win, domAttr, domClass, domConstruct, domGeometry, domStyle, ItemBase, Badge, TransitionEvent, iconUtils, lazyLoadUtils, viewRegistry, css3, BidiIconItem){
 
 	// module:
 	//		dojox/mobile/IconItem
@@ -328,7 +329,7 @@ define([
 			//		private
 			this.label = text;
 			var s = this._cv ? this._cv(text) : text;
-			this.labelNode.innerHTML = s;
+			domAttr.set(this.labelNode, "innerHTML", s);
 			if(this.paneWidget){
 				this.paneWidget.set("label", text);
 			}
@@ -393,7 +394,7 @@ define([
 				domConstruct.empty(root);
 				root.appendChild(data);
 			}else{
-				root.innerHTML = data;
+				domAttr.set(root, "innerHTML", data);
 			}
 		},
 

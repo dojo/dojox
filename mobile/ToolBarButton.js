@@ -80,7 +80,7 @@ define([
 				return;
 			}
 
-			this.domNode.innerHTML = "";
+			domConstruct.empty(this.domNode);
 			if(this.arrow === "left" || this.arrow === "right"){
 				this.arrowNode = domConstruct.create("span", {
 					className: "mblToolBarButtonArrow mblToolBarButton" +

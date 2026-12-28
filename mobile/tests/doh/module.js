@@ -51,6 +51,7 @@ define([
 	try{
 		doh.registerUrl("dojox.mobile.tests.doh.URLProperty", require.toUrl("./TestURLProp.html"),999999);
 		doh.registerUrl("dojox.mobile.tests.doh.URLProperty", require.toUrl("./TestURLProp2.html"),999999);
+		doh.registerUrl("dojox.mobile.tests.doh.trustedTypes", require.toUrl("./trustedTypes.html"),999999);
 	}catch(e){
 		doh.debug(e);
 	}

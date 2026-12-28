@@ -1,12 +1,13 @@
 define([
 	"dojo/_base/declare",
 	"dojo/_base/lang",
+	"dojo/dom-attr",
 	"dojo/dom-class",
 	"dojo/dom-construct",
 	"./iconUtils",
 	"dojo/has",
 	"dojo/has!dojo-bidi?dojox/mobile/bidi/Badge"
-], function(declare, lang, domClass, domConstruct, iconUtils, has, BidiBadge){
+], function(declare, lang, domAttr, domClass, domConstruct, iconUtils, has, BidiBadge){
 	// module:
 	//		dojox/mobile/Badge
 
@@ -67,7 +68,7 @@ define([
 		setValue: function(/*String*/value){
 			// summary:
 			//		Set a label text to the badge.
-			this.domNode.firstChild.innerHTML = value;
+			domAttr.set(this.domNode.firstChild, "innerHTML", value);
 		}
 	});
 

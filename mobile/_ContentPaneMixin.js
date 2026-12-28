@@ -4,10 +4,11 @@ define([
 	"dojo/_base/lang",
 	"dojo/_base/window",
 	"dojo/_base/xhr",
+	"dojo/dom-attr",
 	"./_ExecScriptMixin",
 	"./ProgressIndicator",
 	"./lazyLoadUtils"
-], function(declare, Deferred, lang, win, xhr, ExecScriptMixin, ProgressIndicator, lazyLoadUtils){
+], function(declare, Deferred, lang, win, xhr, domAttr, ExecScriptMixin, ProgressIndicator, lazyLoadUtils){
 
 	// module:
 	//		dojox/mobile/_ContentPaneMixin
@@ -114,7 +115,7 @@ define([
 				if(this.executeScripts){
 					data = this.execScript(data);
 				}
-				this.containerNode.innerHTML = data;
+				domAttr.set(this.containerNode, "innerHTML", data);
 			}
 			if(this.parseOnLoad){
 				var _this = this;

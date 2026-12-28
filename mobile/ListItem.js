@@ -445,7 +445,7 @@ define([
 				this.rightTextNode = domConstruct.create("div", {className:"mblListItemRightText"}, this.labelNode, "before");
 			}
 			this.rightText = text;
-			this.rightTextNode.innerHTML = this._cv ? this._cv(text) : text;
+			domAttr.set(this.rightTextNode, "innerHTML", this._cv ? this._cv(text) : text);
 		},
 
 		_setRightIconAttr: function(/*String*/icon){

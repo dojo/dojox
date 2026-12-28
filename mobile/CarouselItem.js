@@ -1,5 +1,6 @@
 define([
 	"dojo/_base/declare",
+	"dojo/dom-attr",
 	"dojo/dom-construct",
 	"dojo/dom-geometry",
 	"dojo/dom-style",
@@ -7,7 +8,7 @@ define([
 	"dijit/_WidgetBase",
 	"dojo/has",
 	"dojo/has!dojo-bidi?dojox/mobile/bidi/CarouselItem"
-], function(declare, domConstruct, domGeometry, domStyle, Contained, WidgetBase, has, BidiCarouselItem){
+], function(declare, domAttr, domConstruct, domGeometry, domStyle, Contained, WidgetBase, has, BidiCarouselItem){
 
 	// module:
 	//		dojox/mobile/CarouselItem
@@ -90,14 +91,14 @@ define([
 
 		_setHeaderTextAttr: function(/*String*/text){
 			this._set("headerText", text);
-			this.headerTextNode.innerHTML = this._cv ? this._cv(text) : text;
+			domAttr.set(this.headerTextNode, "innerHTML", this._cv ? this._cv(text) : text);
 		},
 
 		_setFooterTextAttr: function(/*String*/text){
 			// tags:
 			//		private
 			this._set("footerText", text);
-			this.footerTextNode.innerHTML = this._cv ? this._cv(text) : text;
+			domAttr.set(this.footerTextNode, "innerHTML", this._cv ? this._cv(text) : text);
 		}
 	});
 	return has("dojo-bidi") ? declare("dojox.mobile.CarouselItem", [CarouselItem, BidiCarouselItem]) : CarouselItem;
