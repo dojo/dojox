@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta http-equiv="Content-type" content="text/html; charset=utf-8"/>
+	<title>EnhancedGrid filter plugin escaping tests</title>
+	<script type="text/javascript" src="../../../../dojo/dojo.js" data-dojo-config="async: true"></script>
+	<script type="text/javascript">
+		require([
+			"doh/runner",
+			"dojo/dom-construct",
+			"dojox/grid/enhanced/plugins/filter/FilterDefDialog",
+			"dojox/grid/enhanced/plugins/filter/FilterStatusTip"
+		], function(runner, domConstruct){
+
+			var imgValue = '<img src="data:,x">';
+			var CriteriaBox = dojo.getObject("dojox.grid.enhanced.plugins.filter.CriteriaBox");
+			var FilterStatusTip = dojo.getObject("dojox.grid.enhanced.plugins.filter.FilterStatusTip");
+
+			doh.register("dojox.grid.tests.doh.FilterEscapeTests", [
+				{
+					name: "ruleTitleEscapesValue",
+					runTest: function(){
+						var proto = CriteriaBox.prototype;
+						var titleNode = domConstruct.create("div", {}, document.body);
+						var rule = {
+							_pane: {_buttonWidget: {titleTextNode: titleNode}},
+							dlg: {getColumnType: function(){ return "string"; }},
+							_colSelect: {get: function(){ return "0"; }},
+							_condSelect: {get: function(){ return "contain"; }},
+							isEmpty: function(){ return false; },
+							curColumn: function(){ return "Name"; },
+							curCondition: function(){ return "contains"; },
+							curValue: function(){ return imgValue; },
+							formatValue: proto.formatValue
+						};
+						proto.updateRuleTitle.call(rule);
+						try{
+							runner.assertEqual(0, titleNode.querySelectorAll("img").length);
+							runner.assertTrue(titleNode.textContent.indexOf(imgValue) >= 0);
+							runner.assertTrue(titleNode.textContent.indexOf("Name") >= 0);
+							runner.assertTrue(titleNode.textContent.indexOf("contains") >= 0);
+						}finally{
+							domConstruct.destroy(titleNode);
+						}
+					}
+				},
+				{
+					name: "statusTipEscapesValue",
+					runTest: function(){
+						var node = domConstruct.create("div", {}, document.body);
+						node.innerHTML = "<table><tbody>" + FilterStatusTip.prototype._getCriteriaStr.call({}, {
+							colTxt: "Name",
+							condTxt: "contains",
+							formattedVal: imgValue
+						}, 0) + "</tbody></table>";
+						try{
+							runner.assertEqual(0, node.querySelectorAll("img").length);
+							runner.assertTrue(node.textContent.indexOf(imgValue) >= 0);
+							runner.assertTrue(node.textContent.indexOf("Name") >= 0);
+							runner.assertTrue(node.textContent.indexOf("contains") >= 0);
+						}finally{
+							domConstruct.destroy(node);
+						}
+					}
+				}
+			]);
+			runner.run();
+		});
+	</script>
+</head>
+<body>
+</body>
+</html>

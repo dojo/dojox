@@ -8,11 +8,12 @@ define([
 	"dojo/_base/window",
 	"dojo/_base/unload",
 	"dojo/cookie",
+	"dojo/json",
 	"../_Plugin",
 	"../../_RowSelector",
 	"../../EnhancedGrid",
 	"../../cells/_base"
-], function(declare, array, lang, has, html, json, win, unload, cookie, _Plugin, _RowSelector, EnhancedGrid){
+], function(declare, array, lang, has, html, json, win, unload, cookie, nativeJson, _Plugin, _RowSelector, EnhancedGrid){
 
 	var gridCells = lang.getObject("dojox.grid.cells");
 
@@ -275,8 +276,15 @@ define([
 				cookieKey = _cookieKeyBuilder(grid),
 				ck = cookie(cookieKey);
 			if(ck){
-				ck = json.fromJson(ck);
-				for(var i = 0; i < chs.length; ++i){
+				try{
+					ck = nativeJson.parse(ck);
+				}catch(e){
+					ck = null;
+				}
+				if(!lang.isObject(ck)){
+					ck = null;
+				}
+				for(var i = 0; ck && i < chs.length; ++i){
 					if(chs[i].name in ck && chs[i].enabled){
 						//Do the real loading work here.
 						chs[i].onLoad(ck[chs[i].name], grid);
