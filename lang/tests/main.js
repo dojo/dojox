@@ -14,6 +14,7 @@ try{
 	dojo.require("dojox.lang.tests.observable");
 	dojo.require("dojox.lang.tests.docs");
 	dojo.require("dojox.lang.tests.typed");
+	dojo.require("dojox.lang.tests.utils");
 }catch(e){
 	doh.debug(e);
 }
