@@ -117,6 +117,9 @@ dojox.secure.DOM = function(element){
 			if(el.tagName.match(/link/i)){
 				throw new Error("illegal tag");
 			}
+			if(el.tagName.match(/^(iframe|frame|frameset|object|embed|applet)$/i)){
+				throw new Error("illegal tag");
+			}
 			if(el.tagName.match(/style/i)){
 				var setCSS = function(cssStr){
 					if(el.styleSheet){// IE
@@ -166,7 +169,18 @@ dojox.secure.DOM = function(element){
 		var div = document.createElement("div");
 		if(html.match(/<object/i))
 			throw new Error("The object tag is not allowed");
-		div.innerHTML = html; // this is safe with an unattached node
+		if(document.implementation && document.implementation.createHTMLDocument){
+			// parse in an inert document so that event handlers and resource loads
+			// in the untrusted markup do not run before it has been checked
+			var body = document.implementation.createHTMLDocument("").body;
+			body.innerHTML = html;
+			safeElement(body);
+			while(body.firstChild){
+				div.appendChild(body.firstChild); // adopt the checked nodes
+			}
+			return div;
+		}
+		div.innerHTML = html;
 		safeElement(div);
 		return div;
 	}
@@ -239,8 +253,9 @@ dojox.secure.DOM = function(element){
 	var nodeObserver = makeObserver(function(node, prop, value){
 			if(setters[prop]){
 				setters[prop](node,value);
+			}else{
+				node[prop] = value;
 			}
-			node[prop] = value;
 		});
 	var blockedStyles = {behavior:1,MozBinding:1};
 	var styleObserver = makeObserver(function(node, prop, value){
