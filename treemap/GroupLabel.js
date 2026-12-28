@@ -1,5 +1,5 @@
-define(["dojo/_base/declare", "dojo/dom-construct", "dojo/dom-style"],
-	function(declare, domConstruct, domStyle) {
+define(["dojo/_base/declare", "dojo/dom-attr", "dojo/dom-construct", "dojo/dom-style"],
+	function(declare, domAttr, domConstruct, domStyle) {
 
 	return declare("dojox.treemap.GroupLabel", null, {
 		// summary:
@@ -29,9 +29,9 @@ define(["dojo/_base/declare", "dojo/dom-construct", "dojo/dom-style"],
 					domStyle.set(renderer, "background", this.getColorForItem(item).toHex());
 				case "content":
 					if(level == 0){
-						renderer.firstChild.textContent = this.getLabelForItem(item);
+						domAttr.set(renderer.firstChild, "textContent", this.getLabelForItem(item));
 					}else{
-						renderer.firstChild.textContent = "";
+						domAttr.set(renderer.firstChild, "textContent", "");
 					}
 					break;
 				case "header":
