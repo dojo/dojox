@@ -275,7 +275,7 @@ return declare("dojox.data.ServiceStore",
 						id = this._currentId++;
 					}
 					if(id !== undefined){
-						var existingObj = this._index[id];
+						var existingObj = Object.prototype.hasOwnProperty.call(this._index, id) ? this._index[id] : undefined;
 						if(existingObj){
 							for(var j in existingObj){
 								delete existingObj[j]; // clear it so we can mixin
@@ -283,7 +283,11 @@ return declare("dojox.data.ServiceStore",
 							results = lang.mixin(existingObj,results);
 						}
 						results.__id = id;
-						this._index[id] = results;
+						if(id === '__proto__'){
+							Object.defineProperty(this._index, id, {value: results, writable: true, enumerable: true, configurable: true});
+						}else{
+							this._index[id] = results;
+						}
 					}
 				}
 				for(var i in results){
@@ -398,7 +402,8 @@ return declare("dojox.data.ServiceStore",
 		fetchItemByIdentity: function(args){
 			// summary:
 			//		fetch an item by its identity, by looking in our index of what we have loaded
-			var item = this._index[(args._prefix || '') + args.identity];
+			var identity = (args._prefix || '') + args.identity;
+			var item = Object.prototype.hasOwnProperty.call(this._index, identity) ? this._index[identity] : undefined;
 			if(item){
 				// the item exists in the index
 				if(item._loadObject){
