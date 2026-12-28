@@ -1,10 +1,11 @@
 define([
 	"dojo/_base/declare",
+	"dojo/dom-attr",
 	"dojo/dom-construct",
 	"./Pane",
 	"./iconUtils",
 	"./sniff"
-], function(declare, domConstruct, Pane, iconUtils, has){
+], function(declare, domAttr, domConstruct, Pane, iconUtils, has){
 
 	// module:
 	//		dojox/mobile/_IconItemPane
@@ -81,7 +82,7 @@ define([
 			// tags:
 			//		private
 			this._set("label", text);
-			this.labelNode.innerHTML = this._cv ? this._cv(text) : text;
+			domAttr.set(this.labelNode, "innerHTML", this._cv ? this._cv(text) : text);
 		},
 
 		_setCloseIconAttr: function(icon){

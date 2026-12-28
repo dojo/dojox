@@ -1,12 +1,13 @@
 define([
 	"dojo/_base/declare",
 	"dojo/_base/window",
+	"dojo/dom-attr",
 	"dojo/dom-construct",
 	"dijit/_Contained",
 	"dijit/_WidgetBase",
 	"dojo/has",
 	"dojo/has!dojo-bidi?dojox/mobile/bidi/RoundRectCategory"
-], function(declare, win, domConstruct, Contained, WidgetBase, has, BidiRoundRectCategory){
+], function(declare, win, domAttr, domConstruct, Contained, WidgetBase, has, BidiRoundRectCategory){
 
 	// module:
 	//		dojox/mobile/RoundRectCategory
@@ -45,7 +46,7 @@ define([
 			// tags:
 			//		private
 			this.label = label;
-			this.domNode.innerHTML = this._cv ? this._cv(label) : label;
+			domAttr.set(this.domNode, "innerHTML", this._cv ? this._cv(label) : label);
 		}
 	});
 

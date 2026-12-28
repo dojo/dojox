@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="utf-8">
+	<!-- The page enforces Trusted Types, like dijit/tests/trustedTypes.html. mobile-test is the policy that
+		dojoConfig gives to Dojo; its createHTML() records what it gets. The default policy is there for the
+		test harness: its createScript() lets DOH and the synchronous loader, which dojox/mobile/app needs,
+		evaluate code, and its createHTML() records every string that reaches an HTML sink without going
+		through mobile-test, then blocks it. -->
+	<meta http-equiv="Content-Security-Policy" content="require-trusted-types-for 'script'; trusted-types mobile-test default">
+	<title>Mobile widgets on a page that enforces Trusted Types</title>
+	<script>
+		var trustedTypesViolations = [],
+			policyInput = [];
+		var dojoConfig = {
+			async: false,
+			isDebug: true,
+			locale: "en-us"
+		};
+		if(typeof trustedTypes !== "undefined"){
+			trustedTypes.createPolicy("default", {
+				createHTML: function(html, type, sink){
+					trustedTypesViolations.push(sink + ": " + html);
+					return null;
+				},
+				createScriptURL: function(url, type, sink){
+					trustedTypesViolations.push(sink + ": " + url);
+					return null;
+				},
+				createScript: function(script){
+					return script;
+				}
+			});
+			dojoConfig.trustedTypesPolicy = trustedTypes.createPolicy("mobile-test", {
+				createHTML: function(html){
+					policyInput.push(String(html));
+					return html;
+				},
+				createScriptURL: function(url){
+					return url;
+				}
+			});
+		}
+	</script>
+	<script src="../../../../dojo/dojo.js"></script>
+	<script>
+		require([
+			"doh/runner",
+			"dojo/dom-construct", "dojo/has", "dojo/store/Memory",
+			"dojox/mobile/Accordion", "dojox/mobile/Badge", "dojox/mobile/Carousel", "dojox/mobile/ContentPane", "dojox/mobile/Heading", "dojox/mobile/IconContainer", "dojox/mobile/IconItem",
+			"dojox/mobile/IconMenu", "dojox/mobile/IconMenuItem", "dojox/mobile/ListItem", "dojox/mobile/Pane",
+			"dojox/mobile/ProgressBar", "dojox/mobile/RoundRectCategory", "dojox/mobile/RoundRectList",
+			"dojox/mobile/SpinWheel", "dojox/mobile/SpinWheelSlot", "dojox/mobile/StoreCarousel", "dojox/mobile/Switch",
+			"dojox/mobile/TabBar", "dojox/mobile/TabBarButton", "dojox/mobile/ToolBarButton",
+			"dojox/mobile/parser",
+			"dojo/domReady!"
+		], function(doh, domConstruct, has, Memory,
+					Accordion, Badge, Carousel, ContentPane, Heading, IconContainer, IconItem,
+					IconMenu, IconMenuItem, ListItem, Pane, ProgressBar, RoundRectCategory, RoundRectList,
+					SpinWheel, SpinWheelSlot, StoreCarousel, Switch, TabBar, TabBarButton, ToolBarButton){
+
+			function place(tag, html){
+				return domConstruct.create(tag || "div", html ? { innerHTML: html } : null, document.body);
+			}
+
+			// Runs create(), then checks that it didn't throw, that no HTML string reached a sink without
+			// going through the configured policy, and that the policy got each of the expected strings.
+			function check(create, expectedPolicyInput){
+				var violations = trustedTypesViolations.length;
+				policyInput = [];
+				create();
+				doh.is([], trustedTypesViolations.slice(violations), "HTML written without the policy");
+				for(var i = 0; i < (expectedPolicyInput || []).length; i++){
+					doh.t(policyInput.indexOf(expectedPolicyInput[i]) >= 0,
+						"policy got " + expectedPolicyInput[i] + " (got: " + policyInput.join(" | ") + ")");
+				}
+			}
+
+			if(typeof trustedTypes === "undefined"){
+				doh.register("trustedTypes", [
+					function skipped(){
+						console.log("Trusted Types not supported by this browser; tests skipped");
+					}
+				]);
+				doh.run();
+				return;
+			}
+
+			doh.register("widgets", [
+				function accordion(){
+					var w;
+					check(function(){
+						w = new Accordion({}, place());
+						w.addChild(new Pane({ label: "<b>one</b>" }));
+						w.startup();
+					}, ["<b>one</b>"]);
+					w.destroyRecursive();
+				},
+
+				function badge(){
+					var w;
+					check(function(){
+						w = new Badge({ value: "1" });
+						w.setValue("<b>2</b>");
+					}, ["1", "<b>2</b>"]);
+					doh.is("<b>2</b>", w.getValue());
+				},
+
+				function heading(){
+					var w;
+					check(function(){
+						w = new Heading({ label: "<b>one</b>", back: "back" }, place("h1"));
+						w.startup();
+						w.set("label", "<i>two</i>");
+					}, ["<b>one</b>", "<i>two</i>"]);
+					doh.is("<i>two</i>", w.labelNode.innerHTML);
+					doh.is("<i>two</i>", w.labelDivNode.innerHTML);
+					w.destroyRecursive();
+				},
+
+				function listItem(){
+					var w;
+					check(function(){
+						w = new RoundRectList({}, place("ul"));
+						w.addChild(new ListItem({ label: "<b>item</b>", rightText: "<i>right</i>" }));
+						w.startup();
+					}, ["<b>item</b>", "<i>right</i>"]);
+					var item = w.getChildren()[0];
+					doh.is("<b>item</b>", item.labelNode.innerHTML);
+					doh.is("<i>right</i>", item.rightTextNode.innerHTML);
+					w.destroyRecursive();
+				},
+
+				function roundRectCategory(){
+					var w;
+					check(function(){
+						w = new RoundRectCategory({ label: "<b>category</b>" }, place("h2"));
+						w.startup();
+					}, ["<b>category</b>"]);
+					doh.is("<b>category</b>", w.domNode.innerHTML);
+					w.destroy();
+				},
+
+				function progressBar(){
+					var w;
+					check(function(){
+						w = new ProgressBar({ value: 10, maximum: 100, label: "<b>10%</b>" }, place());
+						w.startup();
+					}, ["<b>10%</b>"]);
+					doh.is("<b>10%</b>", w.msgNode.innerHTML);
+					w.destroy();
+				},
+
+				function switchWidget(){
+					var w;
+					check(function(){
+						w = new Switch({ name: "sw", leftLabel: "<b>Y</b>", rightLabel: "<i>N</i>" }, place("span"));
+						w.startup();
+						w.set("value", "off");
+					}, ["<b>Y</b>", "<i>N</i>"]);
+					doh.is("<b>Y</b>", w.left.firstChild.innerHTML);
+					doh.is("<i>N</i>", w.right.firstChild.innerHTML);
+					doh.is("sw", w.input.name);
+					w.destroy();
+				},
+
+				function switchWithWindowsTheme(){
+					var windows = has("windows-theme"), w;
+					has.add("windows-theme", true, true, true);
+					try{
+						check(function(){
+							w = new Switch({ value: "on", leftLabel: "<b>Y</b>", rightLabel: "<i>N</i>" }, place("span"));
+							w.startup();
+						}, ["<b>Y</b>"]);
+						doh.is("<b>Y</b>", w.labelNode.innerHTML);
+						check(function(){
+							w.onStateChanged("off");
+						}, ["<i>N</i>"]);
+						doh.is("<i>N</i>", w.labelNode.innerHTML);
+						w.destroy();
+					}finally{
+						has.add("windows-theme", windows, true, true);
+					}
+				},
+
+				function tabBarButton(){
+					var w;
+					check(function(){
+						w = new TabBar({}, place("ul"));
+						w.addChild(new TabBarButton({}, domConstruct.create("li", { innerHTML: "<b>tab</b>" })));
+						w.startup();
+					}, ["<b>tab</b>"]);
+					doh.is("<b>tab</b>", w.getChildren()[0].labelNode.innerHTML);
+					doh.is(1, w.domNode.getElementsByTagName("b").length);
+					w.destroyRecursive();
+				},
+
+				function toolBarButton(){
+					var w;
+					check(function(){
+						w = new ToolBarButton({ arrow: "left" }, place("span", "<b>button</b>"));
+						w.startup();
+					}, ["<b>button</b>"]);
+					doh.is("<b>button</b>", w.labelNode.innerHTML);
+					doh.is(1, w.domNode.getElementsByTagName("b").length);
+					w.destroy();
+				},
+
+				function iconMenuItem(){
+					var w;
+					check(function(){
+						w = new IconMenu({}, place("ul"));
+						w.addChild(new IconMenuItem({}, domConstruct.create("li", { innerHTML: "<b>menu</b>" })));
+						w.startup();
+					}, ["<b>menu</b>"]);
+					doh.is(1, w.domNode.getElementsByTagName("b").length);
+					w.destroyRecursive();
+				},
+
+				function iconItem(){
+					var w, item;
+					check(function(){
+						w = new IconContainer({}, place("ul"));
+						item = new IconItem({ label: "<b>icon</b>", content: "<i>before</i>" });
+						w.addChild(item);
+						w.startup();
+					}, ["<b>icon</b>", "<i>before</i>"]);
+					doh.is("<b>icon</b>", item.labelNode.innerHTML);
+					doh.is("<b>icon</b>", item.paneWidget.labelNode.innerHTML);
+					check(function(){
+						item.set("content", "<i>after</i>");
+					}, ["<i>after</i>"]);
+					doh.is("<i>after</i>", item.paneWidget.containerNode.innerHTML);
+					w.destroyRecursive();
+				},
+
+				function spinWheel(){
+					var w;
+					check(function(){
+						w = new SpinWheel({}, place());
+						w.addChild(new SpinWheelSlot({ labels: ["<b>a</b>", "b"] }));
+						w.startup();
+					}, ["<b>a</b>"]);
+					w.destroyRecursive();
+				},
+
+				function contentPane(){
+					var w;
+					check(function(){
+						w = new ContentPane({ content: "<b>one</b>" }, place());
+						w.startup();
+						w.set("content", "<i>two</i>");
+					}, ["<b>one</b>", "<i>two</i>"]);
+					doh.is("<i>two</i>", w.containerNode.innerHTML);
+					w.destroy();
+				},
+
+				function carousel(){
+					var w;
+					check(function(){
+						w = new Carousel({ title: "<b>title</b>", numVisible: 1, pageIndicator: true, navButton: true }, place());
+						w.startup();
+					}, ["<b>title</b>"]);
+					doh.is("<b>title</b>", w.titleNode.innerHTML);
+					w.destroyRecursive();
+				},
+
+				function carouselWithStore(){
+					// fillPages() writes the markup of the items, and the parser creates a CarouselItem for each one
+					var w;
+					check(function(){
+						w = new StoreCarousel({
+							numVisible: 1,
+							store: new Memory({ data: [
+								{ id: 1, headerText: "<b>header</b>", footerText: "<i>footer</i>" }
+							] })
+						}, place());
+						w.startup();
+					}, ["<b>header</b>", "<i>footer</i>"]);
+					var items = w.domNode.getElementsByTagName("b");
+					doh.is(1, items.length);
+					doh.is("header", items[0].innerHTML);
+					w.destroyRecursive();
+				}
+			]);
+
+			doh.register("app", {
+				name: "sceneController",
+				timeout: 5000,
+				runTest: function(){
+					// dojox/mobile/app is written in the old format, so it needs the synchronous loader
+					dojo.require("dojox.mobile.app");
+					var app = dojox.mobile.app, load = app.loadResourcesForScene;
+					window.TrustedTypesSceneAssistant = function(){
+						this.setup = function(){};
+					};
+					app.loadResourcesForScene = function(name, callback){ callback(); };
+					try{
+						var w = new app.SceneController({}, place());
+						w.sceneName = "trusted-types-scene";
+						w._deferredInit = new dojo.Deferred();
+						check(function(){
+							w._setContents("<b>scene</b>");
+						}, ["<div><b>scene</b></div>"]);
+						doh.is("<b>scene</b>", w.assistant.domNode.innerHTML);
+						w.destroy();
+					}finally{
+						app.loadResourcesForScene = load;
+					}
+				}
+			});
+
+			doh.register("nothing bypassed the policy", function noViolations(){
+				doh.is([], trustedTypesViolations);
+			});
+
+			doh.run();
+		});
+	</script>
+</head>
+<body>
+</body>
+</html>

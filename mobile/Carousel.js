@@ -7,6 +7,7 @@ define([
 	"dojo/json",
 	"dojo/string",
 	"dojo/sniff",
+	"dojo/dom-attr",
 	"dojo/dom-class",
 	"dojo/dom-construct",
 	"dojo/dom-style",
@@ -21,7 +22,7 @@ define([
 	"require",
 	"dojo/has!dojo-bidi?dojox/mobile/bidi/Carousel",
 	"dojo/i18n!dojox/mobile/nls/messages"
-], function(array, connect, declare, event, lang, json, string, has, domClass, domConstruct, domStyle, registry, Contained, Container, WidgetBase, lazyLoadUtils, CarouselItem, PageIndicator, SwapView, require, BidiCarousel, messages){
+], function(array, connect, declare, event, lang, json, string, has, domAttr, domClass, domConstruct, domStyle, registry, Contained, Container, WidgetBase, lazyLoadUtils, CarouselItem, PageIndicator, SwapView, require, BidiCarousel, messages){
 
 	// module:
 	//		dojox/mobile/Carousel
@@ -266,7 +267,7 @@ define([
 					}
 					s += '></div>';
 				}
-				child.containerNode.innerHTML = s;
+				domAttr.set(child.containerNode, "innerHTML", s);
 			}, this);
 		},
 
@@ -457,7 +458,7 @@ define([
 		_setTitleAttr: function(/*String*/title){
 			// tags:
 			//		private
-			this.titleNode.innerHTML = this._cv ? this._cv(title) : title;
+			domAttr.set(this.titleNode, "innerHTML", this._cv ? this._cv(title) : title);
 			this._set("title", title);
 		}
 	});

@@ -237,7 +237,9 @@ define([
 			// tags:
 			//		private
 			this._set("label", label);
-			this.labelNode.innerHTML = this.labelDivNode.innerHTML = this._cv ? this._cv(label) : label;
+			var html = this._cv ? this._cv(label) : label;
+			domAttr.set(this.labelNode, "innerHTML", html);
+			domAttr.set(this.labelDivNode, "innerHTML", html);
 			delete this.labelNodeLen;
 		},
 
