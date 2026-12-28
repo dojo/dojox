@@ -249,13 +249,25 @@ dojox.rpc.envelopeRegistry.register(
 		serialize:function(smd, method, data){
 			var i;
 			var target = dojox.rpc.getTarget(smd, method);
+			// Each argument is one path segment, so encode it as one.
+			// Without this, a value like "../../admin" is appended raw
+			// and the request leaves the service target path.
+			// "." and ".." cannot be encoded into a safe segment:
+			// URL normalization treats "%2e%2e" as ".." too, so
+			// reject those two values instead.
+			var segment = function(value){
+				if(value == "." || value == ".."){
+					throw new Error("Invalid path segment: " + value);
+				}
+				return encodeURIComponent(value);
+			};
 			if(dojo.isArray(data)){
 				for(i = 0; i < data.length;i++){
-					target += '/' + data[i];
+					target += '/' + segment(data[i]);
 				}
 			}else{
 				for(i in data){
-					target += '/' + i + '/' + data[i];
+					target += '/' + segment(i) + '/' + segment(data[i]);
 				}
 			}
 
