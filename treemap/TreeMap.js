@@ -1,8 +1,8 @@
 define(["dojo/_base/array", "dojo/_base/lang", "dojo/_base/declare", "dojo/_base/event", "dojo/_base/Color", "dojo/touch",
-		"dojo/when", "dojo/on", "dojo/query", "dojo/dom-construct", "dojo/dom-geometry", "dojo/dom-class", "dojo/dom-style",
+		"dojo/when", "dojo/on", "dojo/query", "dojo/dom-attr", "dojo/dom-construct", "dojo/dom-geometry", "dojo/dom-class", "dojo/dom-style",
 		"./_utils", "dijit/_WidgetBase", "dojox/widget/_Invalidating", "dojox/widget/Selection",
 		"dojo/_base/sniff", "dojo/uacss"],
-	function(arr, lang, declare, event, Color, touch, when, on, query, domConstruct, domGeom, domClass, domStyle,
+	function(arr, lang, declare, event, Color, touch, when, on, query, domAttr, domConstruct, domGeom, domClass, domStyle,
 		utils, _WidgetBase, _Invalidating, Selection, has){
 
 	return declare("dojox.treemap.TreeMap", [_WidgetBase, _Invalidating, Selection], {
@@ -366,7 +366,7 @@ define(["dojo/_base/array", "dojo/_base/lang", "dojo/_base/declare", "dojo/_base
 				case "header":
 					var label = this.getLabelForItem(item);
 					if(label && (isNaN(this.labelThreshold) || level < this.labelThreshold)){
-						renderer.textContent = label;
+						domAttr.set(renderer, "textContent", label);
 					}else{
 						domConstruct.empty(renderer);
 					}
