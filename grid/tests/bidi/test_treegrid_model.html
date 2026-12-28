@@ -40,7 +40,7 @@
 		require([
 			"dojo/ready",
 			"doh/runner",
-			"dojo/dom",
+			"dojo/dom-attr",
 			"dojo/query",
 			"dojo/_base/lang",
 			"dojo/data/ItemFileWriteStore",
@@ -48,7 +48,7 @@
 			"dojox/grid/TreeGrid",
 			"dojo/parser",			
 			"dojox/grid/cells/dijit"
-		], function(ready, runner, dom, query, lang, ItemFileWriteStore, ForestStoreModel, TreeGrid){
+		], function(ready, runner, domAttr, query, lang, ItemFileWriteStore, ForestStoreModel, TreeGrid){
 			ready(function(){		
 				var dataItems = {
 					identifier: 'id',
@@ -106,8 +106,8 @@
 					}
 				]);
 				runner.register("log", function(){
-					dom.byId('failures').textContent = runner._failureCount;
-					dom.byId('errors').textContent = runner._errorCount;
+					domAttr.set('failures', "textContent", runner._failureCount);
+					domAttr.set('errors', "textContent", runner._errorCount);
 				});
 				runner.run();				
 			});			

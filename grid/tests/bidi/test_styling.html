@@ -104,13 +104,14 @@
 			"dijit/registry",
 			"doh/runner",
 			"dojo/dom",
+			"dojo/dom-attr",
 			"dojo/query",
 			"dojo/on",
 			"dojo/data/ItemFileWriteStore",
 			"dojox/grid/DataGrid",
 			"dojo/parser",			
 			"dojox/grid/cells/dijit"
-		], function(ready, registry, runner, dom, query, on, ItemFileWriteStore){
+		], function(ready, registry, runner, dom, domAttr, query, on, ItemFileWriteStore){
 			ready(function(){
 				data = {identifier: 'id',label: 'id',items: []};		
 				data_list = [
@@ -161,8 +162,8 @@
 					}
 				]);
 				runner.register("log", function(){
-					dom.byId('failures').textContent = runner._failureCount;
-					dom.byId('errors').textContent = runner._errorCount;
+					domAttr.set('failures', "textContent", runner._failureCount);
+					domAttr.set('errors', "textContent", runner._errorCount);
 				});
 				runner.run();				
 			});

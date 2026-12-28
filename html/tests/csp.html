@@ -20,7 +20,7 @@
 	</style>
 	<script nonce="dojox-test">
 		var violations = [];
-		document.addEventListener("securitypolicyviolation", function(e){
+		document.addEventListener && document.addEventListener("securitypolicyviolation", function(e){
 			violations.push(e.violatedDirective + ": " + e.blockedURI + " " + (e.sample || ""));
 		});
 		var dojoConfig = {
@@ -43,6 +43,7 @@
 	<script nonce="dojox-test">
 		require([
 			"doh/runner",
+			"dojo/dom-attr",
 			"dojo/dom-construct",
 			"dojo/_base/Deferred",
 			"dojo/data/ItemFileWriteStore",
@@ -57,7 +58,7 @@
 			"dojox/charting/axis2d/Default",
 			"dojox/charting/plot2d/Lines",
 			"dojo/domReady!"
-		], function(doh, domConstruct, Deferred, ItemFileWriteStore, registry, metrics, Chart, Legend,
+		], function(doh, domAttr, domConstruct, Deferred, ItemFileWriteStore, registry, metrics, Chart, Legend,
 					DataGrid, TreeGrid, LazyTreeGrid, LazyTreeGridStoreModel){
 
 			function place(className){
@@ -142,8 +143,8 @@
 						chart.addSeries("<i>series</i> one", [1, 2, 3]);
 						chart.render();
 						legend = new Legend({chart: chart}, place());
-						doh.t(node.textContent.indexOf("chart\u00a0title") >= 0, "title: " + node.textContent);
-						doh.is("<i>series</i> one", legend.domNode.querySelector(".dojoxLegendText").textContent);
+						doh.t(domAttr.get(node, "textContent").indexOf("chart\u00a0title") >= 0, "title: " + domAttr.get(node, "textContent"));
+						doh.is("<i>series</i> one", domAttr.get(legend.domNode.querySelector(".dojoxLegendText"), "textContent"));
 					},
 					function(){
 						legend.destroy();
@@ -173,16 +174,16 @@
 						grid.startup();
 					},
 					function(){
-						doh.t(grid.domNode.textContent.indexOf("first") >= 0, "row: " + grid.domNode.textContent);
+						doh.t(domAttr.get(grid.domNode, "textContent").indexOf("first") >= 0, "row: " + domAttr.get(grid.domNode, "textContent"));
 						doh.t(grid.domNode.querySelector(".dojoxGridRowbarTable"), "row selector");
 						deferred.resolve("<b>came later</b>");
 					},
 					function(){
-						doh.t(grid.domNode.textContent.indexOf("came later") >= 0, "deferred cell");
+						doh.t(domAttr.get(grid.domNode, "textContent").indexOf("came later") >= 0, "deferred cell");
 						grid.showMessage("<b>message</b>");
-						doh.is("message", grid.messagesNode.textContent);
+						doh.is("message", domAttr.get(grid.messagesNode, "textContent"));
 						grid.showMessage();
-						doh.is("", grid.messagesNode.textContent);
+						doh.is("", domAttr.get(grid.messagesNode, "textContent"));
 						grid.scroller.invalidateNodes();
 					},
 					destroyGrid
@@ -214,8 +215,8 @@
 					},
 					function(){
 						doh.t(loaded, "loadItem() was called");
-						doh.is("-", grid.domNode.querySelector(".dojoxGridExpandoNode").textContent.replace(/\s/g, ""));
-						doh.t(grid.domNode.textContent.indexOf("child") >= 0, "child row");
+						doh.is("-", domAttr.get(grid.domNode.querySelector(".dojoxGridExpandoNode"), "textContent").replace(/\s/g, ""));
+						doh.t(domAttr.get(grid.domNode, "textContent").indexOf("child") >= 0, "child row");
 					},
 					destroyGrid
 				]),
@@ -231,13 +232,13 @@
 					},
 					function(){
 						var expando = grid.domNode.querySelector(".dojoxGridExpandoNode");
-						doh.is("+", expando.textContent.replace(/\s/g, ""));
+						doh.is("+", domAttr.get(expando, "textContent").replace(/\s/g, ""));
 						registry.getEnclosingWidget(expando).setOpen(true);
 					},
 					function(){
 						var expando = grid.domNode.querySelector(".dojoxGridExpandoNode");
-						doh.is("-", expando.textContent.replace(/\s/g, ""));
-						doh.t(grid.domNode.textContent.indexOf("child") >= 0, "child row");
+						doh.is("-", domAttr.get(expando, "textContent").replace(/\s/g, ""));
+						doh.t(domAttr.get(grid.domNode, "textContent").indexOf("child") >= 0, "child row");
 					},
 					destroyGrid
 				])
