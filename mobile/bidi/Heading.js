@@ -1,7 +1,8 @@
 define([
 	"dojo/_base/declare",
+	"dojo/dom-attr",
 	"./common"
-], function(declare, common){
+], function(declare, domAttr, common){
 
 	// module:
 	//		dojox/mobile/bidi/Heading
@@ -16,20 +17,20 @@ define([
 		_setLabelAttr: function(label){
 			this.inherited(arguments);
 			if(this.getTextDir(label) === "rtl"){ this.domNode.style.direction = "rtl"; } //for text-overflow: ellipsis;
-			this.labelDivNode.innerHTML = common.enforceTextDirWithUcc(this.labelDivNode.innerHTML, this.textDir);
+			domAttr.set(this.labelDivNode, "innerHTML", common.enforceTextDirWithUcc(this.labelDivNode.innerHTML, this.textDir));
 		},
 
 		_setBackAttr: function(back){
 			this.inherited(arguments);
-			this.backButton.labelNode.innerHTML = common.enforceTextDirWithUcc(this.backButton.labelNode.innerHTML, this.textDir);
-			this.labelNode.innerHTML = this.labelDivNode.innerHTML;
+			domAttr.set(this.backButton.labelNode, "innerHTML", common.enforceTextDirWithUcc(this.backButton.labelNode.innerHTML, this.textDir));
+			domAttr.set(this.labelNode, "innerHTML", this.labelDivNode.innerHTML);
 		}, 
 
 		_setTextDirAttr: function( textDir){
 			if(!this._created || this.textDir != textDir){
 				this._set("textDir", textDir);
 				if(this.getTextDir(this.labelDivNode.innerHTML) === "rtl"){ this.domNode.style.direction = "rtl"; }//for text-overflow: ellipsis;
-				this.labelDivNode.innerHTML = common.enforceTextDirWithUcc(common.removeUCCFromText(this.labelDivNode.innerHTML), this.textDir);
+				domAttr.set(this.labelDivNode, "innerHTML", common.enforceTextDirWithUcc(common.removeUCCFromText(this.labelDivNode.innerHTML), this.textDir));
 				common.setTextDirForButtons(this);
 			}
 		}

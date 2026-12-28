@@ -1,4 +1,4 @@
-define(["dojo/_base/declare", "./common"], function(declare, common){
+define(["dojo/_base/declare", "dojo/dom-attr", "./common"], function(declare, domAttr, common){
 
 	// module:
 	//		mobile/bidi/Button
@@ -12,13 +12,13 @@ define(["dojo/_base/declare", "./common"], function(declare, common){
 		//		Mobile Button widget loads this module when user sets "has: {'dojo-bidi': true }" in data-dojo-config.
 		_setLabelAttr: function(/*String*/ content){
 			this.inherited(arguments, [this._cv ? this._cv(content) : content]);
-			this.focusNode.innerHTML = common.enforceTextDirWithUcc(this.focusNode.innerHTML, this.textDir); 
+			domAttr.set(this.focusNode, "innerHTML", common.enforceTextDirWithUcc(this.focusNode.innerHTML, this.textDir));
 		},
 
 		_setTextDirAttr: function(/*String*/ textDir){
 			if(!this._created || this.textDir !== textDir){
 				this._set("textDir", textDir);
-				this.focusNode.innerHTML = common.enforceTextDirWithUcc(common.removeUCCFromText(this.focusNode.innerHTML), this.textDir);
+				domAttr.set(this.focusNode, "innerHTML", common.enforceTextDirWithUcc(common.removeUCCFromText(this.focusNode.innerHTML), this.textDir));
 			}
 		}
 	});
