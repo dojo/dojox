@@ -1,5 +1,5 @@
-define(["dojo/_base/declare", "dojo/dom-geometry", "dojo/dom-construct", "dojo/dom-style"],
-	function(declare, domGeom, domConstruct, domStyle) {
+define(["dojo/_base/declare", "dojo/dom-attr", "dojo/dom-geometry", "dojo/dom-construct", "dojo/dom-style"],
+	function(declare, domAttr, domGeom, domConstruct, domStyle) {
 
 	return declare("dojox.treemap.ScaledLabel", null, {
 		// summary:
@@ -49,7 +49,7 @@ define(["dojo/_base/declare", "dojo/dom-geometry", "dojo/dom-construct", "dojo/d
 				this.inherited(arguments);
 			}else{
 				domStyle.set(renderer, "background", this.getColorForItem(item).toHex());
-				renderer.firstChild.innerHTML = this.getLabelForItem(item);
+				domAttr.set(renderer.firstChild, "textContent", this.getLabelForItem(item));
 			}
 		}
 	});
