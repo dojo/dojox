@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="utf-8">
+	<!-- The page enforces Trusted Types and loads the bidi classes, see ../trustedTypes.html. mobile-test is the policy that
+		dojoConfig gives to Dojo; its createHTML() records what it gets. The default policy is there for the
+		test harness: its createScript() lets DOH evaluate code, and its createHTML() records every string that reaches an HTML sink without going
+		through mobile-test, then blocks it. -->
+	<meta http-equiv="Content-Security-Policy" content="require-trusted-types-for 'script'; trusted-types mobile-test default">
+	<title>Mobile widgets with text direction on a page that enforces Trusted Types</title>
+	<script>
+		var trustedTypesViolations = [],
+			policyInput = [];
+		var dojoConfig = {
+			async: true,
+			isDebug: true,
+			locale: "en-us",
+			has: { "csp-restrictions": true, "dojo-bidi": true }
+		};
+		if(typeof trustedTypes !== "undefined"){
+			trustedTypes.createPolicy("default", {
+				createHTML: function(html, type, sink){
+					trustedTypesViolations.push(sink + ": " + html);
+					return null;
+				},
+				createScriptURL: function(url, type, sink){
+					trustedTypesViolations.push(sink + ": " + url);
+					return null;
+				},
+				createScript: function(script){
+					return script;
+				}
+			});
+			dojoConfig.trustedTypesPolicy = trustedTypes.createPolicy("mobile-test", {
+				createHTML: function(html){
+					policyInput.push(String(html));
+					return html;
+				},
+				createScriptURL: function(url){
+					return url;
+				}
+			});
+		}
+	</script>
+	<script src="../../../../../dojo/dojo.js"></script>
+	<script>
+		require([
+			"doh/runner",
+			"dojo/dom-construct",
+			"dojox/mobile/Badge", "dojox/mobile/Button", "dojox/mobile/Carousel", "dojox/mobile/CarouselItem",
+			"dojox/mobile/Heading", "dojox/mobile/IconContainer", "dojox/mobile/IconItem",
+			"dojox/mobile/ListItem", "dojox/mobile/RoundRectList", "dojox/mobile/SpinWheel",
+			"dojox/mobile/SpinWheelSlot", "dojox/mobile/Switch", "dojox/mobile/ToolBarButton",
+			// IconContainer and IconItem load these when they are started
+			"dojox/mobile/Container", "dojox/mobile/_IconItemPane",
+			"dojo/domReady!"
+		], function(doh, domConstruct, Badge, Button, Carousel, CarouselItem, Heading, IconContainer, IconItem,
+					ListItem, RoundRectList, SpinWheel, SpinWheelSlot, Switch, ToolBarButton){
+
+			// the control characters that mark the direction of a text
+			function ltr(html){ return "\u202A" + html + "\u202C"; }
+			function rtl(html){ return "\u202B" + html + "\u202C"; }
+
+			function place(tag, html){
+				return domConstruct.create(tag || "div", html ? { innerHTML: html } : null, document.body);
+			}
+
+			// Runs create(), then checks that it didn't throw, that no HTML string reached a sink without
+			// going through the configured policy, and that the policy got each of the expected strings.
+			function check(create, expectedPolicyInput){
+				var violations = trustedTypesViolations.length;
+				policyInput = [];
+				create();
+				doh.is([], trustedTypesViolations.slice(violations), "HTML written without the policy");
+				for(var i = 0; i < (expectedPolicyInput || []).length; i++){
+					doh.t(policyInput.indexOf(expectedPolicyInput[i]) >= 0,
+						"policy got " + expectedPolicyInput[i] + " (got: " + policyInput.join(" | ") + ")");
+				}
+			}
+
+			if(typeof trustedTypes === "undefined"){
+				doh.register("trustedTypes", [
+					function skipped(){
+						console.log("Trusted Types not supported by this browser; tests skipped");
+					}
+				]);
+				doh.run();
+				return;
+			}
+
+			doh.register("bidi", [
+				function badge(){
+					var w;
+					check(function(){
+						w = new Badge({ textDir: "ltr", value: "<b>1</b>" });
+					}, [ltr("<b>1</b>")]);
+					check(function(){
+						w.setTextDir("rtl");
+					}, [rtl("<b>1</b>")]);
+					doh.is(rtl("<b>1</b>"), w.getValue());
+				},
+
+				function button(){
+					var w;
+					check(function(){
+						w = new Button({ textDir: "ltr", label: "<b>button</b>" }, place("button"));
+						w.startup();
+					}, [ltr("<b>button</b>")]);
+					check(function(){
+						w.set("textDir", "rtl");
+					}, [rtl("<b>button</b>")]);
+					doh.is(rtl("<b>button</b>"), w.focusNode.innerHTML);
+					w.destroy();
+				},
+
+				function carousel(){
+					var w;
+					check(function(){
+						w = new Carousel({ textDir: "ltr", title: "<b>title</b>" }, place());
+						w.startup();
+					}, ["<b>title</b>", ltr("<b>title</b>")]);
+					check(function(){
+						w.set("textDir", "rtl");
+					}, ["<b>title</b>", rtl("<b>title</b>")]);
+					doh.is(rtl("<b>title</b>"), w.titleNode.innerHTML);
+					w.destroyRecursive();
+				},
+
+				function carouselItem(){
+					var w;
+					check(function(){
+						w = new CarouselItem({ textDir: "ltr", headerText: "<b>header</b>" }, place());
+						w.startup();
+					}, ["<b>header</b>", ltr("<b>header</b>")]);
+					doh.is(ltr("<b>header</b>"), w.headerTextNode.innerHTML);
+					w.destroy();
+					check(function(){
+						w = new CarouselItem({ footerText: "<i>footer</i>" }, place());
+						w.startup();
+					}, ["<i>footer</i>"]);
+					doh.is("<i>footer</i>", w.footerTextNode.innerHTML);
+					w.destroy();
+				},
+
+				function heading(){
+					var w;
+					check(function(){
+						w = new Heading({ textDir: "ltr", label: "<b>one</b>", back: "<i>back</i>" }, place("h1"));
+						w.startup();
+					}, [ltr("<b>one</b>"), ltr("<i>back</i>")]);
+					doh.is(ltr("<b>one</b>"), w.labelDivNode.innerHTML);
+					doh.is(ltr("<i>back</i>"), w.backButton.labelNode.innerHTML);
+					w.set("back", "<i>back</i>");
+					doh.is(ltr("<b>one</b>"), w.labelNode.innerHTML);
+					check(function(){
+						w.set("textDir", "rtl");
+					}, [rtl("<b>one</b>")]);
+					doh.is(rtl("<b>one</b>"), w.labelDivNode.innerHTML);
+					w.destroyRecursive();
+				},
+
+				function iconItem(){
+					var w, item;
+					check(function(){
+						w = new IconContainer({}, place("ul"));
+						item = new IconItem({ textDir: "ltr", label: "<b>icon</b>", content: "content" });
+						w.addChild(item);
+						w.startup();
+					}, [ltr("<b>icon</b>")]);
+					check(function(){
+						item.set("textDir", "rtl");
+					}, ["<b>icon</b>", rtl("<b>icon</b>")]);
+					doh.is(rtl("<b>icon</b>"), item.labelNode.innerHTML);
+					doh.is(rtl("<b>icon</b>"), item.paneWidget.labelNode.innerHTML);
+					w.destroyRecursive();
+				},
+
+				function listItem(){
+					var w, item;
+					check(function(){
+						w = new RoundRectList({}, place("ul"));
+						item = new ListItem({ textDir: "ltr", label: "<b>item</b>", rightText: "<i>right</i>" });
+						w.addChild(item);
+						w.startup();
+						item.set("rightText", "<i>right</i>");
+					}, [ltr("<b>item</b>"), ltr("<i>right</i>")]);
+					check(function(){
+						item.set("textDir", "rtl");
+					}, ["<b>item</b>", rtl("<b>item</b>"), "<i>right</i>", rtl("<i>right</i>")]);
+					doh.is(rtl("<b>item</b>"), item.labelNode.innerHTML);
+					doh.is(rtl("<i>right</i>"), item.rightTextNode.innerHTML);
+					check(function(){
+						item.set("label", "<b>new</b>");
+					}, [rtl("<b>new</b>")]);
+					doh.is("new", item.labelNode.getElementsByTagName("b")[0].innerHTML);
+					w.destroyRecursive();
+				},
+
+				function spinWheel(){
+					var w, slot;
+					check(function(){
+						w = new SpinWheel({ textDir: "ltr" }, place());
+						slot = new SpinWheelSlot({ labels: ["<b>a</b>", "b"] });
+						w.addChild(slot);
+						w.startup();
+						slot.set("textDir", "ltr");
+						slot.set("textDir", "rtl");
+					}, [ltr("<b>a</b>"), rtl("<b>a</b>")]);
+					doh.is(rtl("<b>a</b>"), slot.panelNodes[0].firstChild.innerHTML);
+					w.destroyRecursive();
+				},
+
+				function switchWidget(){
+					var w;
+					check(function(){
+						w = new Switch({ textDir: "ltr", leftLabel: "<b>Y</b>", rightLabel: "<i>N</i>" }, place("span"));
+						w.startup();
+					}, [ltr("<b>Y</b>"), ltr("<i>N</i>")]);
+					check(function(){
+						w.set("textDir", "rtl");
+					}, ["<b>Y</b>", rtl("<b>Y</b>"), "<i>N</i>", rtl("<i>N</i>")]);
+					doh.is(rtl("<b>Y</b>"), w.left.firstChild.innerHTML);
+					doh.is(rtl("<i>N</i>"), w.right.firstChild.innerHTML);
+					w.destroy();
+				},
+
+				function toolBarButton(){
+					var w;
+					check(function(){
+						w = new ToolBarButton({ textDir: "ltr", label: "<b>button</b>" }, place("span"));
+						w.startup();
+					}, ["<b>button</b>", ltr("<b>button</b>")]);
+					check(function(){
+						w.set("textDir", "rtl");
+					}, [rtl("<b>button</b>")]);
+					doh.is(rtl("<b>button</b>"), w.labelNode.innerHTML);
+					w.destroy();
+				}
+			]);
+
+			doh.register("nothing bypassed the policy", function noViolations(){
+				doh.is([], trustedTypesViolations);
+			});
+
+			doh.run();
+		});
+	</script>
+</head>
+<body>
+</body>
+</html>

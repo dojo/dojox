@@ -1,10 +1,11 @@
 define([
 	"dojo/_base/declare",
 	"dojo/_base/array",
+	"dojo/dom-attr",
 	"dojo/dom-construct",
 	"./common",
 	"dojo/_base/window"
-], function(declare, array, domConstruct, common, win){
+], function(declare, array, domAttr, domConstruct, common, win){
 
 	// module:
 	//		dojox/mobile/ListItem
@@ -35,24 +36,24 @@ define([
 			}
 			if(this.rightTextNode){ // when using a template it may not contain a rightTextNode 
 				this.rightText = text;
-				this.rightTextNode.innerHTML = this._cv ? this._cv(text) : text;
+				domAttr.set(this.rightTextNode, "innerHTML", this._cv ? this._cv(text) : text);
 				if(this.textDir){
-					this.rightTextNode.innerHTML = common.enforceTextDirWithUcc(this.rightTextNode.innerHTML, this.textDir);
+					domAttr.set(this.rightTextNode, "innerHTML", common.enforceTextDirWithUcc(this.rightTextNode.innerHTML, this.textDir));
 				}
 			}
 		},
 
 		_setLabelAttr: function(/*String*/text){
 			this.inherited("_setLabelAttr",arguments);
-			this.labelNode.innerHTML = common.enforceTextDirWithUcc(this.labelNode.innerHTML, this.textDir);
+			domAttr.set(this.labelNode, "innerHTML", common.enforceTextDirWithUcc(this.labelNode.innerHTML, this.textDir));
 		},
 
 		_applyTextDirToTextElements: function(){
 			// summary:
 			//		Wrap child text nodes in directional UCC marks
 			if(this.labelNode.innerHTML){
-				this.labelNode.innerHTML = common.removeUCCFromText(this.labelNode.innerHTML);
-				this.labelNode.innerHTML = common.enforceTextDirWithUcc(this.labelNode.innerHTML, this.textDir);
+				domAttr.set(this.labelNode, "innerHTML", common.removeUCCFromText(this.labelNode.innerHTML));
+				domAttr.set(this.labelNode, "innerHTML", common.enforceTextDirWithUcc(this.labelNode.innerHTML, this.textDir));
 				this.labelNode.style.cssText = "text-align: start";
 				return;
 			}
@@ -90,8 +91,8 @@ define([
 				this.textDir = textDir;
 				this._applyTextDirToTextElements();
 				if(this.rightTextNode){
-				    this.rightTextNode.innerHTML = common.removeUCCFromText(this.rightTextNode.innerHTML);
-				    this.rightTextNode.innerHTML = common.enforceTextDirWithUcc(this.rightTextNode.innerHTML, this.textDir);
+				    domAttr.set(this.rightTextNode, "innerHTML", common.removeUCCFromText(this.rightTextNode.innerHTML));
+				    domAttr.set(this.rightTextNode, "innerHTML", common.enforceTextDirWithUcc(this.rightTextNode.innerHTML, this.textDir));
 				}
 			}
 		}

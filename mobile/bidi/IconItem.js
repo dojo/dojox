@@ -1,7 +1,8 @@
 define([
 	"dojo/_base/declare",
+	"dojo/dom-attr",
 	"./common"
-], function(declare, common){
+], function(declare, domAttr, common){
 
 	// module:
 	//		dojox/mobile/bidi/IconItem
@@ -30,11 +31,11 @@ define([
 		_setTextDirAttr: function(textDir){
 			if(textDir && this.textDir !== textDir){
 				this.textDir = textDir;
-				this.labelNode.innerHTML = common.removeUCCFromText(this.labelNode.innerHTML);
-				this.labelNode.innerHTML = common.enforceTextDirWithUcc(this.labelNode.innerHTML, this.textDir);
+				domAttr.set(this.labelNode, "innerHTML", common.removeUCCFromText(this.labelNode.innerHTML));
+				domAttr.set(this.labelNode, "innerHTML", common.enforceTextDirWithUcc(this.labelNode.innerHTML, this.textDir));
 				if(this.paneWidget){
-					this.paneWidget.labelNode.innerHTML = common.removeUCCFromText(this.paneWidget.labelNode.innerHTML);
-					this.paneWidget.labelNode.innerHTML = common.enforceTextDirWithUcc(this.paneWidget.labelNode.innerHTML, this.textDir);		            		            
+					domAttr.set(this.paneWidget.labelNode, "innerHTML", common.removeUCCFromText(this.paneWidget.labelNode.innerHTML));
+					domAttr.set(this.paneWidget.labelNode, "innerHTML", common.enforceTextDirWithUcc(this.paneWidget.labelNode.innerHTML, this.textDir));
 				}
 			}
 		}

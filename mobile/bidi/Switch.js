@@ -1,8 +1,9 @@
 define([
 	"dojo/_base/declare",
 	"./common",
+	"dojo/dom-attr",
 	"dojo/dom-class"	
-], function(declare, common, domClass){
+], function(declare, common, domAttr, domClass){
 
 	// module:
 	//		dojox/mobile/bidi/Switch
@@ -38,21 +39,21 @@ define([
 		},
 		_setLeftLabelAttr: function(label){
 			this.inherited(arguments);
-			this.left.firstChild.innerHTML = common.enforceTextDirWithUcc(this.left.firstChild.innerHTML, this.textDir);
+			domAttr.set(this.left.firstChild, "innerHTML", common.enforceTextDirWithUcc(this.left.firstChild.innerHTML, this.textDir));
 		},
 
 		_setRightLabelAttr: function(label){
 			this.inherited(arguments);
-			this.right.firstChild.innerHTML = common.enforceTextDirWithUcc(this.right.firstChild.innerHTML, this.textDir);
+			domAttr.set(this.right.firstChild, "innerHTML", common.enforceTextDirWithUcc(this.right.firstChild.innerHTML, this.textDir));
 		},
 
 		_setTextDirAttr: function(textDir){
 			if(textDir && (!this._created || this.textDir !== textDir)){
 				this.textDir = textDir;
-				this.left.firstChild.innerHTML = common.removeUCCFromText(this.left.firstChild.innerHTML);
-				this.left.firstChild.innerHTML = common.enforceTextDirWithUcc(this.left.firstChild.innerHTML, this.textDir);
-				this.right.firstChild.innerHTML = common.removeUCCFromText(this.right.firstChild.innerHTML);
-				this.right.firstChild.innerHTML = common.enforceTextDirWithUcc(this.right.firstChild.innerHTML, this.textDir);
+				domAttr.set(this.left.firstChild, "innerHTML", common.removeUCCFromText(this.left.firstChild.innerHTML));
+				domAttr.set(this.left.firstChild, "innerHTML", common.enforceTextDirWithUcc(this.left.firstChild.innerHTML, this.textDir));
+				domAttr.set(this.right.firstChild, "innerHTML", common.removeUCCFromText(this.right.firstChild.innerHTML));
+				domAttr.set(this.right.firstChild, "innerHTML", common.enforceTextDirWithUcc(this.right.firstChild.innerHTML, this.textDir));
 			}
 		}
 	});

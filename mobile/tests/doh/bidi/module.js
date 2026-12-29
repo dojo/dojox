@@ -54,5 +54,7 @@ define(["doh/main", "require", "dojo/sniff"], function(doh, require, has){
 	}
 	// ValuePickerDatePicker
 	doh.registerUrl("dojox.mobile.tests.doh.Bidi", require.toUrl("./DatePickerIso_Rtl.html"),999999);
+	// Trusted Types
+	doh.registerUrl("dojox.mobile.tests.doh.Bidi", require.toUrl("./trustedTypes_Rtl.html"),999999);
 
 });

@@ -1,4 +1,4 @@
-define(["dojo/_base/declare", "./common"], function(declare, common){
+define(["dojo/_base/declare", "dojo/dom-attr", "./common"], function(declare, domAttr, common){
 
 	// module:
 	//		dojox/mobile/bidi/Badge
@@ -19,13 +19,13 @@ define(["dojo/_base/declare", "./common"], function(declare, common){
 		textDir: "", 
 
 		setValue: function(/*String*/value){
-			this.domNode.firstChild.innerHTML = common.enforceTextDirWithUcc(value, this.textDir);
+			domAttr.set(this.domNode.firstChild, "innerHTML", common.enforceTextDirWithUcc(value, this.textDir));
 		},
 
 		setTextDir: function(/*String*/textDir){
 			if (this.textDir !== textDir){
 				this.textDir = textDir;
-				this.domNode.firstChild.innerHTML = common.enforceTextDirWithUcc(common.removeUCCFromText(this.domNode.firstChild.innerHTML), this.textDir);
+				domAttr.set(this.domNode.firstChild, "innerHTML", common.enforceTextDirWithUcc(common.removeUCCFromText(this.domNode.firstChild.innerHTML), this.textDir));
 			}
 		}
 	});
