@@ -1,5 +1,5 @@
-define(["dojo/_base/lang","dojo/_base/declare","dojo/_base/fx","dojo/_base/html","dojo/_base/connect","dijit/_Widget","dojo/dom-construct", "dojo/dom-class"], 
-function(lang,declare,fx,html,connect,Widget,dom,domClass) {
+define(["dojo/_base/lang","dojo/_base/declare","dojo/_base/fx","dojo/_base/html","dojo/_base/connect","dijit/_Widget","dojo/dom-construct", "dojo/dom-attr", "dojo/dom-class"], 
+function(lang,declare,fx,html,connect,Widget,dom,domAttr,domClass) {
 
 return declare("dojox.gauges._Indicator",[Widget],{
 	// summary:
@@ -145,7 +145,7 @@ return declare("dojox.gauges._Indicator",[Widget],{
 		var n = this.domNode = this.srcNodeRef ? this.srcNodeRef: dom.create("div");
 		domClass.add(n, "dojoxGaugeIndicatorDiv");
 		var title = dom.create("label");
-		if (this.title) title.innerHTML = this.title + ":";
+		if (this.title) domAttr.set(title, "textContent", this.title + ":");
 		dom.place(title, n);
 		this.valueNode = dom.create("input", {
 			className: "dojoxGaugeIndicatorInput",
