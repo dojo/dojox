@@ -7,13 +7,14 @@ define([
 	"dojo/_base/window",
 	"dojo/_base/connect",
 	"dojo/_base/sniff",
+	"dojo/dom-attr",
 	"dojo/query",
 	"dojo/keys",
 	"dojo/string",
 	"../_Plugin",
 	"../../EnhancedGrid",
 	"../../cells/dijit"
-], function(declare, array, evt, lang, html, win, connect, has, query, keys, string, _Plugin, EnhancedGrid){
+], function(declare, array, evt, lang, html, win, connect, has, domAttr, query, keys, string, _Plugin, EnhancedGrid){
 
 var gridCells = lang.getObject("dojox.grid.cells");
 
@@ -193,7 +194,7 @@ var RowSelector = declare("dojox.grid.cells.RowSelector", gridCells._Widget, {
 			}
 			selector.setAttribute("aria-checked", value);
 			if(this.inA11YMode){
-				selector.firstChild.innerHTML = (value ? this.checkedText : this.unCheckedText);
+				domAttr.set(selector.firstChild, "innerHTML", (value ? this.checkedText : this.unCheckedText));
 			}
 		}
 	},

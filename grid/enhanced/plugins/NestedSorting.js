@@ -6,12 +6,13 @@ define([
 	"dojo/_base/html",
 	"dojo/_base/event",
 	"dojo/_base/window",
+	"dojo/dom-attr",
 	"dojo/keys",
 	"dojo/query",
 	"dojo/string",
 	"../_Plugin",
 	"../../EnhancedGrid"
-], function(declare, array, connect, lang, html, evt, win, keys, query, string, _Plugin, EnhancedGrid){
+], function(declare, array, connect, lang, html, evt, win, domAttr, keys, query, string, _Plugin, EnhancedGrid){
 
 var NestedSorting = declare("dojox.grid.enhanced.plugins.NestedSorting", _Plugin, {
 	// summary:
@@ -44,10 +45,10 @@ var NestedSorting = declare("dojox.grid.enhanced.plugins.NestedSorting", _Plugin
 	_currRegionIdx: -1,
 	
 	_a11yText: {
-		'dojoxGridDescending'   : '&#9662;',
-		'dojoxGridAscending'    : '&#9652;',
-		'dojoxGridAscendingTip' : '&#1784;',
-		'dojoxGridDescendingTip': '&#1783;',
+		'dojoxGridDescending'   : '\u25BE',
+		'dojoxGridAscending'    : '\u25B4',
+		'dojoxGridAscendingTip' : '\u06F8',
+		'dojoxGridDescendingTip': '\u06F7',
 		'dojoxGridUnsortedTip'  : 'x' //'&#10006;'
 	},
 	
@@ -249,7 +250,7 @@ var NestedSorting = declare("dojox.grid.enhanced.plugins.NestedSorting", _Plugin
 			var a2 = query('.dojoxGridSortBtnNested', node)[0];
 			a1.className = 'dojoxGridSortBtn dojoxGridSortBtnSingle';
 			a2.className = 'dojoxGridSortBtn dojoxGridSortBtnNested';
-			a2.innerHTML = '1';
+			domAttr.set(a2, "textContent", '1');
 			html.removeClass(node, 'dojoxGridCellShowIndex');
 			html.removeClass(node.firstChild, 'dojoxGridSortNodeSorted');
 			html.removeClass(node.firstChild, 'dojoxGridSortNodeAsc');
@@ -302,18 +303,18 @@ var NestedSorting = declare("dojox.grid.enhanced.plugins.NestedSorting", _Plugin
 			nestedIndex = nestedSortBtn.innerHTML;
 		}
 		if(this.isAsc(i)){
-			nestedSortBtn.innerHTML = nestedIndex + this._a11yText.dojoxGridDescending;
+			domAttr.set(nestedSortBtn, "textContent", nestedIndex + this._a11yText.dojoxGridDescending);
 		}else if(this.isDesc(i)){
-			nestedSortBtn.innerHTML = nestedIndex + this._a11yText.dojoxGridUnsortedTip;
+			domAttr.set(nestedSortBtn, "textContent", nestedIndex + this._a11yText.dojoxGridUnsortedTip);
 		}else{
-			nestedSortBtn.innerHTML = nestedIndex + this._a11yText.dojoxGridAscending;
+			domAttr.set(nestedSortBtn, "textContent", nestedIndex + this._a11yText.dojoxGridAscending);
 		}
 		if(this._currMainSort === 'none'){
-			singleSortBtn.innerHTML = this._a11yText.dojoxGridAscending;
+			domAttr.set(singleSortBtn, "textContent", this._a11yText.dojoxGridAscending);
 		}else if(this._currMainSort === 'asc'){
-			singleSortBtn.innerHTML = this._a11yText.dojoxGridDescending;
+			domAttr.set(singleSortBtn, "textContent", this._a11yText.dojoxGridDescending);
 		}else if(this._currMainSort === 'desc'){
-			singleSortBtn.innerHTML = this._a11yText.dojoxGridUnsortedTip;
+			domAttr.set(singleSortBtn, "textContent", this._a11yText.dojoxGridUnsortedTip);
 		}
 	},
 	_onHeaderCellMouseOut: function(e){
@@ -465,23 +466,23 @@ var NestedSorting = declare("dojox.grid.enhanced.plugins.NestedSorting", _Plugin
 
 		var a11y = html.hasClass(win.body(), "dijit_a11y");
 		if(!data){
-			nestedSortBtn.innerHTML = this._sortDef.length + 1;
+			domAttr.set(nestedSortBtn, "textContent", this._sortDef.length + 1);
 			nestedSortBtn.title = string.substitute(this.nls.sortingState, [this.nls.nestedSort, this.nls.ascending]);
-			if(a11y){sortNode.innerHTML = this._a11yText.dojoxGridUnsortedTip;}
+			if(a11y){domAttr.set(sortNode, "textContent", this._a11yText.dojoxGridUnsortedTip);}
 			return;
 		}
 		if(data.index || (data.index === 0 && this._sortDef.length > 1)){
-			nestedSortBtn.innerHTML = data.index + 1;
+			domAttr.set(nestedSortBtn, "textContent", data.index + 1);
 		}
 		html.addClass(sortNode, 'dojoxGridSortNodeSorted');
 		if(this.isAsc(cellIdx)){
 			html.addClass(sortNode, 'dojoxGridSortNodeAsc');
 			nestedSortBtn.title = string.substitute(this.nls.sortingState, [this.nls.nestedSort, this.nls.descending]);
-			if(a11y){sortNode.innerHTML = this._a11yText.dojoxGridAscendingTip;}
+			if(a11y){domAttr.set(sortNode, "textContent", this._a11yText.dojoxGridAscendingTip);}
 		}else if(this.isDesc(cellIdx)){
 			html.addClass(sortNode, 'dojoxGridSortNodeDesc');
 			nestedSortBtn.title = string.substitute(this.nls.sortingState, [this.nls.nestedSort, this.nls.unsorted]);
-			if(a11y){sortNode.innerHTML = this._a11yText.dojoxGridDescendingTip;}
+			if(a11y){domAttr.set(sortNode, "textContent", this._a11yText.dojoxGridDescendingTip);}
 		}
 		html.addClass(sortNode, (data.index === 0 ? 'dojoxGridSortNodeMain' : 'dojoxGridSortNodeSub'));
 	},

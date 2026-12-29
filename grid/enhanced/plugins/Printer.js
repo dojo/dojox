@@ -152,9 +152,11 @@ var Printer = declare("dojox.grid.enhanced.plugins.Printer", _Plugin, {
 		//		undefined
 		var win, _this = this,
 			fillDoc = function(w){
-				var doc = w.document;
+				var doc = w.document,
+					// a page that enforces Trusted Types only accepts TrustedHTML for document.write()
+					trustedTypesPolicy = has("config-trustedTypesPolicy");
 				doc.open();
-				doc.write(htmlStr);
+				doc.write(trustedTypesPolicy ? trustedTypesPolicy.createHTML(htmlStr) : htmlStr);
 				doc.close();
 				_this.normalizeRowHeight(doc);
 			};
@@ -166,7 +168,8 @@ var Printer = declare("dojox.grid.enhanced.plugins.Printer", _Plugin, {
 			//In opera and chrome the iframe.contentWindow.print
 			//will also print the outside window. So we must create a
 			//stand-alone new window.
-			win = window.open("javascript: ''", "",
+			//No URL: a javascript: URL is blocked on a page that enforces Trusted Types.
+			win = window.open("", "",
 				"status=0,menubar=0,location=0,toolbar=0,width=1,height=1,resizable=0,scrollbars=0");
 			fillDoc(win);
 			win.print();
