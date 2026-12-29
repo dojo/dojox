@@ -2,7 +2,7 @@ define(["dojo"], function(dojo) {
 
 	// Prefer the platform CSPRNG when present, fall back to Math.random().
 	var getCrypto = function(){
-		var c = typeof window != "undefined" && (window.crypto || window.msCrypto);
+		var c = dojo.global.crypto || dojo.global.msCrypto;
 		return c && typeof c.getRandomValues == "function" ? c : null;
 	};
 

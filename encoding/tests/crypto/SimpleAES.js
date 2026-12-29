@@ -1,4 +1,4 @@
-define(['doh', '../../crypto/SimpleAES'], function(doh, SimpleAES){
+define(['doh', 'dojo/_base/kernel', '../../crypto/SimpleAES'], function(doh, dojo, SimpleAES){
 	var message="The rain in Spain falls mainly on the plain.";
 	var key="foo-bar-baz";
 	var enc = null;
@@ -20,6 +20,17 @@ define(['doh', '../../crypto/SimpleAES'], function(doh, SimpleAES){
 				t.assertEqual(16, nonce.length);
 				t.assertFalse(seen.hasOwnProperty(nonce));
 				seen[nonce] = true;
+			}
+		},
+		function testNonceUsesPlatformCrypto(t){
+			var c = dojo.global.crypto || dojo.global.msCrypto;
+			if(!c || typeof c.getRandomValues != "function"){ return; }
+			var saved = Math.random;
+			Math.random = function(){ throw new Error("Math.random must not be used"); };
+			try{
+				t.assertEqual("a", SimpleAES.decrypt(SimpleAES.encrypt("a", key), key));
+			}finally{
+				Math.random = saved;
 			}
 		},
 		function testDecryptTimestampNonce(t){
