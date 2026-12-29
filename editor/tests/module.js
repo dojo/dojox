@@ -8,6 +8,7 @@ try{
 	doh.registerUrl("dojox.editor.tests.editorAutoUrlLinkEscape", dojo.moduleUrl("dojox","editor/tests/editorAutoUrlLinkEscape.html"+userArgs));
 	doh.registerUrl("dojox.editor.tests.editorPreviewScript", dojo.moduleUrl("dojox","editor/tests/editorPreviewScript.html"+userArgs));
 	doh.registerUrl("dojox.editor.tests.editorDialogQuotes", dojo.moduleUrl("dojox","editor/tests/editorDialogQuotes.html"+userArgs));
+	doh.registerUrl("dojox.editor.tests.trustedTypes", dojo.moduleUrl("dojox","editor/tests/trustedTypes.html"+userArgs));
 
     
 }catch(e){
