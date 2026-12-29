@@ -187,7 +187,9 @@ var LocalImage = dojo.declare("dojox.editor.plugins.LocalImage", LinkDialog.ImgL
 		messages.uploadable = this.uploadable ? "inline" : "none";
 		this._uniqueId = messages.id;
 		this._setContent("<div class='" + this._cssPrefix + "Title'>" + dropDown.title + "</div>" +
-			dojo.string.substitute(this.linkDialogTemplate, messages));
+			dojo.string.substitute(this.linkDialogTemplate, messages, function(value){
+				return value == null ? value : dojo.string.escape("" + value);
+			}));
 		dropDown.startup();
 		
 		var urlInput = (this._urlInput = registry.byId(this._uniqueId + "_urlInput"));

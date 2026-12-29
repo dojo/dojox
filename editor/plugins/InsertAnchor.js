@@ -90,7 +90,9 @@ var InsertAnchor = dojo.declare("dojox.editor.plugins.InsertAnchor", _Plugin, {
 
 		this.dropDown.set('content', dropDown.title +
 			"<div style='border-bottom: 1px black solid;padding-bottom:2pt;margin-bottom:4pt'></div>" +
-			dojo.string.substitute(this._template, messages));
+			dojo.string.substitute(this._template, messages, function(value){
+				return value == null ? value : dojo.string.escape("" + value);
+			}));
 
 		dropDown.startup();
 		this._anchorInput = dijit.byId(this._uniqueId + "_anchorInput");

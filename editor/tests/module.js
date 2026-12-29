@@ -7,6 +7,7 @@ try{
 	doh.registerUrl("dojox.editor.tests.robot.Editor_Smiley", dojo.moduleUrl("dojox","editor/tests/robot/Editor_Smiley.html"+userArgs), 99999999);
 	doh.registerUrl("dojox.editor.tests.editorAutoUrlLinkEscape", dojo.moduleUrl("dojox","editor/tests/editorAutoUrlLinkEscape.html"+userArgs));
 	doh.registerUrl("dojox.editor.tests.editorPreviewScript", dojo.moduleUrl("dojox","editor/tests/editorPreviewScript.html"+userArgs));
+	doh.registerUrl("dojox.editor.tests.editorDialogQuotes", dojo.moduleUrl("dojox","editor/tests/editorDialogQuotes.html"+userArgs));
 
     
 }catch(e){
