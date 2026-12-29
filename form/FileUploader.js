@@ -473,7 +473,7 @@ return declare("dojox.form.FileUploader", [Widget, TemplatedMixin, Contained], {
 			domStyle.set(this.domNode, "lineHeight", this.norm.lh + "px");
 		}
 		if(this.showProgress){
-			this.progTextNode.innerHTML = this.progressMessage;
+			domAttr.set(this.progTextNode, "innerHTML", this.progressMessage);
 			domStyle.set(this.progTextNode, {
 				width:this.fhtml.nr.w+"px",
 				height:(this.fhtml.nr.h+0)+"px",
@@ -511,7 +511,7 @@ return declare("dojox.form.FileUploader", [Widget, TemplatedMixin, Contained], {
 		}
 
 		try{
-			this.insideNode.innerHTML = this.fhtml.cn;
+			domAttr.set(this.insideNode, "innerHTML", this.fhtml.cn);
 		}catch(e){
 			// You have got to be kidding me. IE does us he favor of checking that
 			// we aren't inserting the improper type of content with innerHTML into
@@ -787,7 +787,7 @@ return declare("dojox.form.FileUploader", [Widget, TemplatedMixin, Contained], {
 				// have to use tables because of IE. Grumble.
 				str += '<table id="file_'+d.name+'" class="fileToUpload"><tr><td class="fileToUploadClose"></td><td class="fileToUploadName">'+d.name+'</td><td class="fileToUploadSize">'+(d.size ? Math.ceil(d.size*.001) +"kb" : "")+'</td></tr></table>'
 			}, this);
-			dom.byId(this.fileListId).innerHTML = str;
+			domAttr.set(this.fileListId, "innerHTML", str);
 		}
 	},
 

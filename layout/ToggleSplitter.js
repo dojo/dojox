@@ -1,4 +1,4 @@
-define("dojox/layout/ToggleSplitter", ["dojo", "dijit", "dijit/layout/BorderContainer"], function(dojo, dijit) {
+define("dojox/layout/ToggleSplitter", ["dojo", "dijit", "dojo/dom-attr", "dijit/layout/BorderContainer"], function(dojo, dijit, domAttr) {
 
 dojo.experimental("dojox.layout.ToggleSplitter");
 
@@ -244,7 +244,7 @@ var ToggleSplitter = dojo.declare("dojox.layout.ToggleSplitter", dijit.layout._S
 			arrow = "&#9664";
 		}
 
-		this.a11yText.innerHTML = arrow;
+		domAttr.set(this.a11yText, "innerHTML", arrow);
 	},
 
 	_setStateAttr: function(/*String*/ state){

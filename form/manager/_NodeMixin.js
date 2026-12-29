@@ -303,7 +303,7 @@ define([
 					return elem.value || ""; // String
 				case "button":
 					if(isSetter){
-						elem.innerHTML = "" + value;
+						domAttr.set(elem, "innerHTML", "" + value);
 						return this;
 					}
 					// getter

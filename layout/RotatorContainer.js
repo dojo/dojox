@@ -1,7 +1,7 @@
-define(["dojo/_base/declare","dojo/_base/html","dojo/_base/connect","dojo/_base/lang","dojo/_base/array",
+define(["dojo/_base/declare","dojo/_base/html","dojo/dom-attr","dojo/_base/connect","dojo/_base/lang","dojo/_base/array",
 	"dojo/_base/fx","dojo/fx","dijit/_base/manager","dijit/layout/StackContainer","dijit/layout/StackController","dijit/_Widget",
 	"dijit/_Templated","dijit/_Contained"
-],function(declare,html,connect,lang,array,baseFx,coreFx,manager,
+],function(declare,html,domAttr,connect,lang,array,baseFx,coreFx,manager,
 	StackContainer,StackController,Widget,Templated,Contained){
 
 var RotatorContainer = declare("dojox.layout.RotatorContainer",[StackContainer, Templated], {
@@ -462,10 +462,10 @@ declare("dojox.layout.RotatorPager", [Widget, Templated, Contained], {
 		//		Updates the pager's play/pause button, current child, and total number of children.
 		this._state(playing);
 		if(this.current && current){
-			this.current.innerHTML = current;
+			domAttr.set(this.current, "innerHTML", current);
 		}
 		if(this.total && total){
-			this.total.innerHTML = total;
+			domAttr.set(this.total, "innerHTML", total);
 		}
 	}
 });
