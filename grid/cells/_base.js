@@ -20,7 +20,7 @@ define([
 			if(this.deferred){
 				this.deferred.addBoth(lang.hitch(this, function(text){
 					if(this.domNode){
-						this.domNode.innerHTML = text;
+						domAttr.set(this.domNode, "innerHTML", text);
 					}
 				}));
 			}

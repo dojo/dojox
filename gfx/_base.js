@@ -144,7 +144,7 @@ function(kernel, lang, Color, has, win, arr, dom, domConstruct, domGeom, domAttr
 		}else{
 			box = domGeom.getMarginBox(m);
 		}
-		m.innerHTML = "";
+		domConstruct.empty(m);
 		return box;
 	};
 
