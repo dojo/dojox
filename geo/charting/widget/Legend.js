@@ -6,10 +6,11 @@ define([
 	"dojo/_base/html",
 	"dojo/dom",
 	"dojo/dom-construct",
+	"dojo/dom-attr",
 	"dojo/dom-class",
 	"dojo/_base/window",
 	"dijit/_Widget"
-], function(dojo, lang, arr, declare, html,dom,domConstruct,domClass, win, Widget){
+], function(dojo, lang, arr, declare, html,dom,domConstruct,domAttr,domClass, win, Widget){
 
 	return declare("dojox.geo.charting.widget.Legend",Widget, {
 		// summary:
@@ -87,7 +88,7 @@ define([
 			}
 
 			div.style.background = color;
-			text.innerHTML = String(label);
+			domAttr.set(text, "textContent", String(label));
 		}
 	});
 });
