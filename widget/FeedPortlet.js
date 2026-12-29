@@ -49,7 +49,7 @@ dojo.declare("dojox.widget.FeedPortlet", dojox.widget.Portlet, {
 	onFeedError: function(){
 		// summary:
 		//		Called when a feed fails to load successfully.
-		dojo.attr(this.containerNode, "innerHTML", "Error accessing the feed.");
+		dojo.attr(this.containerNode, "textContent", "Error accessing the feed.");
 	},
 
 	addChild: function(child){
@@ -378,7 +378,7 @@ dojo.declare("dojox.widget.PortletFeedSettings",
 			// edit the URL.
 			var text = this.text = new dijit.form.TextBox({});
 			dojo.create("span", {
-				innerHTML: "Choose Url: "
+				textContent: "Choose Url: "
 			}, this.domNode);
 			this.addChild(text);
 		}
@@ -437,7 +437,7 @@ dojo.declare("dojox.widget.PortletFeedSettings",
 				if(!this.urls && dojo.query("option[value='" + url + "']", this.text).length < 1){
 					dojo.place(dojo.create("option", {
 						value: url,
-						innerHTML: url,
+						textContent: url,
 						selected: "true"
 					}), this.text, "first");
 				}

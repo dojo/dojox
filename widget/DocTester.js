@@ -42,7 +42,7 @@ dojo.declare('dojox.widget.DocTester',
 			this.inherited("postCreate", arguments);
 			dojo.connect(this.runButtonNode, "onClick", dojo.hitch(this, "runTests"));
 			dojo.connect(this.resetButtonNode, "onClick", dojo.hitch(this, "reset"));
-			dojo.attr(this.numTestsNode, "innerHTML", this.tests.length);
+			dojo.attr(this.numTestsNode, "textContent", this.tests.length);
 		},
 		
 		runTests:function(){
@@ -52,13 +52,14 @@ dojo.declare('dojox.widget.DocTester',
 				dojo.query(".testNum"+i, this.domNode).addClass(ret.success ? "resultOk" : "resultNok");
 				if (!ret.success){
 					results.nok++;
-					dojo.attr(this.numTestsNokNode, "innerHTML", results.nok);
+					dojo.attr(this.numTestsNokNode, "textContent", results.nok);
 					var act = dojo.query(".testNum"+i+" .actualResult", this.domNode)[0];
 					dojo.style(act, "display", "inline");
-					dojo.attr(dojo.query(".result", act)[0], "innerHTML", dojo.toJson(ret.actualResult));
+					// String() because toJson(undefined) is undefined, which would leave the node empty
+					dojo.attr(dojo.query(".result", act)[0], "textContent", String(dojo.toJson(ret.actualResult)));
 				} else {
 					results.ok++;
-					dojo.attr(this.numTestsOkNode, "innerHTML", results.ok);
+					dojo.attr(this.numTestsOkNode, "textContent", results.ok);
 				}
 			}
 			this.runButtonNode.cancel();
@@ -71,8 +72,8 @@ dojo.declare('dojox.widget.DocTester',
 			//		Reset the DocTester visuals and enable the "Run tests" button again.
 			dojo.style(this.runButtonNode.domNode, "display", "");
 			dojo.style(this.resetButtonNode.domNode, "display", "none");
-			dojo.attr(this.numTestsOkNode, "innerHTML", "0");
-			dojo.attr(this.numTestsNokNode, "innerHTML", "0");
+			dojo.attr(this.numTestsOkNode, "textContent", "0");
+			dojo.attr(this.numTestsNokNode, "textContent", "0");
 			dojo.query(".actualResult", this.domNode).style("display", "none");
 			dojo.query(".testCase", this.domNode).removeClass("resultOk").removeClass("resultNok");
 		},

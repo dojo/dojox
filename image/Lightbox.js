@@ -282,7 +282,7 @@ define(["require", "dojo", "dijit", "dojox", "dojo/dom-attr", "dojo/text!./resou
 					src = (sr && sr.href) || _t.errorImg;
 				}
 				// FIXME: implement titleTemplate
-				domAttr.set(_t.groupCount, "innerHTML", " (" + (_t._index + 1) + " of " + Math.max(1, _t.inGroup.length) + ")");
+				domAttr.set(_t.groupCount, "textContent", " (" + (_t._index + 1) + " of " + Math.max(1, _t.inGroup.length) + ")");
 				_t.prevButtonNode.style.visibility = "visible";
 				_t.nextButtonNode.style.visibility = "visible";
 			}else{

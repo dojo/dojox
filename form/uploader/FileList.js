@@ -128,7 +128,7 @@ return declare("dojox.form.uploader.FileList", Base, {
 	},
 
 	_progress: function(/*Object*/ customEvent){
-		domAttr.set(this.percentTextNode, "innerHTML", customEvent.percent);
+		domAttr.set(this.percentTextNode, "textContent", customEvent.percent);
 		domStyle.set(this.percentBarNode, "width", customEvent.percent);
 	},
 
@@ -167,7 +167,7 @@ return declare("dojox.form.uploader.FileList", Base, {
 		var c, r = this.listNode.insertRow(-1);
 		c = r.insertCell(-1);
 		domClass.add(c, "dojoxUploaderIndex");
-		domAttr.set(c, "innerHTML", index);
+		domAttr.set(c, "textContent", index);
 
 		c = r.insertCell(-1);
 		domClass.add(c, "dojoxUploaderIcon");
@@ -179,7 +179,7 @@ return declare("dojox.form.uploader.FileList", Base, {
 		if(this._fileSizeAvail){
 			c = r.insertCell(-1);
 			domClass.add(c, "dojoxUploaderSize");
-			domAttr.set(c, "innerHTML", this.convertBytes(size).value);
+			domAttr.set(c, "textContent", this.convertBytes(size).value);
 		}
 
 		this.rowAmt++;

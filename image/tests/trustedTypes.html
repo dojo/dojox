@@ -54,8 +54,9 @@
 			}
 
 			// Runs create(), then checks that it didn't throw, that no HTML string reached a sink without
-			// going through the configured policy, and that the policy got each of the expected strings.
-			function check(create, expectedPolicyInput){
+			// going through the configured policy, that the policy got each of the expected strings, and that it
+			// got none of the strings in text, which are set with textContent.
+			function check(create, expectedPolicyInput, text){
 				var violations = trustedTypesViolations.length;
 				policyInput = [];
 				create();
@@ -63,6 +64,9 @@
 				for(var i = 0; i < (expectedPolicyInput || []).length; i++){
 					doh.t(policyInput.indexOf(expectedPolicyInput[i]) >= 0,
 						"policy got " + expectedPolicyInput[i] + " (got: " + policyInput.join(" | ") + ")");
+				}
+				for(i = 0; i < (text || []).length; i++){
+					doh.t(policyInput.indexOf(text[i]) < 0, "policy got the text " + text[i]);
 				}
 			}
 
@@ -91,7 +95,7 @@
 						second.startup();
 						single.startup();
 						first.show();
-					}, ["<b>first</b>", " (1 of 2)"]);
+					}, ["<b>first</b>"], [" (1 of 2)"]);
 					dialog = first._attachedDialog;
 					doh.is("<b>first</b>", dialog.textNode.innerHTML.toLowerCase());
 					doh.is(" (1 of 2)", dialog.groupCount.innerHTML);
