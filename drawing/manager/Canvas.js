@@ -1,5 +1,5 @@
-define(["dojo", "../util/oo", "dojox/gfx"], 
-function(dojo, oo, gfx){
+define(["dojo", "dojo/dom-construct", "../util/oo", "dojox/gfx"], 
+function(dojo, domConstruct, oo, gfx){
 
 	//dojox.drawing.manager.Canvas = 
 	return oo.declare(
@@ -142,10 +142,10 @@ function(dojo, oo, gfx){
 				//		Special method used to detect the width (and height)
 				//		of the browser scrollbars. Becomes memoized.
 
-				var p = dojo.create('div');
-				p.innerHTML = '<div style="width:50px;height:50px;overflow:hidden;position:absolute;top:0;left:-1000px;"><div style="height:100px;"></div>';
-				var div = p.firstChild;
-				dojo.body().appendChild(div);
+				var div = domConstruct.create('div', {
+					style: {width:"50px", height:"50px", overflow:"hidden", position:"absolute", top:"0", left:"-1000px"}
+				}, dojo.body());
+				domConstruct.create('div', {style: {height:"100px"}}, div);
 				var noscroll = dojo.contentBox(div).h;
 				dojo.style(div, "overflow", "scroll");
 				var scrollWidth = noscroll - dojo.contentBox(div).h;

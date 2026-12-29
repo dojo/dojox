@@ -1,5 +1,5 @@
-define(["dojo", "../util/oo", "../util/positioning"], 
-function(dojo, oo, positioning){
+define(["dojo", "dojo/dom-attr", "../util/oo", "../util/positioning"], 
+function(dojo, domAttr, oo, positioning){
 
 //dojox.drawing.annotations.Angle = 
 return oo.declare(
@@ -64,11 +64,11 @@ return oo.declare(
 
 			var angle=this.stencil.getAngle();
 			if(this.stencil.style.zAxis && this.stencil.shortType=="vector"){
-			  node.innerHTML = this.stencil.data.cosphi > 0 ? "out of" : "into";
+			  domAttr.set(node, "textContent", this.stencil.data.cosphi > 0 ? "out of" : "into");
 			}else if(this.stencil.shortType=="line"){
-			  node.innerHTML = this.stencil.style.zAxis?"out of":Math.ceil(angle%180);
+			  domAttr.set(node, "textContent", this.stencil.style.zAxis?"out of":Math.ceil(angle%180));
 			}else{
-			  node.innerHTML = Math.ceil(angle);
+			  domAttr.set(node, "textContent", Math.ceil(angle));
 			}
 		},
 

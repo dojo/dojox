@@ -1,5 +1,5 @@
-define(["dojo/_base/lang", "./_base", "dojo/_base/fx", "dojo/fx","dojo/fx/easing", "dojo/dom", "dojo/dom-style", "dojo/_base/html", "dojo/_base/connect"],
-function(lang, dojoxFx, baseFx, coreFx, easingLib, dom, domStyle, htmlLib, connectUtil ){
+define(["dojo/_base/lang", "./_base", "dojo/_base/fx", "dojo/fx","dojo/fx/easing", "dojo/dom", "dojo/dom-attr", "dojo/dom-style", "dojo/_base/html", "dojo/_base/connect"],
+function(lang, dojoxFx, baseFx, coreFx, easingLib, dom, domAttr, domStyle, htmlLib, connectUtil ){
 var textFx = lang.getObject("dojox.fx.text", true);
 textFx._split = function(/*Object*/ args){
 	// summary:
@@ -64,7 +64,7 @@ textFx._split = function(/*Object*/ args){
 			html += piece;
 		}
 	}
-	node.innerHTML = html;
+	domAttr.set(node, "innerHTML", html);
 
 	// Find the newly-created spans and create their animations
 	function animatePieces(piece){
@@ -99,7 +99,7 @@ textFx._split = function(/*Object*/ args){
 	animatePieces(node.firstChild);
 	var anim = coreFx.combine(animations);
 	connectUtil.connect(anim, "onEnd", anim, function(){
-		node.innerHTML = originalHTML;
+		domAttr.set(node, "innerHTML", originalHTML);
 		domStyle.set(node, {
 			height: originalHeight,
 			width: originalWidth

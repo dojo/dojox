@@ -1,8 +1,9 @@
 define([
 	"dojo/_base/lang",
+	"dojo/dom-attr",
 	"dojo/query",
 	"../_base"
-], function(lang, query, dd){
+], function(lang, domAttr, query, dd){
 	var nl = lang.getObject("dojox.dtl.ext-dojo.NodeList", true);
 
 	var NodeList = query.NodeList;
@@ -20,7 +21,7 @@ define([
 			var render = function(template, context){
 				var content = template.render(new d._Context(context));
 				self.forEach(function(node){
-					node.innerHTML = content;
+					domAttr.set(node, "innerHTML", content);
 				});
 			};
 

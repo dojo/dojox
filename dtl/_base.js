@@ -3,11 +3,11 @@ define([
 	"dojo/_base/lang",
 	"dojox/string/tokenize",
 	"dojo/_base/json",
-	"dojo/dom",
+	"dojo/dom-attr",
 	"dojo/_base/xhr",
 	"dojox/string/Builder",
 	"dojo/_base/Deferred"], 
-	function(kernel, lang, Tokenize, json, dom, xhr, StringBuilder, deferred){
+	function(kernel, lang, Tokenize, json, domAttr, xhr, StringBuilder, deferred){
 
 	kernel.experimental("dojox.dtl");
 
@@ -264,10 +264,10 @@ define([
 				var content = this.render(new dd._Context(contextObject));
 				if(node.forEach){
 					node.forEach(function(item){
-						item.innerHTML = content;
+						domAttr.set(item, "innerHTML", content);
 					});
 				}else{
-					dom.byId(node).innerHTML = content;
+					domAttr.set(node, "innerHTML", content);
 				}
 				return this;
 			});
