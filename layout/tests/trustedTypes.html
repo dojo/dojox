@@ -58,8 +58,9 @@
 			}
 
 			// Runs create(), then checks that it didn't throw, that no HTML string reached a sink without
-			// going through the configured policy, and that the policy got each of the expected strings.
-			function check(create, expectedPolicyInput){
+			// going through the configured policy, that the policy got each of the expected strings, and that it
+			// got none of the strings in text, which are set with textContent.
+			function check(create, expectedPolicyInput, text){
 				var violations = trustedTypesViolations.length;
 				policyInput = [];
 				create();
@@ -67,6 +68,9 @@
 				for(var i = 0; i < (expectedPolicyInput || []).length; i++){
 					doh.t(policyInput.indexOf(expectedPolicyInput[i]) >= 0,
 						"policy got " + expectedPolicyInput[i] + " (got: " + policyInput.join(" | ") + ")");
+				}
+				for(i = 0; i < (text || []).length; i++){
+					doh.t(policyInput.indexOf(text[i]) < 0, "policy got the text " + text[i]);
 				}
 			}
 
@@ -135,8 +139,10 @@
 						pager = new dojox.layout.RotatorPager({ rotatorId: "rotator" }, node);
 						rc.startup();
 						pager.startup();
+					});
+					check(function(){
 						pager._update(false, 2, 3);
-					}, ["2", "3"]);
+					}, [], ["2", "3"]);
 					doh.is("2", pager.current.innerHTML);
 					doh.is("3", pager.total.innerHTML);
 					pager.destroy();
@@ -158,22 +164,33 @@
 				},
 
 				function toggleSplitter(){
-					var bc, splitter;
+					// the arrow of each region, when the pane is open and when it is closed
+					var bc, arrows = {
+						left: ["\u25C0", "\u25B6"],
+						right: ["\u25B6", "\u25C0"],
+						top: ["\u25B2", "\u25BC"],
+						bottom: ["\u25BC", "\u25B2"]
+					};
 					check(function(){
 						bc = new BorderContainer({
 							_splitterClass: ToggleSplitter,
 							style: "width: 400px; height: 200px"
 						}, place());
-						bc.addChild(new DijitContentPane({ region: "left", splitter: true, style: "width: 100px" }));
+						for(var region in arrows){
+							bc.addChild(new DijitContentPane({ region: region, splitter: true, style: "width: 50px; height: 50px" }));
+						}
 						bc.addChild(new DijitContentPane({ region: "center" }));
 						bc.startup();
-						splitter = bc.getSplitter("left");
-					}, ["&#9664"]);
-					doh.is("\u25C0", splitter.a11yText.innerHTML);
-					check(function(){
-						splitter.set("state", "closed");
-					}, ["&#9654"]);
-					doh.is("\u25B6", splitter.a11yText.innerHTML);
+					}, [], ["\u25C0", "\u25B6", "\u25B2", "\u25BC", "&#9664", "&#9654", "&#9650", "&#9660"]);
+					for(var region in arrows){
+						var splitter = bc.getSplitter(region);
+						doh.is(arrows[region][0], splitter.a11yText.innerHTML, region);
+						check(function(){
+							splitter.set("state", "closed");
+						});
+						doh.is([], policyInput, "policy got the arrow");
+						doh.is(arrows[region][1], splitter.a11yText.innerHTML, region + " closed");
+					}
 					bc.destroyRecursive();
 				}
 			]);

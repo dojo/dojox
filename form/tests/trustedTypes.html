@@ -6,8 +6,8 @@
 		createHTML() records what it gets. The default policy is there for the test harness: its
 		createScript() lets DOH evaluate code, and its createHTML() records every string that reaches an
 		HTML sink without going through dojox-test, then blocks it. Not covered,
-		because they still write strings to innerHTML: ListInput, the name and type cells of FileList, the
-		popups of the date boxes and of FilePickerTextBox, and the Flash uploaders. -->
+		because they still write strings to innerHTML: ListInput, the popups of the date boxes and of
+		FilePickerTextBox, and the Flash uploaders. -->
 	<meta http-equiv="Content-Security-Policy" content="require-trusted-types-for 'script'; trusted-types dojox-test default">
 	<title>dojox/form widgets on a page that enforces Trusted Types</title>
 	<script>
@@ -60,8 +60,9 @@
 			}
 
 			// Runs create(), then checks that it didn't throw, that no HTML string reached a sink without
-			// going through the configured policy, and that the policy got each of the expected strings.
-			function check(create, expectedPolicyInput){
+			// going through the configured policy, that the policy got each of the expected strings, and that it
+			// got none of the strings in text, which are set with textContent.
+			function check(create, expectedPolicyInput, text){
 				var violations = trustedTypesViolations.length;
 				policyInput = [];
 				create();
@@ -69,6 +70,9 @@
 				for(var i = 0; i < (expectedPolicyInput || []).length; i++){
 					doh.t(policyInput.indexOf(expectedPolicyInput[i]) >= 0,
 						"policy got " + expectedPolicyInput[i] + " (got: " + policyInput.join(" | ") + ")");
+				}
+				for(i = 0; i < (text || []).length; i++){
+					doh.t(policyInput.indexOf(text[i]) < 0, "policy got the text " + text[i]);
 				}
 			}
 
@@ -110,25 +114,24 @@
 				},
 
 				function fileList(){
-					var uploader, list, policy = dojoConfig.trustedTypesPolicy;
+					var uploader, list;
 					check(function(){
 						uploader = new Uploader({ label: "Browse" }, place());
 						uploader.startup();
 						list = new FileList({ uploaderId: uploader.id }, place());
 						list.startup();
 						list._progress({ percent: "25%" });
-					}, ["25%"]);
+					}, [], ["25%"]);
 					doh.is("25%", list.percentTextNode.innerHTML);
 					doh.is("25%", list.percentBarNode.style.width);
 
-					// The cells of the type and the name are not covered here, so these two are TrustedHTML
-					var type = policy.createHTML("TXT"), name = policy.createHTML("a.txt");
 					check(function(){
-						list._addRow(1, type, name, 2048);
-					}, ["1", list.convertBytes(2048).value]);
+						list._addRow(1, "TXT", "a.txt", 2048);
+					}, [], ["1", "a.txt", "2.0 kb"]);
 					var cells = list.listNode.rows[0].cells;
 					doh.is("1", cells[0].innerHTML);
-					doh.is(list.convertBytes(2048).value, cells[3].innerHTML);
+					doh.is("a.txt", cells[2].innerHTML);
+					doh.is("2.0 kb", cells[3].innerHTML);
 					list.destroy();
 					uploader.destroy();
 				},

@@ -42,7 +42,7 @@ define([
 
 		_setValueAttr: function(value){
 			var year = value.getFullYear();
-			domAttr.set(this.header, "innerHTML", year);
+			domAttr.set(this.header, "textContent", year);
 			// We should be keeping this info around, might as well expose it too. 
 			// Added while patching http://bugs.dojotoolkit.org/ticket/15520 
 			this.set("displayedYear", year); 

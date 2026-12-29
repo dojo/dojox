@@ -144,7 +144,7 @@ define([
 			//Populate the footer with today's date.
 			var today = new Date();
 
-			domAttr.set(this.footer, "innerHTML", "Today: " +
+			domAttr.set(this.footer, "textContent", "Today: " +
 				dojoDateLocale.format(today, {
 					formatLength:this.footerFormat,
 					selector:'date',
