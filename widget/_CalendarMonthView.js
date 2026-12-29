@@ -3,10 +3,11 @@ define([
 	"./_CalendarView",
 	"dijit/_TemplatedMixin",
 	"./_CalendarMonthYearView",
+	"dojo/dom-attr",
 	"dojo/dom-class",
 	"dojo/_base/event",
 	"dojo/text!./Calendar/CalendarMonth.html"
-], function(declare, _CalendarView, _TemplatedMixin, _CalendarMonthYearView, domClass, event, template){
+], function(declare, _CalendarView, _TemplatedMixin, _CalendarMonthYearView, domAttr, domClass, event, template){
 	return declare("dojox.widget._CalendarMonthView", [_CalendarView, _TemplatedMixin], {
 		// summary:
 		//		A Calendar view listing the 12 months of the year
@@ -40,7 +41,8 @@ define([
 		},
 
 		_setValueAttr: function(value){
-			var year = this.header.innerHTML = value.getFullYear(); 
+			var year = value.getFullYear();
+			domAttr.set(this.header, "innerHTML", year);
 			// We should be keeping this info around, might as well expose it too. 
 			// Added while patching http://bugs.dojotoolkit.org/ticket/15520 
 			this.set("displayedYear", year); 

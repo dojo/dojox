@@ -5,6 +5,7 @@ define([
 	"dojo/aspect",
 	"dojo/topic",
 	"dojo/_base/fx", // fx.fadeOut
+	"dojo/dom-attr", // domAttr.set
 	"dojo/dom-style", // domStyle.set
 	"dojo/dom-class", // domClass.add
 	"dojo/dom-geometry", // domGeometry.getMarginBox
@@ -15,7 +16,7 @@ define([
 	"dojo/fx",
 	"dojo/has",
 	"dojo/window"
-], function(declare, lang, on, aspect, topic, baseFx, domStyle, domClass, domGeometry, registry, _WidgetBase, _TemplatedMixin, BackgroundIframe, coreFx, has, window){
+], function(declare, lang, on, aspect, topic, baseFx, domAttr, domStyle, domClass, domGeometry, registry, _WidgetBase, _TemplatedMixin, BackgroundIframe, coreFx, has, window){
 
 	lang.getObject("dojox.widget", true);
 
@@ -199,7 +200,7 @@ define([
 			if(message && this.isVisible){
 				message = this.contentNode.innerHTML + this.separator + message;
 			}
-			this.contentNode.innerHTML = message;
+			domAttr.set(this.contentNode, "innerHTML", message);
 		},
 		_cancelHideTimer:function(){
 			if (this._hideTimer){

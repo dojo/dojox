@@ -152,7 +152,7 @@ return declare("dojox.widget.Standby", [_Widget, _TemplatedMixin],{
 			}
 
 			if(this.text){
-				this._textNode.innerHTML = this.text;
+				attr.set(this._textNode, "innerHTML", this.text);
 			}
 			if(this.centerIndicator === "image"){
 				this._centerNode = this._imageNode;
@@ -617,7 +617,7 @@ return declare("dojox.widget.Standby", [_Widget, _TemplatedMixin],{
 		//		if using text display.
 		// text: String
 		//		The text to set.
-		this._textNode.innerHTML = text;
+		attr.set(this._textNode, "innerHTML", text);
 		this.text = text;
 	},
 

@@ -2,6 +2,7 @@ define([
 	"doh/main",
 	"require",
 	"dojox/widget/tests/_Invalidating",
+	"dojox/widget/tests/trustedTypes",
 	"dojox/widget/tests/Selection"
 ], function(doh, require){
 	doh.registerUrl("dojox.widget.tests.Rotator", require.toUrl("./Rotator.html"), 999999);
