@@ -7,7 +7,7 @@ define([
 	"dojo/query",
 	"dojo/data/util/simpleFetch",
 	"dojox/xml/parser",
-	"./util/parseHtml"], function (kernel, lang, declare, dxhr, array, query, simpleFetch, parser, parseHtml) {
+	"dojo/dom-construct"], function (kernel, lang, declare, dxhr, array, query, simpleFetch, parser, domConstruct) {
 kernel.experimental("dojox.data.OpenSearchStore");
 
 var OpenSearchStore = declare("dojox.data.OpenSearchStore", null, {
@@ -246,7 +246,7 @@ var OpenSearchStore = declare("dojox.data.OpenSearchStore", null, {
 	},
 	
 	_processOSDxml: function(data){
-		return query(this.itemPath, parseHtml(data));
+		return query(this.itemPath, domConstruct.parseHtml(data));
 	},
 	
 	_processItemxml: function(item, attribute){
