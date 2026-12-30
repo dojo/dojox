@@ -201,7 +201,7 @@ define([
 			var doc = this.ownerDocument;
 			if(message && this.isVisible && this.contentNode.firstChild){
 				// The separator is developer supplied markup, the message is text.
-				this.contentNode.appendChild(domConstruct.toDom(this.separator, this.ownerDocument));
+				this.contentNode.appendChild(domConstruct.toDom(this.separator, doc));
 			}else{
 				domConstruct.empty(this.contentNode);
 			}
