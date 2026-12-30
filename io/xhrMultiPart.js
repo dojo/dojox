@@ -147,8 +147,6 @@ define([
 			out = tmp.join("\r\n");
 		}
 
-		console.log(out);
-
 		return dojo.rawXhrPost(dojo.mixin(args, {
 			contentType: "multipart/form-data; boundary=" + boundary,
 			postData: out
