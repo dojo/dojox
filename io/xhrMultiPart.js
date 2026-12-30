@@ -24,6 +24,21 @@ define([
 		//		Optional transfer encoding header value.
 	};
 	=====*/
+	function _escapeName(/* String */name){
+		// summary:
+		//		Encode a field or file name for the Content-Disposition header, like browsers do.
+		return ("" + name).replace(/\r/g, "%0D").replace(/\n/g, "%0A").replace(/"/g, "%22");	//	String
+	}
+
+	function _headerValue(/* String */value){
+		// summary:
+		//		Return the value of a header, throw if it would start another header.
+		if(/[\r\n]/.test(value)){
+			throw new Error("The headers of a multi-part request can't contain line breaks.");
+		}
+		return value;	//	String
+	}
+
 	function _createPart(/*__xhrContentArgs */args, /* String */boundary){
 		// summary:
 		//		Assemble an array of boundary parts based on the passed values in args.
@@ -34,19 +49,19 @@ define([
 		var tmp = [];
 		tmp.push(
 			"--" + boundary,
-			 "Content-Disposition: form-data; name=\"" + args.name + "\"" + (args["filename"] ? "; filename=\"" + args.filename + "\"" : "")
+			 "Content-Disposition: form-data; name=\"" + _escapeName(("" + args.name).replace(/\r\n?|\n/g, "\r\n")) + "\"" + (args["filename"] ? "; filename=\"" + _escapeName(args.filename) + "\"" : "")
 		);
 
 		if(args["contentType"]){
-			var ct = "Content-Type: " + args.contentType;
+			var ct = "Content-Type: " + _headerValue(args.contentType);
 			if(args["charset"]){
-				ct += "; Charset=" + args.charset;
+				ct += "; Charset=" + _headerValue(args.charset);
 			}
 			tmp.push(ct);
 		}
 
 		if(args["contentTransferEncoding"]){
-			tmp.push("Content-Transfer-Encoding: " + args.contentTransferEncoding);
+			tmp.push("Content-Transfer-Encoding: " + _headerValue(args.contentTransferEncoding));
 		}
 		tmp.push("", args.content);
 		return tmp;		//	Array
