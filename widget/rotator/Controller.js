@@ -86,8 +86,9 @@ define([
 
 					// helper function for creating a button
 					cb = function(/*string*/label, /*string*/css, /*array*/action){
-						var li = html.create("li", {
+						html.create("li", {
 							className: css,
+					innerHTML: '<a href="#"><span>' + string.escape(String(label)) + '</span></a>',
 							onclick: function(/*event*/e){
 								event.stop(e);
 								if(r){
@@ -95,7 +96,6 @@ define([
 								}
 							}
 						}, ul);
-						html.create("span", {innerHTML: string.escape(String(label))}, html.create("a", {href: "#"}, li));
 					};
 
 				// build out the commands
