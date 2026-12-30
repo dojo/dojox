@@ -1,0 +1,10 @@
+<?php
+// This file is disabled because it isn't safe on a public server: it doesn't check what it's sent.
+// Only rename it to saveGanttData.php on a private test server.
+$filename = $_POST['filename'];
+$data = $_POST['data'];
+$file = $filename;
+$f = fopen($file, 'w');
+fwrite($f, $data);
+fclose($f);
+?>
