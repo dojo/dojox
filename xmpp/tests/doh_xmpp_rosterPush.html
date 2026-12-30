@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta http-equiv="Content-type" content="text/html; charset=utf-8">
+		<title>dojox.xmpp.xmppSession roster push DOH Test</title>
+
+		<script type="text/javascript" src="../../../dojo/dojo.js" data-dojo-config="isDebug: 1, parseOnLoad: 0"></script>
+		<script type="text/javascript">
+			dojo.require("doh.runner");
+			dojo.require("dojox.xml.parser");
+			dojo.require("dojox.xmpp.xmppSession");
+
+			dojo.addOnLoad(function(){
+				function parse(xml){
+					return dojox.xml.parser.parse(xml).documentElement;
+				}
+
+				// Session of alice@example.com/web with bob in the roster, records events and sent packets
+				function newSession(){
+					var s = new dojox.xmpp.xmppSession({});
+					s.jid = "alice@example.com";
+					s.resource = "web";
+					s.roster = [s.createRosterEntry(parse("<item jid='bob@example.com' name='Bob' subscription='both'/>"))];
+					s.sent = [];
+					s.dispatchPacket = function(packet){ s.sent.push(packet); };
+					s.events = [];
+					s.onRosterAdded = function(item){ s.events.push("added " + item.jid); };
+					s.onRosterRemoved = function(item){ s.events.push("removed " + item.id); };
+					s.onRosterChanged = function(item){ s.events.push("changed " + item.jid + " " + item.name); };
+					return s;
+				}
+
+				// Hands a roster push to the session through the transport, like a response of the server
+				function push(session, from, item){
+					session.session.processProtocolResponse(parse("<iq xmlns='jabber:client' type='set' id='push1' to='alice@example.com/web'" +
+						(from ? " from='" + from + "'" : "") + "><query xmlns='jabber:iq:roster'>" + item + "</query></iq>"));
+				}
+
+				function jids(session){
+					return dojo.map(session.roster, function(item){ return item.jid; }).join();
+				}
+
+				function accepted(from){
+					var s = newSession();
+					push(s, from, "<item jid='carol@example.com' name='Carol' subscription='both'/>");
+					push(s, from, "<item jid='bob@example.com' name='Robert' subscription='both'/>");
+					push(s, from, "<item jid='bob@example.com' subscription='remove'/>");
+					doh.is(["added carol@example.com", "changed bob@example.com Robert", "removed bob@example.com"], s.events);
+					doh.is("", jids(s));
+					doh.is(3, s.sent.length);
+				}
+
+				function ignored(from){
+					var s = newSession();
+					push(s, from, "<item jid='mallory@example.net' name='Bob' subscription='both'/>");
+					push(s, from, "<item jid='bob@example.com' name='Robert' subscription='both'/>");
+					push(s, from, "<item jid='bob@example.com' subscription='remove'/>");
+					doh.is([], s.events);
+					doh.is("bob@example.com", jids(s));
+					doh.is("Bob", s.roster[0].name);
+					// no reply either
+					doh.is(0, s.sent.length);
+				}
+
+				doh.register("dojox.xmpp.tests.rosterPush", [
+					function withoutFrom(){ accepted(""); },
+					function fromOwnBareJid(){ accepted("alice@example.com"); },
+					function fromOtherUser(){ ignored("mallory@example.net/x"); },
+					function fromContact(){ ignored("bob@example.com"); },
+					function fromSimilarJid(){ ignored("alice@example.com.example.net"); },
+					function fromOwnJidAsResource(){ ignored("mallory@example.net/alice@example.com"); }
+				]);
+
+				doh.run();
+			});
+		</script>
+	</head>
+	<body>
+	</body>
+</html>
