@@ -19,10 +19,11 @@ define([
 	"dojo/dom",
 	"dojo/dom-class",
 	"dojo/dom-attr",
+	"dojo/dom-construct",
 	"dojo/domReady!"
 ], function(GanttTaskControl, Menu, Dialog, NumberSpinner, Button, CheckBox, DateTextBox, TimeTextBox, TextBox, Form,
 		registry, declare, arrayUtil, lang, html, locale, request, 
-		dom, domClass, domAttr){
+		dom, domClass, domAttr, domConstruct){
 	return declare("dojox.gantt.contextMenuTab", [], {
 		constructor: function(id, description, type, showOInfo, tabMenu, withDefaultValue){
 			this.id = id;
@@ -273,7 +274,7 @@ define([
 				console.log("dialog show exception: " + e.message);
 				return;
 			}
-			this.tabMenu.tabPanelDlg.titleNode.innerHTML = this.Description;
+			domAttr.set(this.tabMenu.tabPanelDlg.titleNode, "textContent", this.Description);
 			var content = this.tabMenu.paneContentArea.firstChild.rows[1].cells[0].firstChild;
 			var cell, cellValue, row = null;
 		
@@ -298,13 +299,13 @@ define([
 			row = content.insertRow(content.rows.length);
 			cell = row.insertCell(row.cells.length);
 			cell.colSpan = 2;
-			cell.innerHTML = "<hr/>";
+			domConstruct.create("hr", null, cell);
 			//input section header
 			row = content.insertRow(content.rows.length);
 			cell = row.insertCell(row.cells.length);
 			cell.colSpan = 2;
 			domClass.add(cell, "ganttMenuDialogInputCellHeader");
-			cell.innerHTML = "Customization: " + this.Description;
+			domAttr.set(cell, "textContent", "Customization: " + this.Description);
 			//input details
 			arrayUtil.forEach(this.arrItems, function(item){
 				row = content.insertRow(content.rows.length);
@@ -312,7 +313,7 @@ define([
 				domClass.add(cell, "ganttMenuDialogInputCell");
 				cellValue = row.insertCell(row.cells.length);
 				domClass.add(cellValue, "ganttMenuDialogInputCellValue");
-				cell.innerHTML = item.name;
+				domAttr.set(cell, "textContent", item.name);
 				cellValue.appendChild(item.control.domNode);
 				//initialize default value
 				if(this.withDefaultValue && this.object){
@@ -346,15 +347,14 @@ define([
 			}
 			var cell = this.tabMenu.paneContentArea.firstChild.rows[1].cells[0];
 			cell.firstChild.parentNode.removeChild(cell.firstChild);
-			cell.innerHTML = "<table></table>";
-			domClass.add(cell.firstChild, "ganttDialogContentCell");
+			domConstruct.create("table", {className: "ganttDialogContentCell"}, cell);
 		},
 		insertData: function(content, name, value){
 			var cellValue,
 				row = content.insertRow(content.rows.length),
 				cell = row.insertCell(row.cells.length);
 			domClass.add(cell, "ganttMenuDialogDescCell");
-			cell.innerHTML = name;
+			domAttr.set(cell, "textContent", name);
 			cellValue = row.insertCell(row.cells.length);
 			domClass.add(cellValue, "ganttMenuDialogDescCellValue");
 			domAttr.set(cellValue, "textContent", value);
