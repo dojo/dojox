@@ -1,1 +1,1 @@
-define(['./parser'], {});
+define(['./parser', './DomParser'], {});
