@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="utf-8">
+	<title>Entity Palette Test</title>
+	<script src="../../../dojo/dojo.js" data-dojo-config="async: true"></script>
+	<script>
+		require([
+			"doh/runner",
+			"dojo/_base/array",
+			"dojo/dom-attr",
+			"dojo/dom-construct",
+			"dojox/editor/plugins/EntityPalette",
+			"dojo/domReady!"
+		], function(doh, array, domAttr, domConstruct, EntityPalette){
+			function text(node){
+				return domAttr.get(node, "textContent");
+			}
+
+			doh.register("EntityPalette", [
+				function details(){
+					var palette = new EntityPalette({ showCode: true, showEntityName: true },
+						domConstruct.create("div", null, document.body));
+					palette.startup();
+					doh.is(247, palette._cells.length, "cells");
+					array.forEach(palette._cells, function(cell){
+						var character = text(cell.node),
+							name = cell.dye._alias;
+						doh.is(1, character.length, name);
+						palette._setCurrent(cell.node);
+						doh.is(character, text(palette.previewNode), name);
+						doh.is("&#" + character.charCodeAt(0) + ";", text(palette.codeNode), name);
+						doh.is("&" + name + ";", text(palette.entityNode), name);
+						doh.t(palette.descNode.innerHTML != "", name);
+					});
+					palette.destroy();
+				}
+			]);
+			doh.run();
+		});
+	</script>
+</head>
+<body>
+</body>
+</html>

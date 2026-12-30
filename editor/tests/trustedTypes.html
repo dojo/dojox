@@ -155,7 +155,7 @@
 					policyInput = [];
 					p._setCurrent(cell);
 					doh.is("\xA9", p.previewNode.innerHTML);
-					doh.is("&amp;#38;", p.codeNode.innerHTML); // it shows the code of "&", the first character of "&copy;"
+					doh.is("&amp;#169;", p.codeNode.innerHTML);
 					doh.is("&amp;copy;", p.entityNode.innerHTML);
 					doh.is("copyright sign", p.descNode.innerHTML);
 					doh.is(["&copy;", "copyright sign"], policyInput); // the code and the name are text
