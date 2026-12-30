@@ -7,12 +7,16 @@
 	<script type="text/javascript">
 		dojo.require("doh.runner");
 		dojo.require("dojo.store.Memory");
+		dojo.require("dojo.data.ItemFileReadStore");
 		dojo.require("dojox.mobile.EdgeToEdgeStoreList");
+		dojo.require("dojox.mobile.EdgeToEdgeDataList");
 
 		dojo.addOnLoad(function(){
-			function hrefs(items){
-				var store = new dojo.store.Memory({data: items});
-				var list = new dojox.mobile.EdgeToEdgeStoreList({store: store}, dojo.create("div", null, dojo.body()));
+			function hrefs(items, useDataList){
+				var node = dojo.create("div", null, dojo.body());
+				var list = useDataList ?
+					new dojox.mobile.EdgeToEdgeDataList({store: new dojo.data.ItemFileReadStore({data: {items: items}})}, node) :
+					new dojox.mobile.EdgeToEdgeStoreList({store: new dojo.store.Memory({data: items})}, node);
 				list.startup();
 				var result = dojo.map(list.getChildren(), function(child){ return child.href; });
 				list.destroyRecursive();
@@ -38,6 +42,12 @@
 							{id: 3, label: "c", href: "#view1"},
 							{id: 4, label: "d", href: "tel:+123"}
 						]));
+				},
+				function dataListDropsExecutableSchemes(){
+					doh.assertEqual(["", "https://example.com/"], hrefs([
+						{label: "a", href: "javascript:window.hrefMarker=1"},
+						{label: "b", href: "https://example.com/"}
+					], true));
 				}
 			]);
 			doh.run();

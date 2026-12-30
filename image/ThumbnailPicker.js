@@ -13,6 +13,7 @@ dojo.require("dojo.fx.easing");
 dojo.require("dojo.fx");
 dojo.require("dijit._Widget");
 dojo.require("dijit._Templated");
+dojo.require("dojox.html.sanitizeHref");
 
 // FIXME: use CSS for size, thumbHeight, and thumbWidth
 
@@ -140,9 +141,9 @@ dojo.declare("dojox.image.ThumbnailPicker",
 		if(this.useHyperlink){
 			dojo.subscribe(this.getClickTopicName(), this, function(packet){
 				var index = packet.index;
-				var url = this.imageStore.getValue(packet.data,this.linkAttr);
+				var url = dojox.html.sanitizeHref(this.imageStore.getValue(packet.data,this.linkAttr));
 				
-				//If the data item doesn't contain a URL, do nothing
+				//If the data item doesn't contain a URL, or one that would run script, do nothing
 				if(!url){return;}
 				
 				if(this.hyperlinkTarget == "new"){
