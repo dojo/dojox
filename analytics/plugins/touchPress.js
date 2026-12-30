@@ -1,5 +1,5 @@
-define(["dojo/_base/lang","../_base", "dojo/_base/config", "dojo/_base/window", "dojo/on", "dojo/touch"
-], function(lang, dxa, config, window, on, touch){
+define(["dojo/_base/lang","../_base", "dojo/_base/config", "dojo/_base/window", "dojo/on", "dojo/touch", "./_readTarget"
+], function(lang, dxa, config, window, on, touch, readTarget){
 
 	// window startup data
 	return (dxa.plugins.touchPress = new (function(){
@@ -25,20 +25,7 @@ define(["dojo/_base/lang","../_base", "dojo/_base/config", "dojo/_base/window", 
 		on(window.doc, touch.release, lang.hitch(this, "onTouchRelease"));
 
 		this.handleTarget = function(t, target, i){
-			var props = this.targetProps;
-			t[i] = {};
-			for(var j = 0;j < props.length;j++){
-				if((typeof target == "object" || typeof target == "function") && props[j] in target){
-								 
-					if(props[j] == "text" || props[j] == "textContent"){
-						if(target["localName"] && (target["localName"] != "HTML") && (target["localName"] != "BODY")){
-							t[i][props[j]] = target[props[j]].substr(0,this.textContentMaxChars);
-						}
-					}else{
-						t[i][props[j]] = target[props[j]];
-					}
-				}
-			}
+			t[i] = readTarget(target, this.targetProps, this.textContentMaxChars);
 		};
 		
 
