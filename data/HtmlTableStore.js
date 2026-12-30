@@ -1,7 +1,7 @@
 define(["dojo/_base/kernel", "dojo/_base/declare", "dojo/_base/lang", "dojo/dom", "dojo/_base/array",
 		"dojo/_base/xhr", "dojo/_base/sniff", "dojo/data/util/simpleFetch",
-		"dojo/data/util/filter", "dojox/xml/parser"], 
-  function(kernel, declare, lang, dom, array, xhr, has, simpleFetch, filter, xmlParser) {
+		"dojo/data/util/filter", "dojox/xml/parser", "./util/parseHtml"], 
+  function(kernel, declare, lang, dom, array, xhr, has, simpleFetch, filter, xmlParser, parseHtml) {
 
 var HtmlTableStore = declare("dojox.data.HtmlTableStore", null, {
 	constructor: function(/*Object*/args){
@@ -276,8 +276,7 @@ var HtmlTableStore = declare("dojox.data.HtmlTableStore", null, {
 						return null; //null
 					}
 
-					var d = document.createElement("div");
-					d.innerHTML = data;
+					var d = parseHtml(data);
 					self._rootNode = findNode(d, self.tableId);
 					self._getHeadings.call(self);
 					for(var i=0; i<self._rootNode.rows.length; i++){
@@ -435,8 +434,7 @@ var HtmlTableStore = declare("dojox.data.HtmlTableStore", null, {
 						}
 						return null; //null
 					}
-					var d = document.createElement("div");
-					d.innerHTML = data;
+					var d = parseHtml(data);
 					self._rootNode = findNode(d, self.tableId);
 					self._getHeadings.call(self);
 					for(var i=0; i<self._rootNode.rows.length; i++){
