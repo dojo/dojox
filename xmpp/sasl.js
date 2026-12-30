@@ -98,7 +98,10 @@ dojo.declare("dojox.xmpp.sasl.DigestMD5", dojox.xmpp.sasl._Base, {
 			default:
 				return false;
 		}
-		var cnonce = dxed.MD5(Math.random() * 1234567890, dxedo.Hex);
+		// 32 hex digits, like before
+		var cnonce = dojo.map(dojox.xmpp.util.randomBytes(16), function(b){
+			return (b < 16 ? "0" : "") + b.toString(16);
+		}).join("");
 		var digest_uri = 'xmpp/' + this.session.domain;
 
 		var username = this.session.jid;

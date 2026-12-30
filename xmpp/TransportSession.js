@@ -51,7 +51,12 @@ dojo.extend(dojox.xmpp.TransportSession, {
 
 		open: function() {
 			this.status = "notReady";
-			this.rid = Math.round(Math.random() * 1000000000);
+			// The server accepts requests of this session by sid and rid, so the first rid must be hard to guess (XEP-0124).
+			// 48 bits leave enough room below the limit of 2^53 - 1.
+			this.rid = 1;
+			dojo.forEach(dojox.xmpp.util.randomBytes(6), function(b){
+				this.rid = this.rid * 256 + b;
+			}, this);
 			this.protocolPacketQueue = [];
 			this.outboundQueue = [];
 			this.outboundRequests = {};
