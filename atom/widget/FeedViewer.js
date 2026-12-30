@@ -4,6 +4,7 @@ define([
 	"dojo/_base/array",
 	"dojo/_base/connect",
 	"dojo/_base/declare",
+	"dojo/dom-attr",
 	"dojo/dom-class",
 	"dijit/_Widget",
 	"dijit/_Templated",
@@ -14,7 +15,7 @@ define([
 	"dojo/text!./templates/FeedViewerEntry.html",
 	"dojo/text!./templates/FeedViewerGrouping.html",
 	"dojo/i18n!./nls/FeedViewerEntry"
-], function (dojo, lang, arrayUtil, connect, declare, domClass, _Widget, _Templated, _Container, Connection, model, template, entryTemplate, groupingTemplate, i18nViewer) {
+], function (dojo, lang, arrayUtil, connect, declare, domAttr, domClass, _Widget, _Templated, _Container, Connection, model, template, entryTemplate, groupingTemplate, i18nViewer) {
 dojo.experimental("dojox.atom.widget.FeedViewer");
 
 var FeedViewer = declare("dojox.atom.widget.FeedViewer", [_Widget, _Templated, _Container],{
@@ -564,7 +565,7 @@ var FeedViewerEntry = FeedViewer.FeedViewerEntry = declare("dojox.atom.widget.Fe
 
 	postCreate: function(){
 		var _nlsResources = i18nViewer;
-		this.deleteButton.innerHTML = _nlsResources.deleteButton;
+		domAttr.set(this.deleteButton, "textContent", _nlsResources.deleteButton);
 	},
 
 	setTitle: function(/*string*/text, /*string?*/type){
@@ -584,9 +585,9 @@ var FeedViewerEntry = FeedViewer.FeedViewerEntry = declare("dojox.atom.widget.Fe
 			text = String(text || "").replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, function(match, content){
 				return model.util.escapeHtml(content);
 			});
-			titleTextNode.appendChild(document.createTextNode(model.util.unEscapeHtml(text)));
+			domAttr.set(titleTextNode, "textContent", model.util.unEscapeHtml(text));
 		}else{
-			titleTextNode.innerHTML = text;
+			domAttr.set(titleTextNode, "innerHTML", text);
 		}
 		this.titleNode.appendChild(titleTextNode);
 	},
