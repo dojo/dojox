@@ -6,6 +6,7 @@ define([
 	"dojo/topic",
 	"dojo/_base/fx", // fx.fadeOut
 	"dojo/dom-attr", // domAttr.set
+	"dojo/dom-construct", // domConstruct.empty, domConstruct.toDom
 	"dojo/dom-style", // domStyle.set
 	"dojo/dom-class", // domClass.add
 	"dojo/dom-geometry", // domGeometry.getMarginBox
@@ -16,7 +17,7 @@ define([
 	"dojo/fx",
 	"dojo/has",
 	"dojo/window"
-], function(declare, lang, on, aspect, topic, baseFx, domAttr, domStyle, domClass, domGeometry, registry, _WidgetBase, _TemplatedMixin, BackgroundIframe, coreFx, has, window){
+], function(declare, lang, on, aspect, topic, baseFx, domAttr, domConstruct, domStyle, domClass, domGeometry, registry, _WidgetBase, _TemplatedMixin, BackgroundIframe, coreFx, has, window){
 
 	lang.getObject("dojox.widget", true);
 
@@ -197,10 +198,16 @@ define([
 				message(this);
 				return;
 			}
-			if(message && this.isVisible){
-				message = this.contentNode.innerHTML + this.separator + message;
+			var doc = this.ownerDocument;
+			if(message && this.isVisible && this.contentNode.firstChild){
+				// The separator is developer supplied markup, the message is text.
+				this.contentNode.appendChild(domConstruct.toDom(this.separator, doc));
+			}else{
+				domConstruct.empty(this.contentNode);
 			}
-			domAttr.set(this.contentNode, "innerHTML", message);
+			if(message != null){
+				this.contentNode.appendChild(doc.createTextNode(message));
+			}
 		},
 		_cancelHideTimer:function(){
 			if (this._hideTimer){
