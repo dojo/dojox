@@ -347,6 +347,12 @@ dojo.extend(dojox.xmpp.xmppSession, {
 				switch(fn.nodeName){
 					case 'query':
 						if(fn.getAttribute('xmlns') == "jabber:iq:roster"){
+							// The server also delivers an iq from anyone else who knows the full JID,
+							// but only the user's own account may change the roster (RFC 6121, 2.1.6)
+							var from = msg.getAttribute('from');
+							if(from && from != this.jid){
+								break;
+							}
 							this.rosterSetHandler(fn);
 							this.sendIqResult(msg.getAttribute('id'), msg.getAttribute('from'));
 						}
