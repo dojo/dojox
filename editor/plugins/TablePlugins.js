@@ -569,27 +569,27 @@ var TablePlugins = declare("dojox.editor.plugins.TablePlugins", _Plugin, {
 					r = o.tbl.insertRow(o.trIndex);
 					for(i=0;i<o.cols;i++){
 						c = r.insertCell(-1);
-						c.innerHTML = "&nbsp;";
+						domAttr.set(c, "textContent", "\u00a0");
 					}
 					break;
 				case "insertTableRowAfter":
 					r = o.tbl.insertRow(o.trIndex+1);
 					for(i=0;i<o.cols;i++){
 						c = r.insertCell(-1);
-						c.innerHTML = "&nbsp;";
+						domAttr.set(c, "textContent", "\u00a0");
 					}
 					break;
 				case "insertTableColumnBefore":
 					o.trs.forEach(function(r){
 						c = r.insertCell(o.colIndex);
-						c.innerHTML = "&nbsp;";
+						domAttr.set(c, "textContent", "\u00a0");
 					});
 					adjustColWidth = true;
 					break;
 				case "insertTableColumnAfter":
 					o.trs.forEach(function(r){
 						c = r.insertCell(o.colIndex+1);
-						c.innerHTML = "&nbsp;";
+						domAttr.set(c, "textContent", "\u00a0");
 					});
 					adjustColWidth = true;
 					break;
