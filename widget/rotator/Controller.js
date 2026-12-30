@@ -88,7 +88,7 @@ define([
 					cb = function(/*string*/label, /*string*/css, /*array*/action){
 						html.create("li", {
 							className: css,
-					innerHTML: '<a href="#"><span>' + string.escape(String(label)) + '</span></a>',
+						innerHTML: '<a href="#"><span>' + string.escape(String(label)) + '</span></a>',
 							onclick: function(/*event*/e){
 								event.stop(e);
 								if(r){
