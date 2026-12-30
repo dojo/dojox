@@ -363,8 +363,17 @@ dojox.secure._safeDojoFunctions = function(element,wrap) {
 		wrap.safeCSS(value);
 	};
 	dojo.NodeList.prototype.attr.safetyCheck = function(name,value){
+		if(name && typeof name == "object"){
+			for(var i in name){
+				if(Object.prototype.__lookupGetter__ && Object.prototype.__lookupGetter__.call(name,i)){
+					throw new Error("Illegal getter " + i); // it could return something else next time
+				}
+				dojo.NodeList.prototype.attr.safetyCheck(i,name[i]);
+			}
+			return;
+		}
 		if(typeof name != "string" || (value && typeof value == "object")){
-			throw new Error("Attributes must be set one at a time, with a simple value");
+			throw new Error("Illegal attribute");
 		}
 		if (value && (/^(src|href|style)$/i.test(name))){
 			throw new Error("Illegal to set " + name);

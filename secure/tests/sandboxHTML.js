@@ -124,6 +124,7 @@ dojo.require("dojox.secure.sandbox");
 				var html = "element.innerHTML = '<i>x</i>'; ";
 				t.t(tryEvaluate(makeSandbox(), html + "query('i').attr('onclick', '1');"));
 				t.t(tryEvaluate(makeSandbox(), html + "query('i').attr({onclick: '1'});"));
+				t.t(tryEvaluate(makeSandbox(), html + "query('i').attr({title: 'hi', innerHTML: '<iframe></iframe>'});"));
 				t.t(tryEvaluate(makeSandbox(), html + "query('i').attr('innerHTML', '<iframe></iframe>');"));
 				t.t(tryEvaluate(makeSandbox(), html + "query('i').adopt('body');"));
 			}
@@ -166,6 +167,16 @@ dojo.require("dojox.secure.sandbox");
 				var a = sb.node.getElementsByTagName("a")[0];
 				t.is("hi", a.title);
 				t.is("red", a.style.color);
+			},
+			function moreMethodsWork(t){
+				var sb = makeSandbox();
+				t.f(tryEvaluate(sb, "element.innerHTML = '<i>x</i><b>y</b>'; query('i').attr({title: 'hi', id: 'sbAttr'});"));
+				var i = sb.node.getElementsByTagName("i")[0];
+				t.is("hi", i.title);
+				t.is("sbAttr", i.id);
+				t.f(tryEvaluate(sb, "element.querySelector('i').style.setProperty('color', 'red'); element.querySelector('b').remove();"));
+				t.is("red", i.style.color);
+				t.f(sb.node.getElementsByTagName("b").length);
 			},
 			function textDataWorks(t){
 				var sb = makeSandbox();

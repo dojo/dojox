@@ -274,12 +274,19 @@ dojox.secure.DOM = function(element){
 		safeAttribute(args[0], args[1]);
 		return node.setAttribute(args[0], args[1]);
 	};
+	invokers.setProperty = function(node,args){
+		args = ['' + args[0], '' + args[1], '' + (args[2] || "")];
+		safeCSS(args[0] + ":" + args[1]);
+		return node.setProperty(args[0], args[1], args[2]);
+	};
 	// the other methods that untrusted code can call on a node or an event, they don't
 	// add content or return anything from outside of the node
 	var safeMethods = {};
-	dojo.forEach(["getAttribute", "hasAttribute", "hasAttributes", "removeAttribute", "hasChildNodes",
-		"removeChild", "normalize", "contains", "getElementsByTagName", "getElementsByClassName", "querySelector",
-		"querySelectorAll", "getBoundingClientRect", "focus", "blur", "click", "select", "scrollIntoView",
+	dojo.forEach(["getAttribute", "getAttributeNames", "hasAttribute", "hasAttributes", "removeAttribute", "hasChildNodes",
+		"removeChild", "remove", "normalize", "contains", "matches", "isEqualNode", "compareDocumentPosition", "getElementsByTagName", "getElementsByClassName", "querySelector",
+		"querySelectorAll", "getBoundingClientRect", "getClientRects", "focus", "blur", "click", "select",
+		"setSelectionRange", "scrollIntoView", "scrollTo", "scrollBy", "submit", "reset", "checkValidity",
+		"reportValidity", "setCustomValidity", "insertRow", "deleteRow", "insertCell", "deleteCell", "play", "pause",
 		"preventDefault", "stopPropagation", "stopImmediatePropagation", "getPropertyValue", "removeProperty"], function(name){
 		safeMethods[name] = true;
 	});
