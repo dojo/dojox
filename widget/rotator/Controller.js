@@ -6,8 +6,9 @@ define([
 	"dojo/_base/event",
 	"dojo/_base/array",
 	"dojo/_base/connect",
-	"dojo/query"
-], function(declare, lang, html, domAttr, event, array, connect, query) {
+	"dojo/query",
+	"dojo/string"
+], function(declare, lang, html, domAttr, event, array, connect, query, string) {
 
 	var _dojoxRotator = "dojoxRotator",
 		_play = _dojoxRotator + "Play",
@@ -94,8 +95,7 @@ define([
 								}
 							}
 						}, ul);
-						var span = html.create("span", null, html.create("a", {href: "#"}, li));
-						span.textContent = label;
+						html.create("span", {innerHTML: string.escape(String(label))}, html.create("a", {href: "#"}, li));
 					};
 
 				// build out the commands
