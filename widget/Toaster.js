@@ -197,10 +197,20 @@ define([
 				message(this);
 				return;
 			}
-			if(message && this.isVisible){
-				message = this.contentNode.innerHTML + this.separator + message;
+			var doc = this.ownerDocument;
+			if(message && this.isVisible && this.contentNode.firstChild){
+				// The separator is developer supplied markup, the message is text.
+				var sep = doc.createElement("div");
+				sep.innerHTML = this.separator;
+				while(sep.firstChild){
+					this.contentNode.appendChild(sep.firstChild);
+				}
+			}else{
+				while(this.contentNode.firstChild){
+					this.contentNode.removeChild(this.contentNode.firstChild);
+				}
 			}
-			domAttr.set(this.contentNode, "innerHTML", message);
+			this.contentNode.appendChild(doc.createTextNode(message == null ? "" : message));
 		},
 		_cancelHideTimer:function(){
 			if (this._hideTimer){
