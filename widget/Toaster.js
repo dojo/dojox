@@ -205,7 +205,9 @@ define([
 			}else{
 				domConstruct.empty(this.contentNode);
 			}
-			this.contentNode.appendChild(doc.createTextNode(message == null ? "" : message));
+			if(message != null){
+				this.contentNode.appendChild(doc.createTextNode(message));
+			}
 		},
 		_cancelHideTimer:function(){
 			if (this._hideTimer){
