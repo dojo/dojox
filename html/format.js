@@ -1,5 +1,5 @@
-define(["dojo/_base/kernel", "./entities", "dojo/_base/array", "dojo/_base/window", "dojo/_base/sniff"], 
-	function(lang, Entities, ArrayUtil, Window, has) {
+define(["dojo/_base/kernel", "./entities", "dojo/_base/array", "dojo/dom-construct", "dojo/_base/sniff"], 
+	function(lang, Entities, ArrayUtil, domConstruct, has) {
 	var dhf = lang.getObject("dojox.html.format",true);
 	
 	dhf.prettyPrint = function(html/*String*/, indentBy /*Integer?*/, maxLineLength /*Integer?*/, map/*Array?*/, /*boolean*/ xhtml){
@@ -46,12 +46,9 @@ define(["dojo/_base/kernel", "./entities", "dojo/_base/array", "dojo/_base/windo
 		}
 	
 		//Build the content outside of the editor so we can walk
-		//via DOM and build a 'pretty' output.  Use a document without a window if possible: in the page's
-		//document, the browser would load images and run event handlers of the HTML that's being formatted.
-		var impl = Window.doc.implementation;
-		var doc = impl && impl.createHTMLDocument ? impl.createHTMLDocument("") : Window.doc;
-		var contentDiv = doc.createElement("div");
-		contentDiv.innerHTML = html;
+		//via DOM and build a 'pretty' output.  parseHtml() doesn't load images or run event handlers
+		//of the HTML that's being formatted.
+		var contentDiv = domConstruct.parseHtml(html);
 	
 		// Use the entity encode/decode functions, they cache on the map,
 		// so it won't multiprocess a map.
