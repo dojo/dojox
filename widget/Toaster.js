@@ -6,7 +6,7 @@ define([
 	"dojo/topic",
 	"dojo/_base/fx", // fx.fadeOut
 	"dojo/dom-attr", // domAttr.set
-	"dojo/dom-construct", // domConstruct.empty
+	"dojo/dom-construct", // domConstruct.empty, domConstruct.toDom
 	"dojo/dom-style", // domStyle.set
 	"dojo/dom-class", // domClass.add
 	"dojo/dom-geometry", // domGeometry.getMarginBox
@@ -201,11 +201,7 @@ define([
 			var doc = this.ownerDocument;
 			if(message && this.isVisible && this.contentNode.firstChild){
 				// The separator is developer supplied markup, the message is text.
-				var sep = doc.createElement("div");
-				domAttr.set(sep, "innerHTML", this.separator);
-				while(sep.firstChild){
-					this.contentNode.appendChild(sep.firstChild);
-				}
+				this.contentNode.appendChild(domConstruct.toDom(this.separator, this.ownerDocument));
 			}else{
 				domConstruct.empty(this.contentNode);
 			}
