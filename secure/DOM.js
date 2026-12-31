@@ -159,7 +159,7 @@ dojox.secure.DOM = function(element){
 					throw new Error("event handlers not allowed in the HTML, they must be set with element.addEventListener");
 				}
 			}
-			var children = el.childNodes;
+			var children = Array.prototype.slice.call(el.childNodes); // a script removes itself, so a live list would skip the next node
 			for (var i =0, l = children.length; i < l; i++){
 				safeElement(children[i]);
 			}

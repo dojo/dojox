@@ -84,6 +84,20 @@ dojo.require("dojox.secure.sandbox");
 				var sb = makeSandbox();
 				t.t(tryEvaluate(sb, "element.innerHTML = '<style>@import url(x.css);</style>';"));
 				t.t(tryEvaluate(sb, "element.innerHTML = '<style>a{behavior:url(x.htc)}</style>';"));
+			},
+			function nodeAfterScriptChecked(t){
+				// a script removes itself while its siblings are checked
+				window.__sbAfterScript = 0;
+				dojo.forEach(["element.innerHTML = '<script></script><img src=\"x\" onerror=\"window.__sbAfterScript=1\">';",
+					"element.innerHTML = '<div><script>1</script><img src=\"x\" onerror=\"window.__sbAfterScript=1\"></div>';",
+					"document.write('<script></script><img src=\"x\" onerror=\"window.__sbAfterScript=1\">');"], function(js){
+					var sb = makeSandbox();
+					t.t(tryEvaluate(sb, js), js);
+					t.f(sb.node.getElementsByTagName("img").length, js);
+				});
+				return later(t, function(){
+					t.is(0, window.__sbAfterScript);
+				});
 			}
 		]);
 
