@@ -3,6 +3,7 @@ define([
 	"dojo/sniff",
 	"require",
 	"./accordion/module",
+	"./applist/module",
 	"./badge/module",
 	"./bidi/module",
 	"./button/module",
