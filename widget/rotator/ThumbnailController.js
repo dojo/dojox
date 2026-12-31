@@ -57,7 +57,7 @@ define([
 
 					if(/img/i.test(n.tagName)){
 						(function(j){
-							domConstruct.create("a", {
+							var a = domConstruct.create("a", {
 								classname: _css + ' ' + _css + j + ' ' + (j == r.idx ? _selected : ""),
 								href: s,
 								onclick: function(e){
@@ -66,9 +66,9 @@ define([
 										r.control.apply(r, ["go", j]);
 									}
 								},
-								title: t,
-								innerHTML: '<img src="' + s + '" alt="' + t + '"/>'
+								title: t
 							}, node);
+							domConstruct.create("img", { src: s, alt: t }, a);
 						})(i);
 					}
 				}

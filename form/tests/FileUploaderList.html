@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<title>File list of dojox/form/FileUploader</title>
+	<script src="../../../dojo/dojo.js" data-dojo-config="async: true"></script>
+	<script>
+		window.ran = 0;	// counts how often script in the texts ran
+
+		require([
+			"doh/runner",
+			"dojo/dom",
+			"dojo/query",
+			"dojox/form/FileUploader",
+			"dojo/domReady!"
+		], function(doh, dom, query, FileUploader){
+
+			// Gives the event handlers of an image time to run
+			function later(check){
+				var d = new doh.Deferred();
+				setTimeout(d.getTestCallback(check), 300);
+				return d;
+			}
+
+			// Only fills the list, so there is no need for a complete widget
+			function show(name){
+				FileUploader.prototype._addToFileList.call({ fileListId: "list", fileList: [{ name: name, size: 2000 }] });
+				return query(".fileToUploadName", "list")[0];
+			}
+
+			doh.register("dojox.form.tests.FileUploaderList", [
+				function fileName(t){
+					t.is("a & b.txt", show("a & b.txt").textContent);
+					// removeFile() finds the row by this id
+					t.is("TABLE", dom.byId("file_a & b.txt").tagName);
+				},
+				{
+					name: "file name is text",
+					timeout: 5000,
+					runTest: function(t){
+						var name = "<img src='data:,' onerror='ran++'>.txt";
+						t.is(name, show(name).textContent);
+						t.is("TABLE", dom.byId("file_" + name).tagName);
+						return later(function(){
+							t.is(0, window.ran);
+						});
+					}
+				}
+			]);
+			doh.run();
+		});
+	</script>
+</head>
+<body>
+	<div id="list"></div>
+</body>
+</html>

@@ -199,7 +199,7 @@ var Text = oo.declare(
 			this.hit.moveToBack();
 		},
 		makeFit: function(text, w){
-			var span = dojo.create('span', {innerHTML:text, id:"foo"}, document.body);
+			var span = dojo.create('span', {textContent:text, id:"foo"}, document.body);
 			var sz = 1;
 			dojo.style(span, "fontSize", sz+"px");
 			var cnt = 30;
