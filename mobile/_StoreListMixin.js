@@ -3,9 +3,10 @@ define([
 	"dojo/_base/declare",
 	"./_StoreMixin",
 	"./ListItem",
+	"../html/sanitizeHref",
 	"dojo/has",
 	"dojo/has!dojo-bidi?dojox/mobile/bidi/_StoreListMixin"
-], function(array, declare, StoreMixin, ListItem, has, BidiStoreListMixin){
+], function(array, declare, StoreMixin, ListItem, sanitizeHref, has, BidiStoreListMixin){
 
 	// module:
 	//		dojox/mobile/_StoreListMixin
@@ -48,28 +49,6 @@ define([
 			return new this.itemRenderer(this._createItemProperties(item));
 		},
 		
-
-		_sanitizeHref: function(/*String*/href){
-			// summary:
-			//		Drops executable href schemes coming from store data.
-			// description:
-			//		Store items are data, not markup or code for this page.
-			//		A javascript:, vbscript: or data:text/html href would run
-			//		script in this page when the item is clicked, so it is
-			//		replaced with an empty href. Other values, including
-			//		http:, https:, tel:, mailto:, relative and # hrefs, are
-			//		kept as they are. Control characters and spaces are
-			//		ignored while checking, because browsers strip them
-			//		from URLs (for example "java\tscript:").
-			if(href == null){ return href; }
-			var normalized = String(href).replace(/[\u0000-\u0020\u007f]/g, "");
-			if(/^(javascript|vbscript):/i.test(normalized) ||
-					/^data:text\/html(?:[;,]|$)/i.test(normalized)){
-				return "";
-			}
-			return href;
-		},
-
 		_createItemProperties: function(/*Object*/item){
 			// summary:
 			//		Creates list item properties.
@@ -87,7 +66,7 @@ define([
 				props[(this.itemMap && this.itemMap[name]) || name] = item[name];
 			}
 			if("href" in props){
-				props.href = this._sanitizeHref(props.href);
+				props.href = sanitizeHref(props.href);
 			}
 			return props;
 		},

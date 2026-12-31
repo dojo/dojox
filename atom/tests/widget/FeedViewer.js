@@ -1,6 +1,7 @@
 dojo.provide("dojox.atom.tests.widget.FeedViewer");
 dojo.require("dojox.atom.io.model");
 dojo.require("dojox.atom.widget.FeedViewer");
+dojo.require("dojox.atom.widget.FeedEntryViewer");
 dojo.require("dojox.xml.parser");
 
 (function(){
@@ -56,6 +57,33 @@ dojo.require("dojox.xml.parser");
 		},
 		function htmlTitle(t){
 			t.is("<b>bold</b> &amp;", showTitle('<title type="html">&lt;b&gt;bold&lt;/b&gt; &amp;amp;</title>').innerHTML);
+		}
+	]);
+
+	function showAuthor(uri){
+		// returns the node that shows the author of an entry
+		var entry = new dojox.atom.io.model.Entry("entry");
+		entry.addAuthor("Ann", "ann@example.com", uri);
+		var viewer = new dojox.atom.widget.FeedEntryViewer({displayEntrySections: "authors"});
+		viewer.startup();
+		viewer.setEntry(entry, null);
+		var node = viewer.entryAuthorNode;
+		viewer.destroy();
+		return node;
+	}
+
+	doh.register("dojox.atom.tests.widget.FeedEntryViewer", [
+		function authorLink(t){
+			var links = showAuthor("https://example.com/ann").getElementsByTagName("a");
+			t.is(1, links.length);
+			t.is("https://example.com/ann", links[0].getAttribute("href"));
+			t.is("Ann (ann@example.com)", links[0].innerText || links[0].textContent);
+		},
+		function authorLinkThatRunsScript(t){
+			// the name is shown without a link
+			var node = showAuthor("javascript:void(0)");
+			t.is(0, node.getElementsByTagName("a").length);
+			t.is("Ann (ann@example.com)", node.innerText || node.textContent);
 		}
 	]);
 })();

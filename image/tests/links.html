@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<title>dojox.image links from a store</title>
+	<script>var djConfig = { isDebug:true }</script>
+	<script src="../../../dojo/dojo.js"></script>
+	<script type="text/javascript">
+		dojo.require("doh.runner");
+		dojo.require("dojox.image.SlideShow");
+		dojo.require("dojox.image.ThumbnailPicker");
+		dojo.require("dojo.data.ItemFileReadStore");
+
+		var SCRIPT = "javascript:void(window.linkMarker=1)";
+		var image = dojo.moduleUrl("dojox.image.tests", "images/square.jpg").toString();
+
+		function createStore(link){
+			return new dojo.data.ItemFileReadStore({
+				data: { identifier: "id", items: [
+					{ id: 1, imageUrl: image, imageUrlThumb: image, title: "square", link: link }
+				]}
+			});
+		}
+
+		// Show an item with the given link in a SlideShow, and pass the DIV of its image to the callback.
+		function showSlide(link, callback){
+			var d = new doh.Deferred();
+			var ss = new dojox.image.SlideShow({ imageHeight: 100, imageWidth: 100 }, dojo.create("div", null, dojo.body()));
+			ss.startup();
+			var handle = dojo.subscribe(ss.getLoadTopicName(), d.getTestCallback(function(index){
+				dojo.unsubscribe(handle);
+				callback(ss.images[index]);
+			}));
+			ss.setDataStore(createStore(link), { query: {}, count: 1 });
+			return d;
+		}
+
+		// Click on a thumbnail with the given link, and return the URLs that window.open() is called with.
+		function clickThumbnail(link, target){
+			var picker = new dojox.image.ThumbnailPicker({ useHyperlink: true, hyperlinkTarget: target }, dojo.create("div", null, dojo.body()));
+			var store = picker.imageStore = createStore(link);
+			var urls = [], open = window.open;
+			window.open = function(url){ urls.push(url); };
+			try{
+				store.fetch({ onComplete: function(items){
+					dojo.publish(picker.getClickTopicName(), [{ index: 0, data: items[0] }]);
+				}});
+			}finally{
+				window.open = open;
+			}
+			picker.destroy();
+			return urls;
+		}
+
+		dojo.addOnLoad(function(){
+			doh.register("dojox.image.tests.links", [
+				{
+					name: "SlideShow: a link is kept",
+					timeout: 15000,
+					runTest: function(t){
+						return showSlide("https://example.com/", function(div){
+							var links = div.getElementsByTagName("a");
+							t.is(1, links.length);
+							t.is("https://example.com/", links[0].getAttribute("href"));
+							t.is(1, links[0].getElementsByTagName("img").length);
+						});
+					}
+				},
+				{
+					name: "SlideShow: a link that runs script is dropped",
+					timeout: 15000,
+					runTest: function(t){
+						return showSlide(SCRIPT, function(div){
+							t.is(0, div.getElementsByTagName("a").length);
+							t.is(1, div.getElementsByTagName("img").length);
+						});
+					}
+				},
+				{
+					name: "ThumbnailPicker: a link is opened",
+					runTest: function(t){
+						t.is(["https://example.com/"], clickThumbnail("https://example.com/", "new"));
+					}
+				},
+				{
+					name: "ThumbnailPicker: a link that runs script is not opened",
+					runTest: function(t){
+						t.is([], clickThumbnail(SCRIPT, "new"));
+					}
+				},
+				{
+					name: "ThumbnailPicker: a link that runs script is not opened in this window",
+					timeout: 5000,
+					runTest: function(t){
+						var d = new doh.Deferred();
+						clickThumbnail(SCRIPT, "this");
+						setTimeout(d.getTestCallback(function(){
+							t.is("undefined", typeof window.linkMarker);
+						}), 500);
+						return d;
+					}
+				}
+			]);
+			doh.run();
+		});
+	</script>
+</head>
+<body>
+</body>
+</html>

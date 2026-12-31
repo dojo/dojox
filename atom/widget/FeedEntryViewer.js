@@ -12,10 +12,11 @@ define([
 	"dijit/_Container",
 	"dijit/layout/ContentPane",
 	"../io/Connection",
+	"../../html/sanitizeHref",
 	"dojo/text!./templates/FeedEntryViewer.html",
 	"dojo/text!./templates/EntryHeader.html",
 	"dojo/i18n!./nls/FeedEntryViewer"
-], function (dojo, connect, declare, fx, arrayUtil, domStyle, domConstruct, domAttr, _Widget, _Templated, _Container, ContentPane, Connection, template, headerTemplate, i18nViewer) {
+], function (dojo, connect, declare, fx, arrayUtil, domStyle, domConstruct, domAttr, _Widget, _Templated, _Container, ContentPane, Connection, sanitizeHref, template, headerTemplate, i18nViewer) {
 
 dojo.experimental("dojox.atom.widget.FeedEntryViewer");
 
@@ -268,10 +269,11 @@ var FeedEntryViewer = declare("dojox.atom.widget.FeedEntryViewer", [_Widget, _Te
 			for(var i in entry.authors){
 				if(entry.authors[i].name){
 					var anchor = authorsAnchorNode;
-					if(entry.authors[i].uri){
+					var uri = sanitizeHref(entry.authors[i].uri);
+					if(uri){
 						var link = document.createElement("a");
 						anchor.appendChild(link);
-						link.href = entry.authors[i].uri;
+						link.href = uri;
 						anchor = link;
 					}
 					var name = entry.authors[i].name;
