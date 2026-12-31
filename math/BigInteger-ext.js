@@ -1,5 +1,5 @@
 // AMD-ID "dojox/math/BigInteger-ext"
-define(["dojo", "dojox", "dojox/math/BigInteger"], function(dojo, dojox) {
+define(["dojo", "dojox", "dojox/math/BigInteger", "dojox/math/random/Simple"], function(dojo, dojox) {
 	dojo.experimental("dojox.math.BigInteger-ext");
 
 // Contributed under CLA by Tom Wu
@@ -8,6 +8,7 @@ define(["dojo", "dojox", "dojox/math/BigInteger"], function(dojo, dojox) {
 	var BigInteger = dojox.math.BigInteger,
 		nbi = BigInteger._nbi, nbv = BigInteger._nbv,
 		nbits = BigInteger._nbits,
+		Classic = BigInteger._Classic,
 		Montgomery = BigInteger._Montgomery;
 
 	// (public)
@@ -575,9 +576,14 @@ define(["dojo", "dojox", "dojox/math/BigInteger"], function(dojo, dojox) {
 		var r = n1.shiftRight(k);
 		t = (t+1)>>1;
 		if(t > lowprimes.length) t = lowprimes.length;
-		var a = nbi();
+		// Use random bases from 2 to n-2.  Composites that pass for any fixed list of bases can be constructed.
+		var rng = new dojox.math.random.Simple(), n3 = this.subtract(nbv(3)), two = nbv(2);
+		// 64 bits more than needed, so that mod() is close to uniform
+		var bytes = new Array((this.bitLength()>>3)+10);
 		for(var i = 0; i < t; ++i) {
-		a._fromInt(lowprimes[i]);
+		rng.nextBytes(bytes);
+		bytes[0] = 0; // not negative
+		var a = new BigInteger(bytes).mod(n3).add(two);
 		var y = a.modPow(r,this);
 		if(y.compareTo(BigInteger.ONE) != 0 && y.compareTo(n1) != 0) {
 			var j = 1;

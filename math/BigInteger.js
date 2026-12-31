@@ -582,6 +582,7 @@ define(["dojo", "dojox", "dojo/has"], function(dojo, dojox, has) {
 		_nbits: nbits,
 
 		// internal classes
+		_Classic: Classic,
 		_Montgomery: Montgomery
 	});
 
