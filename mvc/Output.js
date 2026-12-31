@@ -80,7 +80,7 @@ define([
 			//		private
 			var outputNode = this.srcNodeRef || this.domNode;
 			if(this.templateString){
-				outputNode.innerHTML = this._exprRepl(this.templateString);
+				domAttr.set(outputNode, "innerHTML", this._exprRepl(this.templateString));
 			}else{
 				domAttr.set(outputNode, "textContent", this.value);
 			}
