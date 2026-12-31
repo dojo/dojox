@@ -1,5 +1,5 @@
-define(["dojo", "dijit/registry", "../util/oo", "../manager/_registry", "../stencil/Text"],
-function(dojo, dijit, oo, registry, StencilText){
+define(["dojo", "dojo/dom-construct", "dijit/registry", "../util/oo", "../manager/_registry", "../stencil/Text"],
+function(dojo, domConstruct, dijit, oo, registry, StencilText){
 
 	var conEdit;
 	dojo.addOnLoad(function(){
@@ -22,7 +22,7 @@ function(dojo, dijit, oo, registry, StencilText){
 	var setLines = function(/*DomNode*/node, /*String[]*/lines){
 		// summary:
 		//		Sets plain text lines as the content of node, separated by <br> elements.
-		dojo.attr(node, "textContent", "");
+		domConstruct.empty(node);
 		dojo.forEach(lines, function(line, i){
 			if(i){
 				dojo.create("br", null, node);
@@ -388,7 +388,7 @@ StencilData: {
 				var w = Math.max(d.w, this.style.text.minWidth);
 				
 				var txt = this.cleanText(conEdit.innerHTML, true);
-				dojo.attr(conEdit, "textContent", "");
+				domConstruct.empty(conEdit);
 				conEdit.blur();
 				this.destroyAnchors();
 
@@ -532,7 +532,7 @@ StencilData: {
 					var ar = str.split(" ");
 					var strAr = [[]];
 					var line = 0;
-					dojo.attr(el, "textContent", "");
+					domConstruct.empty(el);
 					while(ar.length){
 						var word = ar.shift();
 						el.appendChild(dojo.doc.createTextNode(word+" ")); //urk, always an extra space
