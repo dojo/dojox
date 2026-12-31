@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta http-equiv="Content-type" content="text/html; charset=utf-8"/>
+	<title>dojox.form.ListInput item values</title>
+	<style type="text/css">
+		@import "../../../dojo/resources/dojo.css";
+		@import "../../../dijit/themes/dijit.css";
+		@import "../../../dijit/themes/tundra/tundra.css";
+		@import "../../../dojox/form/resources/ListInput.css";
+	</style>
+	<script type="text/javascript" src="../../../dojo/dojo.js" data-dojo-config="async: true"></script>
+	<script type="text/javascript">
+		require([
+			"doh/runner",
+			"dojo/dom-construct",
+			"dojo/query",
+			"dojo/Deferred",
+			"dojox/form/ListInput",
+			"dojo/domReady!"
+		], function(runner, domConstruct, query, Deferred, ListInput){
+
+			var payload = "<img src=x onerror=\"window.liMarker=1\">";
+
+			function make(props){
+				window.liMarker = undefined;
+				var node = domConstruct.create("div", null, document.body);
+				var w = new ListInput(props || {}, node);
+				w.startup();
+				return w;
+			}
+
+			function labels(w){
+				return query(".dojoxListInputItem > span.dijitInlineEditBoxDisplayMode", w.domNode).map(function(n){
+					return n.textContent;
+				});
+			}
+
+			function later(fn){
+				var d = new Deferred();
+				setTimeout(function(){
+					try{ fn(); d.resolve(true); }catch(e){ d.reject(e); }
+				}, 300);
+				return d;
+			}
+
+			runner.register("dojox.form.tests.ListInputText", [
+				function setValueShowsPayloadAsText(){
+					var w = make();
+					w.set("value", [payload, "plain"]);
+					runner.assertEqual(0, query("img", w.domNode).length);
+					runner.assertTrue(labels(w).indexOf(payload) >= 0);
+					return later(function(){
+						runner.assertEqual(undefined, window.liMarker);
+						w.destroy();
+					});
+				},
+				function addShowsPayloadAsText(){
+					var w = make();
+					w.add(payload);
+					runner.assertEqual(0, query("img", w.domNode).length);
+					runner.assertTrue(labels(w).indexOf(payload) >= 0);
+					runner.assertEqual(payload, w.get("value")[0]);
+					return later(function(){
+						runner.assertEqual(undefined, window.liMarker);
+						w.destroy();
+					});
+				},
+				function sizerTreatsValueAsText(){
+					window.liMarker = undefined;
+					var box = new dojox.form._ListInputInputBox({});
+					box.onChange(payload);
+					runner.assertEqual(0, query("img", box._sizer).length);
+					runner.assertEqual(payload, box._sizer.textContent);
+					return later(function(){
+						runner.assertEqual(undefined, window.liMarker);
+						box.destroy();
+					});
+				},
+				function sizerMeasuresNormalText(){
+					var box = new dojox.form._ListInputInputBox({});
+					box.onChange("abc");
+					runner.assertEqual("abc", box._sizer.textContent);
+					runner.assertTrue(box._sizer.offsetWidth > 0);
+					box.destroy();
+				},
+				function normalValuesDisplay(){
+					var w = make();
+					w.set("value", ["one", "two & three", "four"]);
+					runner.assertEqual(["one", "two & three", "four"].join("|"), labels(w).join("|"));
+					runner.assertEqual(["one", "two & three", "four"].join("|"), w.get("value").join("|"));
+					w.destroy();
+				}
+			]);
+			runner.run();
+		});
+	</script>
+</head>
+<body class="tundra"></body>
+</html>
