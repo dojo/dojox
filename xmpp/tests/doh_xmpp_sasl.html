@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta http-equiv="Content-type" content="text/html; charset=utf-8">
+		<title>dojox.xmpp.sasl DOH Test</title>
+
+		<script type="text/javascript" src="../../../dojo/dojo.js" data-dojo-config="isDebug: 1, parseOnLoad: 0"></script>
+		<script type="text/javascript">
+			dojo.require("doh.runner");
+			dojo.require("dojox.xml.parser");
+			dojo.require("dojox.xmpp.xmppSession");
+
+			dojo.addOnLoad(function(){
+				var base64 = dojox.xmpp.util.Base64;
+
+				function md5(text, type){
+					return dojox.encoding.digests.MD5(text, dojox.encoding.digests.outputTypes[type]);
+				}
+
+				// Session that is connected to a server with the given login mechanism, records events and sent packets
+				function newSession(mechanism){
+					var s = new dojox.xmpp.xmppSession({ domain: "example.com" });
+					s.jid = "alice@example.com";
+					s.password = "secret";
+					s.state = dojox.xmpp.xmpp.CONNECTED;
+					s.sent = [];
+					s.dispatchPacket = function(packet){ s.sent.push(packet); };
+					s.events = [];
+					s.sendRestart = function(){ s.events.push("restart"); };
+					s.onLoginFailure = function(reason){ s.events.push("failure " + reason); };
+					receive(s, "<features><mechanisms xmlns='urn:ietf:params:xml:ns:xmpp-sasl'><mechanism>" + mechanism + "</mechanism></mechanisms></features>");
+					return s;
+				}
+
+				function receive(session, xml){
+					session.processProtocolResponse(dojox.xml.parser.parse(xml).documentElement);
+				}
+
+				function sasl(name, text){
+					return "<" + name + " xmlns='urn:ietf:params:xml:ns:xmpp-sasl'>" + (text ? base64.encode(text) : "") + "</" + name + ">";
+				}
+
+				// Sends the first DIGEST-MD5 challenge and returns the answer of a server that knows the password
+				function challenge(session){
+					receive(session, sasl("challenge", 'realm="example.com",nonce="OA6MG9tEQGm2hh",qop="auth",charset=utf-8,algorithm=md5-sess'));
+					var response = base64.decode(/>([^<]+)</.exec(session.sent[session.sent.length - 1])[1]);
+					var cnonce = /cnonce="([^"]*)"/.exec(response)[1];
+					var a1 = md5("alice:example.com:secret", "String") + ":OA6MG9tEQGm2hh:" + cnonce;
+					return "rspauth=" + md5(md5(a1, "Hex") + ":OA6MG9tEQGm2hh:00000001:" + cnonce + ":auth:" + md5(":xmpp/example.com", "Hex"), "Hex");
+				}
+
+				var wrong = "rspauth=ea40f60335c427b5527b84dbabcdfffd";
+
+				doh.register("dojox.xmpp.tests.sasl", [
+					function rspauthInChallenge(){
+						var s = newSession("DIGEST-MD5"), rspauth = challenge(s), sent = s.sent.length;
+						receive(s, sasl("challenge", rspauth));
+						doh.is(sent + 1, s.sent.length);
+						receive(s, sasl("success"));
+						doh.is(["restart"], s.events);
+					},
+					function rspauthInSuccess(){
+						var s = newSession("DIGEST-MD5");
+						receive(s, sasl("success", challenge(s)));
+						doh.is(["restart"], s.events);
+					},
+					function wrongRspauthInChallenge(){
+						var s = newSession("DIGEST-MD5");
+						challenge(s);
+						var sent = s.sent.length;
+						receive(s, sasl("challenge", wrong));
+						doh.is(["failure server-not-verified"], s.events);
+						doh.is(sent, s.sent.length);
+						doh.is("Terminate", s.session.state);
+					},
+					function wrongRspauthInSuccess(){
+						var s = newSession("DIGEST-MD5");
+						challenge(s);
+						receive(s, sasl("success", wrong));
+						doh.is(["failure server-not-verified"], s.events);
+					},
+					function successWithoutRspauth(){
+						var s = newSession("DIGEST-MD5");
+						challenge(s);
+						receive(s, sasl("success"));
+						doh.is(["failure server-not-verified"], s.events);
+						// the login does not go on
+						receive(s, "<features><bind xmlns='urn:ietf:params:xml:ns:xmpp-bind'/></features>");
+						doh.is(2, s.sent.length);
+					},
+					function successWithoutChallenge(){
+						var s = newSession("DIGEST-MD5");
+						receive(s, sasl("success"));
+						doh.is(["failure server-not-verified"], s.events);
+					},
+					function successAfterWrongRspauth(){
+						var s = newSession("DIGEST-MD5");
+						challenge(s);
+						receive(s, sasl("challenge", wrong));
+						receive(s, sasl("success"));
+						doh.is(-1, dojo.indexOf(s.events, "restart"));
+					},
+					function plain(){
+						var s = newSession("PLAIN");
+						receive(s, sasl("success"));
+						doh.is(["restart"], s.events);
+					},
+					function failure(){
+						var s = newSession("PLAIN");
+						receive(s, "<failure xmlns='urn:ietf:params:xml:ns:xmpp-sasl'><not-authorized/></failure>");
+						doh.is(["failure not-authorized"], s.events);
+						doh.is("Terminate", s.session.state);
+					}
+				]);
+
+				doh.run();
+			});
+		</script>
+	</head>
+	<body>
+	</body>
+</html>

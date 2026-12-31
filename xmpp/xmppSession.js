@@ -216,7 +216,7 @@ dojo.extend(dojox.xmpp.xmppSession, {
 		saslHandler: function(msg){
 			//console.log("xmppSession::saslHandler() ", msg);
 			if(msg.nodeName=="success"){
-				this.auth.onSuccess();
+				this.auth.onSuccess(msg);
 				return;
 			}
 
@@ -226,9 +226,13 @@ dojo.extend(dojox.xmpp.xmppSession, {
 			}
 
 			if(msg.hasChildNodes()){
-				this.onLoginFailure(msg.firstChild.nodeName);
-				this.session.setState('Terminate', msg.firstChild.nodeName);
+				this.failLogin(msg.firstChild.nodeName);
 			}
+		},
+
+		failLogin: function(reason){
+			this.onLoginFailure(reason);
+			this.session.setState('Terminate', reason);
 		},
 
 		sendRestart: function(){

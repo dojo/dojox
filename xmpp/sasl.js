@@ -34,7 +34,7 @@ dojo.declare("dojox.xmpp.sasl._Base", null, {
 	},
 	onFirstChallenge: function(){},
 	onSecondChallenge: function(){},
-	onSuccess: function(){
+	onSuccess: function(msg){
 		this.session.sendRestart();
 	}
 });
@@ -142,16 +142,32 @@ dojo.declare("dojox.xmpp.sasl.DigestMD5", dojox.xmpp.sasl._Base, {
 	},
 
 	onSecondChallenge: function(msg){
-		var ch_str = dojox.xmpp.util.Base64.decode(msg.firstChild.nodeValue);
-
-		if(this.rspauth == ch_str.substring(8)){
+		if(this._verifyServer(msg)){
 			var response = new dojox.string.Builder(dojox.xmpp.util.createElement("response", {
 				xmlns: dojox.xmpp.xmpp.SASL_NS
 			}, true));
 			this.session.dispatchPacket(response.toString());
 		}else{
-			//FIXME
+			this.session.failLogin("server-not-verified");
 		}
+	},
+
+	onSuccess: function(msg){
+		// The rspauth value shows that the server knows the password too, and that it is not somebody
+		// who just accepts every login. It comes in the second challenge or with the success.
+		if(this.serverVerified || this._verifyServer(msg)){
+			this.inherited(arguments);
+		}else{
+			this.session.failLogin("server-not-verified");
+		}
+	},
+
+	_verifyServer: function(msg){
+		// summary:
+		//		Checks the "rspauth=..." in the content of a challenge or success element
+		var data = msg.firstChild ? dojox.xmpp.util.Base64.decode(msg.firstChild.nodeValue) : "";
+		this.serverVerified = !!this.rspauth && data == "rspauth=" + this.rspauth;
+		return this.serverVerified; // Boolean
 	}
 });
 
