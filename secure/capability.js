@@ -37,9 +37,9 @@ dojox.secure.capability = {
 		}
 		// now clear line comments, block comments, and strings, reading string escapes. By doing it all at once,
 		// the regular expression uses left to right parsing, and the most left token is read first. Division
-		// is told apart from a regular expression literal by the token before the slash; division is replaced
-		// with a multiplication, and a regular expression literal is rejected since it can not be told apart from
-		// a string or comment by this scan.
+		// is told apart from a regular expression literal by the token before the slash; division is kept,
+		// and a regular expression literal is rejected since it can not be told apart from a string or comment
+		// by this scan.
 		var afterOperand = false;
 		var previous = "";
 		var parens = []; // for each open parenthesis, whether it belongs to if, while, for or with, after which a slash starts a regular expression
@@ -54,7 +54,7 @@ dojox.secure.capability = {
 					throw new Error("Regular expressions are not allowed");
 				}
 				afterOperand = false;
-				return '*'; // division is replaced with a multiplication
+				return t; // division stays as it is
 			}
 			if(c == '"' || c == "'"){
 				if(t.length > 1){

@@ -193,23 +193,24 @@ define(["dojo/_base/kernel", "dojo/_base/lang", "dojox", "dojo/_base/array"], fu
 					"/^" + str[g].substring(1,str[g].length-1).replace(/\\([btnfr\\"'])|([^\w\*\?])/g,"\\$1$2").replace(/([\*\?])/g,"[\\w\\W]$1") + (f == '~' ? '$/i' : '$/') + ".test(" + a + ")" :
 					t;
 		}
-		query.replace(/(\]|\)|push|pop|shift|splice|sort|reverse)\s*\(/,function(){
+		if(/(\]|\)|push|pop|shift|splice|sort|reverse)\s*\(/.test(query)){
 			throw new Error("Unsafe function call");
-		});
-		var badName = /^(__proto__|constructor|prototype|call|apply|bind)$/;
-		query.replace(/[\w\$]+/g,function(name){
-			// the strings have been replaced, so these are the names that are used directly in the expression
-			if(badName.test(name)){
-				throw new Error("Unsafe property access");
-			}
-		});
-		query.replace(/\[\s*`([0-9]+)\s*`?\]/g,function(t,a){
+		}
+		var badNames = "__proto__|constructor|prototype|call|apply|bind";
+		// the strings have been replaced, so this finds the names that are used directly in the expression
+		if(new RegExp("(^|[^\\w$])(" + badNames + ")(?![\\w$])").test(query)){
+			throw new Error("Unsafe property access");
+		}
+		var badName = new RegExp("^(" + badNames + ")$"),
+			propString = /\[\s*`([0-9]+)\s*`?\]/g,
+			found;
+		while((found = propString.exec(query))){
 			// a string that is used as a property name
-			var name = str[a].substring(1,str[a].length-1);
+			var name = str[found[1]].substring(1,str[found[1]].length-1);
 			if(badName.test(name) || name.indexOf("\\") > -1){ // escapes could spell a bad name
 				throw new Error("Unsafe property access");
 			}
-		});
+		}
 		if(/`[0-9]+\s*\+\s*`[0-9]+/.test(query)){
 			throw new Error("Unsafe property access"); // names can not be assembled from strings
 		}

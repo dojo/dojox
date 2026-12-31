@@ -5,8 +5,8 @@ define([
 	"dojox/io/xhrPlugins",
 	"dojox/io/windowName",
 	"dojox/io/httpParse",
-	"dojo/json"
-], function(dojo, json, xhr, xhrPlugins, windowName, httpParse, JSON){
+	"dojo/json5"
+], function(dojo, json, xhr, xhrPlugins, windowName, httpParse, json5){
 dojo.getObject("io.xhrWindowNamePlugin", true, dojox);
 
 dojox.io.xhrWindowNamePlugin = function(/*String*/url, /*Function?*/httpAdapter, /*Boolean?*/trusted){
@@ -40,8 +40,8 @@ dojox.io.xhrWindowNamePlugin = function(/*String*/url, /*Function?*/httpAdapter,
 				};
 				// use the XHR content handlers for handling
 				if(ioArgs.handleAs == 'json'){
-					// untrusted responses are parsed strictly, without evaluating them
-					return trusted ? dojo.fromJson(result) : JSON.parse(result, true);
+					// untrusted responses are parsed without evaluating them
+					return trusted ? dojo.fromJson(result) : json5.parse(result);
 				}
 				return dojo._contentHandlers[ioArgs.handleAs || "text"]({responseText:result});
 			});

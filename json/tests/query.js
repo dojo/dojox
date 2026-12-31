@@ -408,6 +408,10 @@ doh.register("dojox.json.tests.query",
 			runTest: function(t){
 				var result = dojox.json.query("$[?(@.callback=='x')]", [{callback:"x"},{callback:"y"}]);
 				t.is(1, result.length);
+				var items = [{$call:1, applyTo:2, name:"call"}, {$call:0, applyTo:2, name:"x"}];
+				t.is(1, dojox.json.query("$[?(@.$call==1)]", items).length);
+				t.is(2, dojox.json.query("$[?(@.applyTo==2)]", items).length);
+				t.is(1, dojox.json.query("$[?(@.name=='call')]", items).length);
 			}
 		}
 	]
