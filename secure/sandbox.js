@@ -292,10 +292,67 @@ dojo.require("dojo._base.url");
 dojox.secure._safeDojoFunctions = function(element,wrap) {
 	//	Creates a safe subset of Dojo core library
 	var safeFunctions = ["mixin","require","isString","isArray","isFunction","isObject","isArrayLike","isAlien",
-	"hitch","delegate","partial","trim","disconnect","subscribe","unsubscribe","Deferred","toJson","style","attr"];
+	"delegate","trim","disconnect","unsubscribe","Deferred","toJson","style","attr"];
 	//var domFunctions = ["clone","byId"];
 	var doc = element.ownerDocument;
 	var unwrap = dojox.secure.unwrap;
+	function checkMethod(scope,method){
+		// Dojo accepts the name of a method in place of a function, and looks it up in
+		// the global scope if there is no object to look it up in
+		if(typeof method == "function"){
+			return;
+		}
+		if(typeof method != "string" || !scope || (typeof scope != "object" && typeof scope != "function") ||
+				dojox.secure.badProps.test(method)){
+			throw new Error("Illegal method");
+		}
+	}
+	function checkListener(scope,method){
+		// the arguments are (function) or (object, function or name)
+		if(typeof scope != "function" || method){
+			checkMethod(scope,method);
+		}
+	}
+	// the NodeList methods that untrusted code can call
+	var listMethods = {};
+	dojo.forEach(["at","end","slice","concat","indexOf","lastIndexOf","query","position","coords","addClass",
+		"removeClass","toggleClass","replaceClass","removeAttr","empty","orphan","wipeIn","wipeOut","slideTo",
+		"fadeIn","fadeOut","animateProperty","anim","addContent","style","attr","filter","connect","on"], function(name){
+		listMethods[name] = true;
+	});
+	function refuse(){
+		throw new Error("Can not call this method");
+	}
+	function checkCallback(callback){
+		// a string would be compiled to a function
+		if(typeof callback != "function"){
+			throw new TypeError("The callback must be a function");
+		}
+	}
+	for(var name in dojo.NodeList.prototype){
+		var method = dojo.NodeList.prototype[name];
+		if(typeof method == "function" && !method.safetyCheck && listMethods[name] !== true){
+			method.safetyCheck = /^on[a-z]/.test(name) ? function(a,b){
+				if(a){ // without arguments it triggers the event
+					checkListener(a,b);
+				}
+			} : refuse;
+		}
+	}
+	dojo.forEach(["forEach","map","every","some"], function(name){
+		dojo.NodeList.prototype[name].safetyCheck = checkCallback;
+	});
+	dojo.NodeList.prototype.filter.safetyCheck = function(filter,callback){
+		if(typeof filter != "string" || arguments.length > 1){
+			checkCallback(typeof filter == "string" ? callback : filter);
+		}
+	};
+	dojo.NodeList.prototype.connect.safetyCheck = function(event,scope,method){
+		checkListener(scope,method);
+	};
+	dojo.NodeList.prototype.on.safetyCheck = function(event,listener){
+		checkCallback(listener);
+	};
 	dojo.NodeList.prototype.addContent.safetyCheck = function(content){
 		wrap.safeHTML(content);
 	};
@@ -306,8 +363,26 @@ dojox.secure._safeDojoFunctions = function(element,wrap) {
 		wrap.safeCSS(value);
 	};
 	dojo.NodeList.prototype.attr.safetyCheck = function(name,value){
-		if (value && (name == 'src' || name == 'href' || name=='style')){
+		if(name && typeof name == "object"){
+			for(var i in name){
+				if(Object.prototype.__lookupGetter__ && Object.prototype.__lookupGetter__.call(name,i)){
+					throw new Error("Illegal getter " + i); // it could return something else next time
+				}
+				dojo.NodeList.prototype.attr.safetyCheck(i,name[i]);
+			}
+			return;
+		}
+		if(typeof name != "string" || (value && typeof value == "object")){
+			throw new Error("Illegal attribute");
+		}
+		if (value && (/^(src|href|style)$/i.test(name))){
 			throw new Error("Illegal to set " + name);
+		}
+		if(arguments.length > 1 && typeof value != "function"){
+			if(/^innerHTML$/i.test(name)){
+				wrap.safeHTML('' + value);
+			}
+			wrap.safeAttribute(name,'' + value);
 		}
 	};
 	var safe = {
@@ -316,12 +391,29 @@ dojox.secure._safeDojoFunctions = function(element,wrap) {
 		},
 		connect: function(el,event) {
 			var obj = el;
+			if(typeof event != "string" || dojox.secure.badProps.test(event)){
+				throw new Error("Invalid event name");
+			}
+			checkMethod(el,event);
+			checkListener(arguments[2],arguments[3]);
 			arguments[0] = unwrap(el);
 			if(obj!=arguments[0] && event.substring(0,2) != 'on'){
 				// it is probably an element, and it doesn't look like an event handler, probably not safe
 				throw new Error("Invalid event name for element");
 			}
 			return dojo.connect.apply(dojo,arguments);
+		},
+		hitch: function(scope,method){
+			checkListener(scope,method);
+			return dojo.hitch.apply(dojo,arguments);
+		},
+		partial: function(method){
+			checkCallback(method);
+			return dojo.partial.apply(dojo,arguments);
+		},
+		subscribe: function(topic,scope,method){
+			checkListener(scope,method);
+			return dojo.subscribe.apply(dojo,arguments);
 		},
 		body : function() {
 			return element;

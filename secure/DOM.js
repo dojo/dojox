@@ -11,7 +11,7 @@ dojox.secure.DOM = function(element){
 			if(parent == element){
 				return wrap(node);
 			}
-		} while((parent = parent.parentNode));
+		} while((parent = getParent(parent)));
 		return null;
 	}
 	function wrap(result){
@@ -91,14 +91,52 @@ dojox.secure.DOM = function(element){
 	}
 	function safeURL(url){
 		// test a url to see if it is safe
-		if(url.match(/:/) && !url.match(/^(http|ftp|mailto)/)){
+		url = ('' + url).replace(/[\x00-\x20]/g, ""); // browsers ignore these when they look for the scheme
+		if(url.match(/^[^\/?#]*:/) && !url.match(/^(https?|ftp|mailto):/i)){
 			throw new Error("Unsafe URL " + url);
+		}
+	}
+	function reader(type, prop){
+		// a form's own properties can be hidden by controls with the same name, so read
+		// them with the getter from the prototype where the browser has one
+		var proto = window[type] && window[type].prototype;
+		var desc = proto && Object.getOwnPropertyDescriptor && Object.getOwnPropertyDescriptor(proto, prop);
+		return function(node){
+			return desc && desc.get ? desc.get.call(node) : node[prop];
+		};
+	}
+	var getType = reader("Node", "nodeType"),
+		getName = reader("Node", "nodeName"),
+		getChildren = reader("Node", "childNodes"),
+		getParent = reader("Node", "parentNode"),
+		getAttributes = reader("Element", "attributes");
+	var badTags = /^(link|base|meta|template|iframe|frame|frameset|fencedframe|portal|object|embed|applet|animate|set)$/i;
+	var urlAttributes = /^(href|src|action|formaction|poster|background|xlink:href)$/i;
+	function safeAttribute(name, value){
+		// test an attribute to see if it is safe
+		if(name.match(/^on/i) && value != "null" && value != ""){ // must remove all the event handlers
+			throw new Error("event handlers not allowed in the HTML, they must be set with element.addEventListener");
+		}
+		if(name.match(/^srcdoc$/i)){
+			throw new Error("illegal attribute");
+		}
+		if(name.match(urlAttributes)){
+			safeURL(value);
+		}
+		if(name.match(/^style$/i)){
+			safeCSS(value);
 		}
 	}
 	function safeElement(el){
 		// test an element to see if it is safe
-		if(el && el.nodeType == 1){
-			if(el.tagName.match(/script/i)){
+		if(el && getType(el) == 11){
+			for(var f = 0; f < getChildren(el).length; f++){
+				safeElement(getChildren(el)[f]);
+			}
+		}
+		if(el && getType(el) == 1){
+			var tagName = getName(el).replace(/^.*:/, "");
+			if(tagName.match(/script/i)){
 				var src = el.src;
 				if (src && src != ""){
 					// load the src and evaluate it safely
@@ -114,13 +152,10 @@ dojox.secure.DOM = function(element){
 					wrap.evaluate(script);
 				}
 			}
-			if(el.tagName.match(/link/i)){
+			if(tagName.match(badTags)){
 				throw new Error("illegal tag");
 			}
-			if(el.tagName.match(/^(iframe|frame|frameset|object|embed|applet)$/i)){
-				throw new Error("illegal tag");
-			}
-			if(el.tagName.match(/style/i)){
+			if(tagName.match(/style/i)){
 				var setCSS = function(cssStr){
 					if(el.styleSheet){// IE
 						el.styleSheet.cssText = cssStr;
@@ -144,22 +179,11 @@ dojox.secure.DOM = function(element){
 				}
 				setCSS(safeCSS(el.innerHTML));
 			}
-			if(el.style){
-				safeCSS(el.style.cssText);
+			var attr,i = 0,attributes = getAttributes(el);
+			while ((attr=attributes[i++])){
+				safeAttribute(attr.name, attr.value);
 			}
-			if(el.href){
-				safeURL(el.href);
-			}
-			if(el.src){
-				safeURL(el.src);
-			}
-			var attr,i = 0;
-			while ((attr=el.attributes[i++])){
-				if(attr.name.substring(0,2)== "on" && attr.value != "null" && attr.value != ""){ // must remove all the event handlers
-					throw new Error("event handlers not allowed in the HTML, they must be set with element.addEventListener");
-				}
-			}
-			var children = Array.prototype.slice.call(el.childNodes); // a script removes itself, so a live list would skip the next node
+			var children = Array.prototype.slice.call(getChildren(el)); // a script removes itself, so a live list would skip the next node
 			for (var i =0, l = children.length; i < l; i++){
 				safeElement(children[i]);
 			}
@@ -207,8 +231,26 @@ dojox.secure.DOM = function(element){
 	var setters = {
 		innerHTML : function(node,value){
 			console.log('setting innerHTML');
-			node.innerHTML = safeHTML(value).innerHTML;
+			var div = safeHTML('' + value);
+			while(node.firstChild){
+				node.removeChild(node.firstChild);
+			}
+			while(div.firstChild){
+				node.appendChild(div.firstChild); // use the checked nodes, a second parse can give different ones
+			}
 		}
+	};
+	dojo.forEach(["href", "src", "action", "formAction", "poster", "background"], function(name){
+		setters[name] = function(node,value){
+			value = '' + value;
+			safeURL(value);
+			node[name] = value;
+		};
+	});
+	setters.protocol = function(node,value){
+		value = '' + value;
+		safeURL(value + ':'); // the browser adds the colon if there is none
+		node.protocol = value;
 	};
 	setters.outerHTML = function(node,value){
 		throw new Error("Can not set this property");
@@ -233,6 +275,27 @@ dojox.secure.DOM = function(element){
 			});
 		}
 	};
+	invokers.setAttribute = function(node,args){
+		args = ['' + args[0], '' + args[1]];
+		safeAttribute(args[0], args[1]);
+		return node.setAttribute(args[0], args[1]);
+	};
+	invokers.setProperty = function(node,args){
+		args = ['' + args[0], '' + args[1], '' + (args[2] || "")];
+		safeCSS(args[0] + ":" + args[1]);
+		return node.setProperty(args[0], args[1], args[2]);
+	};
+	// the other methods that untrusted code can call on a node or an event, they don't
+	// add content or return anything from outside of the node
+	var safeMethods = {};
+	dojo.forEach(["getAttribute", "getAttributeNames", "hasAttribute", "hasAttributes", "removeAttribute", "hasChildNodes",
+		"removeChild", "remove", "normalize", "contains", "matches", "isEqualNode", "compareDocumentPosition", "getElementsByTagName", "getElementsByClassName", "querySelector",
+		"querySelectorAll", "getBoundingClientRect", "getClientRects", "focus", "blur", "click", "select",
+		"setSelectionRange", "scrollIntoView", "scrollTo", "scrollBy", "submit", "reset", "checkValidity",
+		"reportValidity", "setCustomValidity", "insertRow", "deleteRow", "insertCell", "deleteCell", "play", "pause",
+		"preventDefault", "stopPropagation", "stopImmediatePropagation", "getPropertyValue", "removeProperty"], function(name){
+		safeMethods[name] = true;
+	});
 	invokers.childNodes = invokers.style = invokers.ownerDocument = function(){}; // this is a trick to get these property slots available, they will be overridden
 	function makeObserver(setter){ // we make two of these, but the setter for style nodes is different
 		return dojox.lang.makeObservable(
@@ -246,6 +309,9 @@ dojox.secure.DOM = function(element){
 				}
 				if(invokers[methodName]){
 					return wrap(invokers[methodName].call(wrapper,node,args));
+				}
+				if(safeMethods[methodName] !== true){
+					throw new Error("Can not call " + methodName);
 				}
 				return wrap(node[methodName].apply(node,args));
 			},invokers);
@@ -265,6 +331,7 @@ dojox.secure.DOM = function(element){
 		});
 	wrap.safeHTML = safeHTML;
 	wrap.safeCSS = safeCSS;
+	wrap.safeAttribute = safeAttribute;
 	return wrap;
 };
 dojox.secure.unwrap = function unwrap(result){

@@ -85,6 +85,51 @@ dojo.require("dojox.secure.sandbox");
 				t.t(tryEvaluate(sb, "element.innerHTML = '<style>@import url(x.css);</style>';"));
 				t.t(tryEvaluate(sb, "element.innerHTML = '<style>a{behavior:url(x.htc)}</style>';"));
 			},
+			function hiddenPropertiesRejected(t){
+				// a control can hide the form property that has the same name
+				dojo.forEach(["childNodes", "attributes", "nodeType"], function(name){
+					var sb = makeSandbox();
+					t.t(tryEvaluate(sb, "element.innerHTML = '<form onclick=\"1\"><input name=\"" + name + "\"><iframe></iframe></form>';"), name);
+					t.f(sb.node.getElementsByTagName("form").length, name);
+				});
+			},
+			function pageWideTagsRejected(t){
+				dojo.forEach(["<base href=\"http://example.com/\">", "<meta http-equiv=\"refresh\" content=\"9\">", "<template><img></template>"], function(html){
+					t.t(tryEvaluate(makeSandbox(), "element.innerHTML = '" + html + "';"), html);
+				});
+			},
+			function scriptUrlsRejected(t){
+				dojo.forEach(["<form action=\"javascript:1\"></form>", "<button formaction=\"javascript:1\">x</button>",
+					"<a href=\"java&#10;script:1\">x</a>", "<a href=\"httpx:1\">x</a>"], function(html){
+					t.t(tryEvaluate(makeSandbox(), "element.innerHTML = '" + html + "';"), html);
+				});
+				t.t(tryEvaluate(makeSandbox(), "var a = document.createElement('a'); element.appendChild(a); a.href = 'javascript:1';"));
+				t.t(tryEvaluate(makeSandbox(), "var a = document.createElement('a'); a.setAttribute('href', 'javascript:1');"));
+				t.t(tryEvaluate(makeSandbox(), "var i = document.createElement('img'); i.setAttribute('onerror', '1');"));
+				t.t(tryEvaluate(makeSandbox(), "var a = document.createElement('a'); a.href = 'mailto:x'; element.appendChild(a); a.protocol = 'javascript:';"));
+				t.t(tryEvaluate(makeSandbox(), "var a = document.createElement('a'); a.href = 'mailto:x'; element.appendChild(a); a.protocol = 'javascript';"));
+			},
+			function otherNodeMethodsRejected(t){
+				var sb = makeSandbox();
+				t.t(tryEvaluate(sb, "element.insertAdjacentHTML('beforeend', '<b>x</b>');"));
+				t.t(tryEvaluate(sb, "element.append(document.createElement('b'));"));
+				t.t(tryEvaluate(sb, "element.closest('body').setAttribute('data-sb', '1');"));
+				t.f(document.body.getAttribute("data-sb"));
+			},
+			function methodNamesRejected(t){
+				t.t(tryEvaluate(makeSandbox(), "hitch(null, 'isNaN');"));
+				t.t(tryEvaluate(makeSandbox(), "partial('isNaN');"));
+				t.t(tryEvaluate(makeSandbox(), "connect({f: function(){}}, 'f', null, 'isNaN');"));
+				t.t(tryEvaluate(makeSandbox(), "query('i').forEach('1');"));
+			},
+			function queryMethodsChecked(t){
+				var html = "element.innerHTML = '<i>x</i>'; ";
+				t.t(tryEvaluate(makeSandbox(), html + "query('i').attr('onclick', '1');"));
+				t.t(tryEvaluate(makeSandbox(), html + "query('i').attr({onclick: '1'});"));
+				t.t(tryEvaluate(makeSandbox(), html + "query('i').attr({title: 'hi', innerHTML: '<iframe></iframe>'});"));
+				t.t(tryEvaluate(makeSandbox(), html + "query('i').attr('innerHTML', '<iframe></iframe>');"));
+				t.t(tryEvaluate(makeSandbox(), html + "query('i').adopt('body');"));
+			},
 			function nodeAfterScriptChecked(t){
 				// a script removes itself while its siblings are checked
 				window.__sbAfterScript = 0;
@@ -125,6 +170,52 @@ dojo.require("dojox.secure.sandbox");
 				var sb = makeSandbox();
 				t.f(tryEvaluate(sb, "element.innerHTML = '<a href=\"http://example.com/\">x</a>';"));
 				t.is(1, sb.node.getElementsByTagName("a").length);
+			},
+			function formsAndUrlsWork(t){
+				var sb = makeSandbox();
+				t.f(tryEvaluate(sb, "element.innerHTML = '<form action=\"save?at=10:30\"><input name=\"title\"><button>x</button></form><a href=\"page.html#a:b\">y</a><img src=\"/a.png\">';"));
+				t.is(1, sb.node.getElementsByTagName("form").length);
+				t.is(1, sb.node.getElementsByTagName("img").length);
+			},
+			function nodeMethodsWork(t){
+				var sb = makeSandbox();
+				t.f(tryEvaluate(sb, "var a = document.createElement('a'); a.setAttribute('title', 'hi'); a.href = 'http://example.com/'; a.style.color = 'red'; element.appendChild(a);"));
+				var a = sb.node.getElementsByTagName("a")[0];
+				t.is("hi", a.title);
+				t.is("red", a.style.color);
+				t.f(tryEvaluate(sb, "var a = document.createElement('a'); a.href = 'http://example.com/'; a.protocol = 'https'; element.appendChild(a);"));
+				t.is("https://example.com/", sb.node.getElementsByTagName("a")[1].href);
+			},
+			function hiddenParentWorks(t){
+				// a control named parentNode must not hide the parent of the form
+				var sb = makeSandbox();
+				t.f(tryEvaluate(sb, "element.innerHTML = '<form id=\"sbForm\"><input name=\"parentNode\"></form>'; document.getElementById('sbForm').title = 'hi';"));
+				t.is("hi", sb.node.firstChild.title);
+			},
+			function moreMethodsWork(t){
+				var sb = makeSandbox();
+				t.f(tryEvaluate(sb, "element.innerHTML = '<i>x</i><b>y</b>'; query('i').attr({title: 'hi', id: 'sbAttr'});"));
+				var i = sb.node.getElementsByTagName("i")[0];
+				t.is("hi", i.title);
+				t.is("sbAttr", i.id);
+				t.f(tryEvaluate(sb, "element.querySelector('i').style.setProperty('color', 'red'); element.querySelector('b').remove();"));
+				t.is("red", i.style.color);
+				t.f(sb.node.getElementsByTagName("b").length);
+			},
+			function textDataWorks(t){
+				var sb = makeSandbox();
+				t.f(tryEvaluate(sb, "var n = document.createTextNode('a'); n.data = 'note: hi'; element.appendChild(n);"));
+				t.is("note: hi", sb.node.innerHTML);
+			},
+			function functionsWork(t){
+				var sb = makeSandbox();
+				t.f(tryEvaluate(sb, "var o = {f: function(v){}, g: function(v){ element.innerHTML = v; }}; connect(o, 'f', o, 'g'); var h = hitch(o, 'f'); h('hi');"));
+				t.is("hi", sb.node.innerHTML);
+				t.f(tryEvaluate(sb, "element.innerHTML = '<i>x</i>'; query('i').attr('title', 'hi').addClass('k').forEach(function(i){ i.innerHTML = 'y'; });"));
+				var i = sb.node.getElementsByTagName("i")[0];
+				t.is("hi", i.title);
+				t.is("k", i.className);
+				t.is("y", i.innerHTML);
 			}
 		]);
 })();
