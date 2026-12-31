@@ -4,6 +4,7 @@ define([
 	"./doh/atEquals",
 	"./doh/computed",
 	"./doh/equals",
+	"./doh/Generate",
 	"./doh/wildcard",
 	"./doh/_Controller",
 	"./doh/ModelRefController",
