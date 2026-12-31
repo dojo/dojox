@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="utf-8">
+	<title>dojox.jq $.extend tests</title>
+	<script src="../../../dojo/dojo.js" data-dojo-config="async: false"></script>
+	<script>
+		dojo.require("doh.runner");
+		dojo.require("dojox.jq");
+		dojo.ready(function(){
+			// each test cleans up after itself, so that a failure cannot affect the others
+			function afterwards(fn){
+				try{
+					fn();
+				}finally{
+					delete Object.prototype.jqPolluted;
+					delete Object.prototype.jqPollutedToo;
+				}
+			}
+
+			doh.register("dojox.jq.tests.extend", [
+				function protoKeyIsNotMixedIn(t){
+					afterwards(function(){
+						$.extend({}, JSON.parse('{"__proto__": {"jqPolluted": "yes"}}'));
+						t.is(undefined, ({}).jqPolluted);
+					});
+				},
+				function nestedProtoKeyIsNotMixedIn(t){
+					afterwards(function(){
+						$.extend({a: {}}, JSON.parse('{"a": {"__proto__": {"jqPolluted": "yes"}}}'));
+						t.is(undefined, ({}).jqPolluted);
+					});
+				},
+				function constructorPrototypeIsNotMixedIn(t){
+					afterwards(function(){
+						$.extend({}, JSON.parse('{"constructor": {"prototype": {"jqPolluted": "yes"}}}'));
+						t.is(undefined, ({}).jqPolluted);
+					});
+				},
+				function nestedConstructorPrototypeIsNotMixedIn(t){
+					afterwards(function(){
+						$.extend({a: {}}, JSON.parse('{"a": {"constructor": {"prototype": {"jqPollutedToo": "yes"}}}}'));
+						t.is(undefined, ({}).jqPollutedToo);
+					});
+				},
+				function ownProtoKeyIsNotMixedIn(t){
+					// an own, enumerable __proto__ that did not come from JSON.parse
+					afterwards(function(){
+						var source = {};
+						Object.defineProperty(source, "__proto__", {
+							value: {jqPolluted: "yes"},
+							enumerable: true,
+							writable: true,
+							configurable: true
+						});
+						$.extend({}, source);
+						t.is(undefined, ({}).jqPolluted);
+					});
+				},
+				function normalPropertiesAreMixedIn(t){
+					var target = {a: {b: 1}, c: 1};
+					var result = $.extend(target, {a: {d: 2}, e: [1, 2], f: "x"});
+					t.is(target, result);
+					t.is(1, target.a.b);
+					t.is(2, target.a.d);
+					t.is([1, 2], target.e);
+					t.is("x", target.f);
+					t.is(1, target.c);
+				}
+			]);
+			doh.run();
+		});
+	</script>
+</head>
+<body></body>
+</html>
