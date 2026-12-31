@@ -270,6 +270,20 @@ crypto.Blowfish = new function(){
 		return box;
 	}
 
+	//	make a pair of words from the bytes of an initialization vector
+	function toVector(ba){
+		//	anything but bytes would silently become zeros
+		for(var i=0; i<8; i++){
+			if(ba[i]!==(ba[i]&0xff)){
+				throw new Error("Blowfish needs an initialization vector of 8 bytes");
+			}
+		}
+		return {
+			left: ba[0]*POW24|ba[1]*POW16|ba[2]*POW8|ba[3],
+			right: ba[4]*POW24|ba[5]*POW16|ba[6]*POW8|ba[7]
+		};
+	}
+
 ////////////////////////////////////////////////////////////////////////////
 //	PUBLIC FUNCTIONS
 ////////////////////////////////////////////////////////////////////////////
@@ -277,27 +291,32 @@ crypto.Blowfish = new function(){
 		// summary:
 		//		returns the initialization vector in the output format specified by outputType
 		var out=outputType||crypto.outputTypes.Base64;
+		var ba=[];
+		arrayUtil.forEach([iv.left, iv.right], function(word){
+			ba.push((word>>24)&0xff, (word>>16)&0xff, (word>>8)&0xff, word&0xff);
+		});
 		switch(out){
 			case crypto.outputTypes.Hex:{
-				return arrayUtil.map(iv, function(item){
+				return arrayUtil.map(ba, function(item){
 					return (item<=0xf?'0':'')+item.toString(16);
 				}).join("");			//	string
 			}
 			case crypto.outputTypes.String:{
-				return iv.join("");		//	string
+				return String.fromCharCode.apply(null, ba);		//	string
 			}
 			case crypto.outputTypes.Raw:{
-				return iv;				//	array
+				return ba;				//	array
 			}
 			default:{
-				return base64.encode(iv); 	//	 string
+				return base64.encode(ba); 	//	 string
 			}
 		}
 	};
 
 	this.setIV=function(/* string */data, /* dojox.encoding.crypto.outputTypes? */inputType){
 		// summary:
-		//		sets the initialization vector to data (as interpreted as inputType)
+		//		sets the initialization vector to data (as interpreted as inputType).
+		//		Throws an Error if data doesn't start with 8 bytes.
 		var ip=inputType||crypto.outputTypes.Base64;
 		var ba=null;
 		switch(ip){
@@ -323,27 +342,29 @@ crypto.Blowfish = new function(){
 				break;
 			}
 		}
-		//	make it a pair of words now
-		iv={};
-		iv.left=ba[0]*POW24|ba[1]*POW16|ba[2]*POW8|ba[3];
-		iv.right=ba[4]*POW24|ba[5]*POW16|ba[6]*POW8|ba[7];
+		iv=toVector(ba);
 	};
 
 	this.encrypt = function(/* string */plaintext, /* string */key, /* object? */ao){
 		// summary:
-		//		encrypts plaintext using key; allows user to specify output type and cipher mode via keyword object "ao"
+		//		encrypts plaintext using key; allows user to specify output type and cipher mode via keyword object "ao".
+		//		Throws an Error for cipher modes other than ECB and CBC.  For CBC pass a new random initialization
+		//		vector as ao.iv (an array of 8 bytes) for each message, otherwise the one from setIV() is used.
 		var out=crypto.outputTypes.Base64;
 		var mode=crypto.cipherModes.ECB;
 		if (ao){
 			if (ao.outputType) out=ao.outputType;
 			if (ao.cipherMode) mode=ao.cipherMode;
 		}
+		if(mode!=crypto.cipherModes.ECB && mode!=crypto.cipherModes.CBC){
+			throw new Error("Blowfish only supports the cipher modes ECB and CBC");
+		}
 
 		var bx = init(key), padding = 8-(plaintext.length&7);
 		for (var i=0; i<padding; i++){ plaintext+=String.fromCharCode(padding); }
 
 		var cipher=[], count=plaintext.length >> 3, pos=0, o={}, isCBC=(mode==crypto.cipherModes.CBC);
-		var vector={left:iv.left||null, right:iv.right||null};
+		var vector=isCBC && ao.iv ? toVector(ao.iv) : {left:iv.left, right:iv.right};
 		for(var i=0; i<count; i++){
 			o.left=plaintext.charCodeAt(pos)*POW24
 				|plaintext.charCodeAt(pos+1)*POW16
@@ -398,6 +419,9 @@ crypto.Blowfish = new function(){
 	this.decrypt = function(/* string */ciphertext, /* string */key, /* object? */ao){
 		// summary:
 		//		decrypts ciphertext using key; allows specification of how ciphertext is encoded via ao.
+		//		For CBC ao.iv has to be the initialization vector that was passed to encrypt().  Leave it out
+		//		for text that was encrypted before encrypt() supported ao.iv.
+		//		Cipher modes other than CBC are read as ECB, because encrypt() used to write ECB for them.
 		var ip=crypto.outputTypes.Base64;
 		var mode=crypto.cipherModes.ECB;
 		if (ao){
@@ -433,7 +457,7 @@ crypto.Blowfish = new function(){
 		}
 
 		var count=c.length >> 3, pos=0, o={}, isCBC=(mode==crypto.cipherModes.CBC);
-		var vector={left:iv.left||null, right:iv.right||null};
+		var vector=isCBC && ao.iv ? toVector(ao.iv) : {left:iv.left, right:iv.right};
 		for(var i=0; i<count; i++){
 			o.left=c[pos]*POW24|c[pos+1]*POW16|c[pos+2]*POW8|c[pos+3];
 			o.right=c[pos+4]*POW24|c[pos+5]*POW16|c[pos+6]*POW8|c[pos+7];
