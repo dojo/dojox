@@ -268,7 +268,7 @@ define([
 			this.posX = 0;
 			this.maxPosXMove = -1;
 			this.minPosXMove = -1;
-			cTask0.childNodes[1].firstChild.rows[0].cells[0].innerHTML = "";
+			domConstruct.empty(cTask0.childNodes[1].firstChild.rows[0].cells[0]);
 			this.adjustPanelTime();
 			if(this.ganttChart.resource){
 				this.ganttChart.resource.refresh();
@@ -392,7 +392,7 @@ define([
 		moveTaskItem: function(posX){
 			var cTask = this.cTaskItem[0];
 			cTask.style.left = posX + "px";
-			cTask.childNodes[1].firstChild.rows[0].cells[0].innerHTML = this.getDateOnPosition(posX).getDate() + '.' + (this.getDateOnPosition(posX).getMonth() + 1) + '.' + this.getDateOnPosition(posX).getUTCFullYear();
+			domAttr.set(cTask.childNodes[1].firstChild.rows[0].cells[0], "textContent", this.getDateOnPosition(posX).getDate() + '.' + (this.getDateOnPosition(posX).getMonth() + 1) + '.' + this.getDateOnPosition(posX).getUTCFullYear());
 		},
 		resizeItem: function(event){
 			if(this.checkResize){
@@ -423,7 +423,7 @@ define([
 			taskItem.childNodes[0].firstChild.width = width + "px";
 			taskItem.childNodes[1].firstChild.width = width + "px";
 			//resize info
-			this.cTaskItem[0].childNodes[1].firstChild.rows[0].cells[0].innerHTML = countHours;
+			domAttr.set(this.cTaskItem[0].childNodes[1].firstChild.rows[0].cells[0], "textContent", countHours);
 			var tcNode2 = taskItem.childNodes[2];
 			tcNode2.childNodes[0].style.width = width + "px";
 			tcNode2.childNodes[1].style.left = width - 10 + "px";
@@ -444,7 +444,7 @@ define([
 					}
 				}
 			}
-			this.cTaskItem[0].childNodes[1].firstChild.rows[0].cells[0].innerHTML = "";
+			domConstruct.empty(this.cTaskItem[0].childNodes[1].firstChild.rows[0].cells[0]);
 			this.checkResize = false;
 			this.taskItemWidth = 0;
 			this.mouseX = 0;

@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="utf-8">
+	<!-- The page enforces Trusted Types. dojox-test is the policy that dojoConfig gives to Dojo; its
+		createHTML() records what it gets. The default policy is there for the test harness: its
+		createScript() lets DOH evaluate code, and its createHTML() records every string that reaches an
+		HTML sink without going through dojox-test, then blocks it. -->
+	<meta http-equiv="Content-Security-Policy" content="require-trusted-types-for 'script'; trusted-types dojox-test default">
+	<title>dojox/gantt on a page that enforces Trusted Types</title>
+	<script>
+		var trustedTypesViolations = [],
+			policyInput = [];
+		var dojoConfig = {
+			async: true,
+			isDebug: true,
+			locale: "en-us",
+			has: { "csp-restrictions": true }
+		};
+		if(typeof trustedTypes !== "undefined"){
+			trustedTypes.createPolicy("default", {
+				createHTML: function(html, type, sink){
+					trustedTypesViolations.push(sink + ": " + html);
+					return null;
+				},
+				createScriptURL: function(url, type, sink){
+					trustedTypesViolations.push(sink + ": " + url);
+					return null;
+				},
+				createScript: function(script){
+					return script;
+				}
+			});
+			dojoConfig.trustedTypesPolicy = trustedTypes.createPolicy("dojox-test", {
+				createHTML: function(html){
+					policyInput.push(html);
+					return html;
+				},
+				createScriptURL: function(url){
+					return url;
+				}
+			});
+		}
+	</script>
+	<script src="../../../dojo/dojo.js"></script>
+	<script>
+		require([
+			"doh/runner", "dojo/dom-attr", "dojo/dom-construct", "dojo/query",
+			"dojox/gantt/GanttChart", "dojox/gantt/GanttProjectItem", "dojox/gantt/GanttTaskItem",
+			"dojo/domReady!"
+		], function(doh, domAttr, domConstruct, query, GanttChart, GanttProjectItem, GanttTaskItem){
+
+			function createChart(){
+				var project = new GanttProjectItem({ id: 1, name: "Project", startDate: new Date(2026, 1, 2) }),
+					chart = new GanttChart({ height: 400, width: 800 },
+						domConstruct.create("div", null, domConstruct.create("div", null, document.body)));
+				project.addTask(new GanttTaskItem({
+					id: 1,
+					name: "Task",
+					startTime: new Date(2026, 1, 2),
+					duration: 40,
+					percentage: 50,
+					taskOwner: "Owner"
+				}));
+				chart.addProject(project);
+				chart.init();
+				return chart;
+			}
+
+			function fire(node, type, x){
+				node.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, screenX: x }));
+			}
+
+			// Runs create(), then checks that it didn't throw, that no HTML string reached a sink without
+			// going through the configured policy, and that the policy got none of the texts: they are set with
+			// textContent, which needs no policy.
+			function check(create, texts){
+				var violations = trustedTypesViolations.length;
+				policyInput = [];
+				create();
+				doh.is([], trustedTypesViolations.slice(violations), "HTML written without the policy");
+				for(var i = 0; i < (texts || []).length; i++){
+					doh.is(-1, policyInput.indexOf(texts[i]), "set as text: " + texts[i]);
+				}
+			}
+
+			if(typeof trustedTypes === "undefined"){
+				doh.register("trustedTypes", [
+					function skipped(){
+						console.log("Trusted Types not supported by this browser; tests skipped");
+					}
+				]);
+				doh.run();
+				return;
+			}
+
+			var chart, project, task;
+
+			doh.register("GanttChart", [
+				function create(){
+					check(function(){
+						chart = createChart();
+					}, ["Description: ", "5 days,  40 hours"]);
+					project = chart.arrProjects[0];
+					doh.is("5 days,  40 hours", project.descrProject.textContent);
+					task = project.arrTasks[0];
+					var table = chart.tabMenu.paneContentArea.firstChild;
+					doh.is("0", table.cellPadding);
+					doh.is("TH", table.rows[0].cells[0].tagName);
+					doh.is(2, table.rows[0].cells[0].colSpan);
+					doh.is("Description: ", table.rows[0].cells[0].textContent);
+					doh.is("ganttDialogContentCell", table.rows[1].cells[0].firstChild.className);
+				},
+
+				function projectDescription(){
+					var text = project.getDescStr();
+					doh.is("5 days,  40 hours", text);
+					function update(method, value){
+						domAttr.set(project.descrProject, "textContent", "old");
+						check(function(){
+							project[method](value);
+						}, [text]);
+						doh.is(text, project.descrProject.textContent, method);
+					}
+					update("setName", "New name");
+					update("setPercentCompleted", 30);
+					update("showDescrProject");
+					update("shiftDescrProject");
+				},
+
+				function moveTask(){
+					var info = query(".ganttMoveInfo", task.cTaskItem[0])[0],
+						handle = query(".ganttTaskDivMoveInput", task.cTaskItem[0])[0];
+					check(function(){
+						fire(handle, "mousedown", 100);
+						fire(document, "mousemove", 100 + 2 * chart.pixelsPerDay);
+					}, ["4.2.2026"]);
+					doh.is("4.2.2026", info.textContent);
+					check(function(){
+						fire(document, "mouseup", 100 + 2 * chart.pixelsPerDay);
+					});
+					doh.is("", info.textContent);
+					doh.is(4, task.taskItem.startTime.getDate());
+				},
+
+				function resizeTask(){
+					var info = query(".ganttMoveInfo", task.cTaskItem[0])[0],
+						handle = query(".ganttTaskDivResizeInput", task.cTaskItem[0])[0];
+					check(function(){
+						fire(handle, "mousedown", 100);
+						fire(document, "mousemove", 100 + chart.pixelsPerDay);
+					}, ["48"]);
+					doh.is("48", info.textContent);
+					check(function(){
+						fire(document, "mouseup", 100 + chart.pixelsPerDay);
+					});
+					doh.is("", info.textContent);
+					doh.is(48, task.taskItem.duration);
+				},
+
+				function menu(){
+					var tabMenu = chart.tabMenu;
+					check(function(){
+						tabMenu.clear();
+						tabMenu.show(task.cTaskNameItem[0], task);
+					}, ["Rename Task", "<table></table>"]);
+					var count = tabMenu.menuPanel.firstChild.rows.length;
+					// the items replace the ones that were there
+					check(function(){
+						tabMenu.clear();
+						tabMenu.show(task.cTaskNameItem[0], task);
+					}, ["Rename Task", "<table></table>"]);
+					doh.is(1, tabMenu.menuPanel.childNodes.length);
+					doh.is("0", tabMenu.menuPanel.firstChild.cellPadding);
+					doh.is(count, tabMenu.menuPanel.firstChild.rows.length);
+				},
+
+				function dialog(){
+					var tabMenu = chart.tabMenu,
+						item = query("td", tabMenu.menuPanel).filter(function(td){
+							return td.textContent == "Add Child Task";
+						})[0],
+						cell = tabMenu.paneContentArea.firstChild.rows[1].cells[0];
+					check(function(){
+						item.click();
+					}, ["Add Child Task", "Start Time", "Customization: Add Child Task", "Duration (hours)", "Previous Task Id", "<hr/>"]);
+					doh.is("Add Child Task", tabMenu.tabPanelDlg.titleNode.textContent);
+					doh.is(1, query("hr", cell).length);
+					doh.is("Id|Name|Start Time|Duration (hours)|Percent Complete (%)|Task Assignee|Previous Task Id",
+						query(".ganttMenuDialogDescCell", cell).map(function(td){ return td.textContent; }).join("|"));
+					doh.is("Customization: Add Child Task", query(".ganttMenuDialogInputCellHeader", cell)[0].textContent);
+					doh.is("Id|Name|Start Time|Duration (hours)|Percent Complete (%)|Task Assignee",
+						query(".ganttMenuDialogInputCell", cell).map(function(td){ return td.textContent; }).join("|"));
+					check(function(){
+						tabMenu.cancel.onClick();
+					}, ["<table></table>"]);
+					doh.is(1, cell.childNodes.length);
+					doh.is("ganttDialogContentCell", cell.firstChild.className);
+					doh.is(0, cell.firstChild.rows.length);
+				}
+			]);
+
+			doh.register("nothing bypassed the policy", function noViolations(){
+				doh.is([], trustedTypesViolations);
+			});
+
+			doh.run();
+		});
+	</script>
+</head>
+<body class="claro">
+</body>
+</html>
