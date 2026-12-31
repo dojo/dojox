@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="utf-8">
+	<!-- The page enforces Trusted Types. dojox-test is the policy that dojoConfig gives to Dojo; its
+		createHTML() records what it gets. The default policy records and blocks every HTML string that reaches
+		a sink without going through dojox-test. Its createScript() is there because dojo.require()
+		evaluates the modules. -->
+	<meta http-equiv="Content-Security-Policy" content="require-trusted-types-for 'script'; trusted-types dojox-test default">
+	<title>dojox/xmpp on a page that enforces Trusted Types</title>
+	<script>
+		var violations = [],
+			policyInput = [];
+		var dojoConfig = { parseOnLoad: false };
+		if(typeof trustedTypes !== "undefined"){
+			trustedTypes.createPolicy("default", {
+				createHTML: function(html, type, sink){
+					violations.push(sink + ": " + html);
+					return null;
+				},
+				createScript: function(script){
+					return script;
+				}
+			});
+			dojoConfig.trustedTypesPolicy = trustedTypes.createPolicy("dojox-test", {
+				createHTML: function(html){
+					policyInput.push(html);
+					return html;
+				},
+				createScriptURL: function(url){
+					return url;
+				}
+			});
+		}
+	</script>
+	<script src="../../../dojo/dojo.js"></script>
+	<script>
+		dojo.require("doh.runner");
+		dojo.require("dijit.layout.ContentPane");
+		dojo.require("dojox.xmpp.widget.ChatSession");
+
+		dojo.addOnLoad(function(){
+			doh.register("dojox.xmpp.tests.trustedTypes", typeof trustedTypes === "undefined" ? [
+				function skipped(){
+					console.log("Trusted Types not supported by this browser; tests skipped");
+				}
+			] : [
+				function displayMessage(){
+					var w = new dojox.xmpp.widget.ChatSession({chatWith: "bob"}, dojo.create("div", null, dojo.body())),
+						node = w.messages.domNode;
+					policyInput = [];
+					w.displayMessage({from: "bob@example.com", body: "a < b"});
+					var first = dojo.query("b", node)[0];
+					w.displayMessage({body: "hi"});
+					doh.is([], violations);
+					doh.is(["<b>bob:</b> a &lt; b<br/>", "<b>me:</b> hi<br/>"], policyInput);
+					doh.is("<b>bob:</b> a &lt; b<br><b>me:</b> hi<br>", dojo.trim(node.innerHTML));
+					doh.t(first === dojo.query("b", node)[0], "the messages that were there are not written again");
+					w.destroy();
+				},
+				function decodeHtmlEntities(){
+					violations = [];
+					policyInput = [];
+					doh.is("<b>a & \u00e9</b>", dojox.xmpp.util.decodeHtmlEntities("<b>a &amp; &eacute;</b>"));
+					doh.is([], violations);
+					doh.is(["&lt;b&gt;a &amp; &eacute;&lt;/b&gt;"], policyInput);
+				}
+			]);
+			doh.run();
+		});
+	</script>
+</head>
+<body>
+</body>
+</html>
