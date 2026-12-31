@@ -3,6 +3,7 @@ dojo.provide("dojox.math.tests.random");
 dojo.require("dojox.math.random.Simple");
 dojo.require("dojox.math.random.Secure");
 dojo.require("dojox.math.random.prng4");
+dojo.require("dojox.uuid.generateRandomUuid");
 
 tests.register("dojox.math.tests.random",
 	[
@@ -44,6 +45,39 @@ tests.register("dojox.math.tests.random",
 				}else{
 					c.getRandomValues = orig;
 				}
+			}
+		},
+		function Secure_works_without_a_document(t){
+			// as in a Web Worker
+			var doc = dojo.doc;
+			dojo.doc = null;
+			try{
+				var r = new dojox.math.random.Secure(dojox.math.random.prng4), a = new Array(256);
+				r.nextBytes(a);
+				t.f(dojo.every(a, function(x){ return x === a[0]; }));
+				r.destroy();
+			}finally{
+				dojo.doc = doc;
+			}
+		},
+		function Secure_and_uuid_use_the_crypto_of_dojo_global(t){
+			// dojo.global isn't window in a Web Worker or in Node
+			var global = dojo.global, calls = 0, saved = Math.random;
+			dojo.global = { crypto: { getRandomValues: function(a){
+				calls++;
+				for(var i = 0; i < a.length; i++){ a[i] = 7; }
+				return a;
+			} } };
+			Math.random = function(){ throw new Error("Math.random must not be used"); };
+			try{
+				var r = new dojox.math.random.Secure(dojox.math.random.prng4, true);
+				t.is(1, calls);
+				r.destroy();
+				t.is("00000007-0000-4007-8000-000700000007", dojox.uuid.generateRandomUuid());
+				t.is(5, calls);
+			}finally{
+				Math.random = saved;
+				dojo.global = global;
 			}
 		},
 		function Secure_seeds_from_crypto(t){

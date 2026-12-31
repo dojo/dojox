@@ -28,7 +28,7 @@ dojo.declare("dojox.math.random.Secure", null, {
 		// Initialize the pool with junk if needed.
 		var p = this.pool = new Array(prng.size);
 		this.pptr = 0;
-		var c = typeof window != "undefined" && (window.crypto || window.msCrypto);
+		var c = dojo.global.crypto || dojo.global.msCrypto;
 		if(c && typeof c.getRandomValues == "function"){
 			// seed from the platform CSPRNG
 			var buf = new Uint8Array(prng.size);
@@ -45,7 +45,8 @@ dojo.declare("dojox.math.random.Secure", null, {
 		}
 		this.seedTime();
 
-		if(!noEvents){
+		// there is no document in a Web Worker or in Node
+		if(!noEvents && dojo.doc){
 			this.h = [
 				dojo.connect(dojo.body(), "onclick",    this, "seedTime"),
 				dojo.connect(dojo.body(), "onkeypress", this, "seedTime")
