@@ -57,6 +57,8 @@
 			"dojox/editor/plugins/Breadcrumb",
 			"dojox/editor/plugins/NormalizeStyle",
 			"dojox/editor/plugins/Preview",
+			"dojox/editor/plugins/SpellCheck",
+			"dojox/editor/plugins/_SpellCheckParser",
 			"dojox/editor/plugins/StatusBar",
 			"dojox/editor/plugins/TablePlugins",
 			"dojo/domReady!"
@@ -167,6 +169,24 @@
 					doh.is([], trustedTypesViolations.slice(violations), "HTML written without the policy");
 					p.destroy();
 				},
+
+				withEditor("spellCheck", [{ name: "SpellCheck", url: "about:blank" }], "one wrng", function(){
+					var p = plugin("SpellCheck"),
+						dialog = p._dialogContent,
+						label = document.getElementById(dialog.textId + "_label");
+					p._loadData([{ text: "wrng", suggestion: ["wrong"] }]); // the answer of the server
+					policyInput = [];
+					dialog.ignoreChange = false;
+					dialog._unfoundTextBoxChange();
+					doh.is(dialog["replaceWith"], label.innerHTML);
+					dialog.ignoreChange = true;
+					dialog._unfoundTextBoxChange();
+					doh.is(dialog["unfound"], label.innerHTML);
+					policyGotNothing();
+					p._replaceWord(0, "wrong");
+					doh.is(["wrong"], policyInput);
+					doh.is("wrong", p._spanList[0].innerHTML);
+				}),
 
 				withEditor("bidiSupport", ["bidiSupport"], "", function(){
 					// each line gets its own block, also the empty one

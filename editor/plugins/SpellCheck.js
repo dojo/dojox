@@ -1,6 +1,7 @@
 define([
 	"dojo",
 	"dijit",
+	"dojo/dom-attr",
 	"dojo/io/script",
 	"dijit/popup",
 	"dijit/_Widget",
@@ -12,7 +13,7 @@ define([
 	"dijit/form/MultiSelect",
 	"dijit/Menu",
 	"dojo/i18n!dojox/editor/plugins/nls/SpellCheck"
-], function(dojo, dijit, script, popup, _Widget, _Templated, _Plugin){
+], function(dojo, dijit, domAttr, script, popup, _Widget, _Templated, _Plugin){
 
 dojo.experimental("dojox.editor.plugins.SpellCheck");
 
@@ -203,11 +204,11 @@ var SpellCheckControl = dojo.declare("dojox.editor.plugins._spellCheckControl", 
 		//		private
 		var id = this.textId + "_label";
 		if(!this.ignoreChange){
-			dojo.byId(id).innerHTML = this["replaceWith"];
+			domAttr.set(id, "textContent", this["replaceWith"]);
 			this.isChanged = true;
 			this.suggestionSelect.deselectAll();
 		}else{
-			dojo.byId(id).innerHTML = this["unfound"];
+			domAttr.set(id, "textContent", this["unfound"]);
 		}
 	},
 
@@ -1274,7 +1275,7 @@ var SpellCheck = dojo.declare("dojox.editor.plugins.SpellCheck", [_Plugin], {
 		//		private
 		var list = this._spanList;
 
-		list[index].innerHTML = text;
+		domAttr.set(list[index], "innerHTML", text);
 		dojo.style(list[index], this._ignoredIncorrectStyle);
 		list[index].edited = true;
 	},
