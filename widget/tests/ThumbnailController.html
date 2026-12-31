@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<title>dojox/widget/rotator/ThumbnailController</title>
+	<script src="../../../dojo/dojo.js" data-dojo-config="async: true"></script>
+	<script>
+		window.ran = 0;	// counts how often script in the texts ran
+
+		require([
+			"doh/runner",
+			"dojo/dom",
+			"dojo/dom-construct",
+			"dojo/query",
+			"dojox/widget/Rotator",
+			"dojox/widget/rotator/ThumbnailController",
+			"dojo/domReady!"
+		], function(doh, dom, domConstruct, query, Rotator, ThumbnailController){
+
+			// Gives the event handlers of an image time to run
+			function later(check){
+				var d = new doh.Deferred();
+				setTimeout(d.getTestCallback(check), 300);
+				return d;
+			}
+
+			var rotator = new Rotator({}, "rotator");
+			var node = domConstruct.create("div", null, document.body);
+			new ThumbnailController({ rotator: rotator }, node);
+
+			doh.register("dojox.widget.tests.ThumbnailController", [
+				function thumbnails(t){
+					var links = query("> a", node), images = query("> a > img", node);
+					t.is(2, links.length);
+					t.is(2, images.length);
+					t.is("thumb1.png", images[0].getAttribute("src"));
+					t.is("One & two", images[0].alt);
+					t.is("One & two", links[0].title);
+				},
+				{
+					name: "alt is text",
+					timeout: 5000,
+					runTest: function(t){
+						return later(function(){
+							t.is(0, window.ran);
+							t.is(dom.byId("second").alt, query("> a > img", node)[1].alt);
+						});
+					}
+				}
+			]);
+			doh.run();
+		});
+	</script>
+</head>
+<body>
+	<div id="rotator">
+		<img src="data:," thumbsrc="thumb1.png" alt="One &amp; two">
+		<img id="second" src="data:," thumbsrc="thumb2.png" alt="&quot;>&lt;img src='data:,' onerror='ran++'>">
+	</div>
+</body>
+</html>

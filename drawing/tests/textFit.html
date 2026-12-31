@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<title>Text of dojox/drawing that is made to fit</title>
+	<script src="../../../dojo/dojo.js" data-dojo-config="async: true"></script>
+	<script>
+		window.ran = 0;	// counts how often script in the texts ran
+
+		require([
+			"doh/runner",
+			"dojox/drawing/stencil/Text",
+			"dojox/drawing/Drawing",
+			"dojo/domReady!"
+		], function(doh, Text){
+
+			// Gives the event handlers of an image time to run
+			function later(check){
+				var d = new doh.Deferred();
+				setTimeout(d.getTestCallback(check), 300);
+				return d;
+			}
+
+			var makeFit = Text.prototype.makeFit;
+
+			doh.register("dojox.drawing.tests.textFit", [
+				function fits(t){
+					var small = makeFit("some text", 50), big = makeFit("some text", 150);
+					t.t(small.size > 1, "size " + small.size);
+					t.t(big.size > small.size, big.size + " > " + small.size);
+				},
+				{
+					name: "text is text",
+					timeout: 5000,
+					runTest: function(t){
+						makeFit("<img src='data:,' onerror='ran++'>", 100);
+						return later(function(){
+							t.is(0, window.ran);
+						});
+					}
+				}
+			]);
+			doh.run();
+		});
+	</script>
+</head>
+<body>
+</body>
+</html>

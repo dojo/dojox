@@ -19,13 +19,14 @@ define([
 	"dojo/io/iframe",
 	"dojo/_base/Color",
 	"dojo/_base/unload",
+	"dojo/string",
 	"dijit/_Widget",
 	"dijit/_TemplatedMixin",
 	"dijit/_Contained",
 	"dojox/embed/Flash",
 	"dojox/embed/flashVars",
 	"dojox/html/styles"
-],function(kernel, declare, lang, array, connect, win, has, query, dom, domStyle, domGeometry, domAttr, domClass, domConstruct, domForm, config, manager, ioIframe, Color, unloadUtils, Widget, TemplatedMixin, Contained, embedFlash, embedFlashVars, htmlStyles){
+],function(kernel, declare, lang, array, connect, win, has, query, dom, domStyle, domGeometry, domAttr, domClass, domConstruct, domForm, config, manager, ioIframe, Color, unloadUtils, string, Widget, TemplatedMixin, Contained, embedFlash, embedFlashVars, htmlStyles){
 
 kernel.deprecated("dojox.form.FileUploader", "Use dojox.form.Uploader", "2.0");
 
@@ -785,7 +786,8 @@ return declare("dojox.form.FileUploader", [Widget, TemplatedMixin, Contained], {
 			var str = '';
 			array.forEach(this.fileList, function(d){
 				// have to use tables because of IE. Grumble.
-				str += '<table id="file_'+d.name+'" class="fileToUpload"><tr><td class="fileToUploadClose"></td><td class="fileToUploadName">'+d.name+'</td><td class="fileToUploadSize">'+(d.size ? Math.ceil(d.size*.001) +"kb" : "")+'</td></tr></table>'
+				var name = string.escape(String(d.name));
+				str += '<table id="file_'+name+'" class="fileToUpload"><tr><td class="fileToUploadClose"></td><td class="fileToUploadName">'+name+'</td><td class="fileToUploadSize">'+(d.size ? Math.ceil(d.size*.001) +"kb" : "")+'</td></tr></table>'
 			}, this);
 			domAttr.set(this.fileListId, "innerHTML", str);
 		}
