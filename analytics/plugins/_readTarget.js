@@ -32,7 +32,8 @@ define(["dojo/_base/array"], function(array){
 				return;
 			}
 			if(prop == "text" || prop == "textContent"){
-				if(target.localName && target.localName != "HTML" && target.localName != "BODY"){
+				// localName is lowercase in HTML documents
+				if(target.localName && !/^(html|body)$/i.test(target.localName)){
 					t[prop] = target[prop].substr(0, textContentMaxChars);
 				}
 			}else if((prop != "value" && prop != "defaultValue") || !isSecret(target)){
