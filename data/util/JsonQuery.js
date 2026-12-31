@@ -7,9 +7,10 @@ return dojo.declare("dojox.data.util.JsonQuery", null, {
 	_toJsonQuery: function(args, jsonQueryPagination){
 		var first = true;
 		var self = this;
-		function singleQuote(quoted){
-			// converts a double quoted literal to a single quoted one, escaping any single quotes
-			return "'" + quoted.slice(1, -1).replace(/\\.|'/g, function(t){
+		function singleQuote(str){
+			// writes str as a single quoted literal: JSON.stringify() escapes backslashes, double quotes
+			// and control characters, and any single quote is escaped as well
+			return "'" + JSON.stringify(String(str)).slice(1, -1).replace(/\\.|'/g, function(t){
 				return t == "'" ? "\\'" : t;
 			}) + "'";
 		}
@@ -24,14 +25,14 @@ return dojo.declare("dojox.data.util.JsonQuery", null, {
 			for(var i in query){
 				// iterate through each property, adding them to the overall query
 				var value = query[i];
-				var newPath = path + (/^[a-zA-Z_][\w_]*$/.test(i) ? '.' + i : '[' + singleQuote(dojo._escapeString(i)) + ']');
+				var newPath = path + (/^[a-zA-Z_][\w_]*$/.test(i) ? '.' + i : '[' + singleQuote(i) + ']');
 				if(value && typeof value == "object"){
 					buildQuery(newPath, value);
 				}else if(value!="*"){ // full wildcards can be ommitted
 					jsonQuery += (first ? "" : "&") + newPath +
 						((!isDataItem && typeof value == "string" && args.queryOptions && args.queryOptions.ignoreCase) ? "~" : "=") +
 						 (self.simplifiedQuery ? encodeURIComponent(value) :
-							(typeof value == "string" ? singleQuote(dojo.toJson(value)) : dojo.toJson(value)));
+							(typeof value == "string" ? singleQuote(value) : dojo.toJson(value)));
 					first = false;
 				}
 			}
@@ -58,7 +59,7 @@ return dojo.declare("dojox.data.util.JsonQuery", null, {
 			args.queryStr = args.queryStr || (typeof args.query == 'string' ? args.query : "");
 			first = true;
 			for(i = 0; i < sort.length; i++){
-				args.queryStr += (first ? '[' : ',') + (sort[i].descending ? '\\' : '/') + "@[" + singleQuote(dojo._escapeString(sort[i].attribute)) + "]";
+				args.queryStr += (first ? '[' : ',') + (sort[i].descending ? '\\' : '/') + "@[" + singleQuote(sort[i].attribute) + "]";
 				first = false;
 			}
 			args.queryStr += ']';
