@@ -1,5 +1,5 @@
-define(["dojo/_base/lang", "../_base", "dojo/_base/config", "dojo/_base/window", "dojo/on"
-], function(lang, dxa, config, window, on){
+define(["dojo/_base/lang", "../_base", "dojo/_base/config", "dojo/_base/window", "dojo/on", "./_readTarget"
+], function(lang, dxa, config, window, on, readTarget){
 
 	return (dxa.plugins.mouseOver = new (function(){
 		this.watchMouse = config["watchMouseOver"] || true;
@@ -47,21 +47,7 @@ define(["dojo/_base/lang", "../_base", "dojo/_base/config", "dojo/_base/window",
 					case "target":
 					//case "originalTarget":
 					//case "explicitOriginalTarget":
-						var props = this.targetProps;
-						t[i] = {};
-						//console.log(e, i, e[i]);
-						for(var j = 0;j < props.length;j++){
-							if((typeof e[i] == "object" || typeof e[i] == "function") && props[j] in e[i]){
-								 
-								if(props[j] == "text" || props[j] == "textContent"){
-									if(e[i]["localName"] && (e[i]["localName"] != "HTML") && (e[i]["localName"] != "BODY")){
-										t[i][props[j]] = e[i][props[j]].substr(0,this.textContentMaxChars);
-									}
-								}else{
-									t[i][props[j]] = e[i][props[j]];
-								}
-							}
-						}
+						t[i] = readTarget(e[i], this.targetProps, this.textContentMaxChars);
 						break;
 					// clientX, pageX and x are usually the same so no need to show all 3, same for y
 					//case "clientX":

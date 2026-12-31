@@ -1,5 +1,5 @@
-define(["dojo/_base/lang","../_base", "dojo/_base/config", "dojo/_base/window", "dojo/on"
-], function(lang, dxa, config, window, on){
+define(["dojo/_base/lang","../_base", "dojo/_base/config", "dojo/_base/window", "dojo/on", "./_readTarget"
+], function(lang, dxa, config, window, on, readTarget){
 
 	// window startup data
 	return (dxa.plugins.mouseClick = new (function(){
@@ -20,19 +20,7 @@ define(["dojo/_base/lang","../_base", "dojo/_base/config", "dojo/_base/window", 
 					case "originalTarget":
 					case "explicitOriginalTarget":
 						//var props = ["id","className","nodeName", "localName","href", "spellcheck", "lang"];
-						var props = this.targetProps;
-						t[i] = {};
-						for(var j = 0;j < props.length;j++){
-							if(e[i][props[j]]){
-								if(props[j] == "text" || props[j] == "textContent"){
-									if((e[i]["localName"] != "HTML") && (e[i]["localName"] != "BODY")){
-										t[i][props[j]] = e[i][props[j]].substr(0,this.textContentMaxChars);
-									}
-								}else{
-									t[i][props[j]] = e[i][props[j]];
-								}
-							}
-						}
+						t[i] = readTarget(e[i], this.targetProps, this.textContentMaxChars, true);
 						break;
 					case "clientX":
 					case "clientY":

@@ -98,6 +98,11 @@ the parameters can be easily provided in the case of a build or for a custom
 dojo.js build with analytics built in. Examples for different build profiles 
 are in the profiles directory.
 
+The plugins that report the target of an event leave out the value of password fields,
+and of fields whose autocomplete attribute says that they are for a password, a one-time
+code or a payment card, even if targetProps contains "value".  The values of other fields
+are reported, so set targetProps without "value" if they can be confidential too.
+
 Available Configuration Parameters:
 
 	Base Configs

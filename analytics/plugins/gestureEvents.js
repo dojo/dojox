@@ -1,7 +1,7 @@
 define(["dojo/_base/lang","../_base", "dojo/_base/window", "dojo/on", "dojo/_base/config", "dojo/touch",
-		"dojox/gesture/tap", "dojox/gesture/swipe"
+		"dojox/gesture/tap", "dojox/gesture/swipe", "./_readTarget"
 
-], function(lang, dxa, window, on, config, touch, tap, swipe){
+], function(lang, dxa, window, on, config, touch, tap, swipe, readTarget){
 
 	// window startup data
 	return (dxa.plugins.gestureEvents = new (function(){
@@ -64,19 +64,7 @@ define(["dojo/_base/lang","../_base", "dojo/_base/window", "dojo/on", "dojo/_bas
 			for(var i in e){
 				switch(i){
 					case "target":
-						var props = this.targetProps;						
-						t[i] = {};
-						for(var j = 0;j < props.length;j++){
-							if(e[i][props[j]]){
-								if(props[j] == "text" || props[j] == "textContent"){
-									if((e[i]["localName"] != "HTML") && (e[i]["localName"] != "BODY")){
-										t[i][props[j]] = e[i][props[j]].substr(0,this.textContentMaxChars);
-									}
-								}else{
-									t[i][props[j]] = e[i][props[j]];
-								}
-							}
-						}
+						t[i] = readTarget(e[i], this.targetProps, this.textContentMaxChars, true);
 						break;
 					case "clientX":
 					case "clientY":
