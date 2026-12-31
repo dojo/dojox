@@ -54,15 +54,15 @@ var FeedEntryViewer = declare("dojox.atom.widget.FeedEntryViewer", [_Widget, _Te
 			this._subscriptions = [dojo.subscribe(this.entrySelectionTopic, this, "_handleEvent")];
 		}
 		var _nlsResources = i18nViewer;
-		this.displayOptions.innerHTML = _nlsResources.displayOptions;
-		this.feedEntryCheckBoxLabelTitle.innerHTML = _nlsResources.title;
-		this.feedEntryCheckBoxLabelAuthors.innerHTML = _nlsResources.authors;
-		this.feedEntryCheckBoxLabelContributors.innerHTML = _nlsResources.contributors;
-		this.feedEntryCheckBoxLabelId.innerHTML = _nlsResources.id;
-		this.close.innerHTML = _nlsResources.close;
-		this.feedEntryCheckBoxLabelUpdated.innerHTML = _nlsResources.updated;
-		this.feedEntryCheckBoxLabelSummary.innerHTML = _nlsResources.summary;
-		this.feedEntryCheckBoxLabelContent.innerHTML = _nlsResources.content;
+		domAttr.set(this.displayOptions, "textContent", _nlsResources.displayOptions);
+		domAttr.set(this.feedEntryCheckBoxLabelTitle, "textContent", _nlsResources.title);
+		domAttr.set(this.feedEntryCheckBoxLabelAuthors, "textContent", _nlsResources.authors);
+		domAttr.set(this.feedEntryCheckBoxLabelContributors, "textContent", _nlsResources.contributors);
+		domAttr.set(this.feedEntryCheckBoxLabelId, "textContent", _nlsResources.id);
+		domAttr.set(this.close, "textContent", _nlsResources.close);
+		domAttr.set(this.feedEntryCheckBoxLabelUpdated, "textContent", _nlsResources.updated);
+		domAttr.set(this.feedEntryCheckBoxLabelSummary, "textContent", _nlsResources.summary);
+		domAttr.set(this.feedEntryCheckBoxLabelContent, "textContent", _nlsResources.content);
 	},
 
 	startup: function(){
@@ -263,7 +263,7 @@ var FeedEntryViewer = declare("dojox.atom.widget.FeedEntryViewer", [_Widget, _Te
 		//		Boolean to indicate if the display should be in edit mode or not.
 		// entry:
 		//		The Feed Entry to work with.
-		authorsAnchorNode.innerHTML = "";
+		domConstruct.empty(authorsAnchorNode);
 		if(entry.authors && entry.authors.length > 0){
 			for(var i in entry.authors){
 				if(entry.authors[i].name){
