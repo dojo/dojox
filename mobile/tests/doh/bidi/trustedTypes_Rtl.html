@@ -140,6 +140,12 @@
 					}, ["<i>footer</i>"]);
 					doh.is("<i>footer</i>", w.footerTextNode.innerHTML);
 					w.destroy();
+					check(function(){
+						w = new CarouselItem({ textDir: "rtl", footerText: "<i>footer</i>" }, place());
+						w.startup();
+					}, ["<i>footer</i>", rtl("<i>footer</i>")]);
+					doh.is(rtl("<i>footer</i>"), w.footerTextNode.innerHTML);
+					w.destroy();
 				},
 
 				function heading(){
