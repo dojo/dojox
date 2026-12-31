@@ -11,7 +11,7 @@ dojox.secure.DOM = function(element){
 			if(parent == element){
 				return wrap(node);
 			}
-		} while((parent = parent.parentNode));
+		} while((parent = getParent(parent)));
 		return null;
 	}
 	function wrap(result){
@@ -108,6 +108,7 @@ dojox.secure.DOM = function(element){
 	var getType = reader("Node", "nodeType"),
 		getName = reader("Node", "nodeName"),
 		getChildren = reader("Node", "childNodes"),
+		getParent = reader("Node", "parentNode"),
 		getAttributes = reader("Element", "attributes");
 	var badTags = /^(link|base|meta|template|iframe|frame|frameset|fencedframe|portal|object|embed|applet|animate|set)$/i;
 	var urlAttributes = /^(href|src|action|formaction|poster|background|xlink:href)$/i;
@@ -246,6 +247,11 @@ dojox.secure.DOM = function(element){
 			node[name] = value;
 		};
 	});
+	setters.protocol = function(node,value){
+		value = '' + value;
+		safeURL(value + ':'); // the browser adds the colon if there is none
+		node.protocol = value;
+	};
 	setters.outerHTML = function(node,value){
 		throw new Error("Can not set this property");
 	}; // blocked

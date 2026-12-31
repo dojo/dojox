@@ -106,6 +106,8 @@ dojo.require("dojox.secure.sandbox");
 				t.t(tryEvaluate(makeSandbox(), "var a = document.createElement('a'); element.appendChild(a); a.href = 'javascript:1';"));
 				t.t(tryEvaluate(makeSandbox(), "var a = document.createElement('a'); a.setAttribute('href', 'javascript:1');"));
 				t.t(tryEvaluate(makeSandbox(), "var i = document.createElement('img'); i.setAttribute('onerror', '1');"));
+				t.t(tryEvaluate(makeSandbox(), "var a = document.createElement('a'); a.href = 'mailto:x'; element.appendChild(a); a.protocol = 'javascript:';"));
+				t.t(tryEvaluate(makeSandbox(), "var a = document.createElement('a'); a.href = 'mailto:x'; element.appendChild(a); a.protocol = 'javascript';"));
 			},
 			function otherNodeMethodsRejected(t){
 				var sb = makeSandbox();
@@ -181,6 +183,14 @@ dojo.require("dojox.secure.sandbox");
 				var a = sb.node.getElementsByTagName("a")[0];
 				t.is("hi", a.title);
 				t.is("red", a.style.color);
+				t.f(tryEvaluate(sb, "var a = document.createElement('a'); a.href = 'http://example.com/'; a.protocol = 'https'; element.appendChild(a);"));
+				t.is("https://example.com/", sb.node.getElementsByTagName("a")[1].href);
+			},
+			function hiddenParentWorks(t){
+				// a control named parentNode must not hide the parent of the form
+				var sb = makeSandbox();
+				t.f(tryEvaluate(sb, "element.innerHTML = '<form id=\"sbForm\"><input name=\"parentNode\"></form>'; document.getElementById('sbForm').title = 'hi';"));
+				t.is("hi", sb.node.firstChild.title);
 			},
 			function moreMethodsWork(t){
 				var sb = makeSandbox();
