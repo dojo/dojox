@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="utf-8">
+	<!-- The page enforces Trusted Types. dojox-test is the policy that dojoConfig gives to Dojo; its
+		createHTML() records what it gets. The default policy records and blocks every HTML string that reaches
+		a sink without going through dojox-test. Its createScript() is there because the parser evaluates
+		data-dojo-props, and Output evaluates ${...}. -->
+	<meta http-equiv="Content-Security-Policy" content="require-trusted-types-for 'script'; trusted-types dojox-test default">
+	<title>dojox/mvc on a page that enforces Trusted Types</title>
+	<script>
+		var violations = [],
+			policyInput = [];
+		var dojoConfig = { async: true };
+		if(typeof trustedTypes !== "undefined"){
+			trustedTypes.createPolicy("default", {
+				createHTML: function(html, type, sink){
+					violations.push(sink + ": " + html);
+					return null;
+				},
+				createScript: function(script){
+					return script;
+				}
+			});
+			dojoConfig.trustedTypesPolicy = trustedTypes.createPolicy("dojox-test", {
+				createHTML: function(html){
+					policyInput.push(html);
+					return html;
+				},
+				createScriptURL: function(url){
+					return url;
+				}
+			});
+		}
+	</script>
+	<script src="../../../../dojo/dojo.js"></script>
+	<script>
+		var at; // the generated data-dojo-props refer to it
+		require([
+			"doh/runner",
+			"dojo/dom-construct",
+			"dojo/query",
+			"dojox/mvc/at",
+			"dojox/mvc/Generate",
+			"dojox/mvc/Output",
+			"dojo/parser",
+			"dijit/form/TextBox",
+			"dojo/domReady!"
+		], function(doh, domConstruct, query, _at, Generate, Output){
+			at = _at;
+
+			function place(html){
+				var node = domConstruct.create("div", { innerHTML: html }, document.body);
+				violations = [];
+				policyInput = [];
+				return node;
+			}
+
+			doh.register("dojox.mvc.tests.doh.trustedTypes", typeof trustedTypes === "undefined" ? [
+				function skipped(){
+					console.log("Trusted Types not supported by this browser; tests skipped");
+				}
+			] : [
+				function generate(){
+					var g = new Generate({ children: { First: "a" } }, place(""));
+					g.startup();
+					doh.is([], violations);
+					doh.is(1, policyInput.join("").split("<label class=\"generate-label-cell\">First:</label>").length - 1);
+					doh.is("First:", query("label", g.domNode)[0].textContent);
+					doh.is("a", query("input", g.domNode)[0].value);
+					g.destroy();
+				},
+				function output(){
+					var w = new Output({ value: "a & b" }, place(""));
+					w.startup();
+					doh.is([], violations);
+					doh.is("a & b", w.domNode.textContent);
+					w.destroy();
+					w = new Output({}, place("${this.value}"));
+					doh.is([], violations);
+					doh.is("", w.domNode.innerHTML); // empty until it gets a value
+					w.destroy();
+				},
+				function outputTemplate(){
+					var w = new Output({ value: "a" }, place("<b>${this.value}</b>"));
+					w.startup();
+					w.set("value", "b");
+					doh.is([], violations);
+					doh.is("<b>b</b>", w.domNode.innerHTML);
+					w.destroy();
+				}
+			]);
+			doh.run();
+		});
+	</script>
+</head>
+<body>
+</body>
+</html>

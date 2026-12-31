@@ -5,9 +5,10 @@ define([
 	"./_Container",
 	"./at",
 	"dojo/string",
+	"dojo/dom-attr",
 	"./Group",
 	"dijit/form/TextBox"
-], function(array, lang, declare, Container, at, string){
+], function(array, lang, declare, Container, at, string, domAttr){
 
 	return declare("dojox.mvc.Generate", [Container], {
 		// summary:
@@ -96,7 +97,7 @@ define([
 			this._destroyBody();
 	
 			this._counter = 0;
-			this.srcNodeRef.innerHTML = this._generateBody(children);
+			domAttr.set(this.srcNodeRef, "innerHTML", this._generateBody(children));
 	
 			this._createBody();
 		},

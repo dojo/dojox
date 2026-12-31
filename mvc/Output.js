@@ -5,8 +5,9 @@ define([
 	"dijit/_WidgetBase",
 	"dojo/regexp",
 	"dojo/string",
-	"dojo/dom-attr"
-], function(declare, lang, dom, _WidgetBase, regexp, string, domAttr){
+	"dojo/dom-attr",
+	"dojo/dom-construct"
+], function(declare, lang, dom, _WidgetBase, regexp, string, domAttr, domConstruct){
 
 	return declare("dojox.mvc.Output", _WidgetBase, {
 		// summary:
@@ -44,7 +45,7 @@ define([
 			this.srcNodeRef = dom.byId(srcNodeRef);
 			if(this.srcNodeRef){
 				this.templateString = this.srcNodeRef.innerHTML;
-				this.srcNodeRef.innerHTML = "";
+				domConstruct.empty(this.srcNodeRef);
 			}
 			this.inherited(arguments);
 		},
