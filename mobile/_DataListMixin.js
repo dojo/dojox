@@ -4,9 +4,10 @@ define([
 	"dijit/registry",
 	"./_DataMixin",
 	"./ListItem",
+	"../html/sanitizeHref",
 	"dojo/has",
 	"dojo/has!dojo-bidi?dojox/mobile/bidi/_StoreListMixin"
-], function(array, declare, registry, DataMixin, ListItem, has, BidiDataListMixin){
+], function(array, declare, registry, DataMixin, ListItem, sanitizeHref, has, BidiDataListMixin){
 
 	// module:
 	//		dojox/mobile/_DataListMixin
@@ -60,6 +61,9 @@ define([
 			// that is why for now as a workaround we keep the code here
 			if(has("dojo-bidi") && typeof attr["dir"] == "undefined"){
 				attr["dir"] = this.isLeftToRight() ? "ltr" : "rtl";
+			}
+			if("href" in attr){
+				attr.href = sanitizeHref(attr.href);
 			}
 			var w = new this.itemRenderer(attr);
 			item._widgetId = w.id;

@@ -59,7 +59,7 @@ return declare("dojox.form.FileInput", FormWidget,
 	setLabel: function(/*String*/ label, /*String?*/ cssClass){
 		// summary:
 		//		method to allow use to change button label
-		this.titleNode.innerHTML = label;
+		domAttr.set(this.titleNode, "innerHTML", label);
 	},
 
 	reset: function(/*Event*/ e){

@@ -8,7 +8,6 @@
 }
 
 .dojoxGridRtl .dojoxGridCellOver  .dojoxGridSortBtn,
-.dj_ie6 dojoxGridRtl .dojoxGridCellOver .dojoxGridSortBtn,
 .dojoxGridRtl .dojoxGridCellSortFocus .dojoxGridSortBtn {
 	border-left: none;
 	border-right: 1px solid #999999;
@@ -70,9 +69,3 @@ html.dijitRtl > body .dojoxGridSorted .dojoxGridCellSortFocus .dojoxGridSortBtnN
 	padding-right: 0;
 }
 
-.dj_ie6 .dojoxGridRtl .dojoxGridCellOver .dojoxGridSortBtnNested,
-.dj_ie6 .dojoxGridRtl .dojoxGridCellSortFocus .dojoxGridSortBtnNested,
-.dj_ie6 .dojoxGridRtl .dojoxGridCellOver .dojoxGridSortBtnNested,
-.dj_ie6 .dojoxGridRtl .dojoxGridCellSortFocus .dojoxGridSortBtnNested {
-	padding-left:0px;
-}

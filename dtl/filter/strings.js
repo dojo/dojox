@@ -278,10 +278,11 @@ define([
 		},
 		urlizetrunc: function(value, arg){
 			arg = parseInt(arg);
-			return Tokenize(value, /(\S+)/g, function(word){
+			var esc = value && value.safe ? function(str){ return str; } : function(str){ return dojox.dtl._base.escape(str) + ""; };
+			return dd.mark_safe(Tokenize(value, /(\S+)/g, function(word){
 				var matches = strings._urlize.exec(word);
 				if(!matches){
-					return word;
+					return esc(word);
 				}
 				var lead = matches[1];
 				var middle = matches[2];
@@ -301,14 +302,14 @@ define([
 				}
 
 				if(startsWww || (!hasAt && !startsHttp && middle.length && firstAlpha && (last4 == ".org" || last4 == ".net" || last4 == ".com"))){
-					return '<a href="http://' + middle + '" rel="nofollow">' + trimmed + '</a>';
+					return '<a href="http://' + esc(middle) + '" rel="nofollow">' + esc(trimmed) + '</a>';
 				}else if(startsHttp || startsHttps){
-					return '<a href="' + middle + '" rel="nofollow">' + trimmed + '</a>';
+					return '<a href="' + esc(middle) + '" rel="nofollow">' + esc(trimmed) + '</a>';
 				}else if(hasAt && !startsWww && !hasColon && strings._urlize2.test(middle)){
-					return '<a href="mailto:' + middle + '">' + middle + '</a>';
+					return '<a href="mailto:' + esc(middle) + '">' + esc(middle) + '</a>';
 				}
-				return word;
-			}).join("");
+				return esc(word);
+			}).join(""));
 		},
 		wordcount: function(value){
 			value = lang.trim(value);

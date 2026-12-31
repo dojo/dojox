@@ -121,6 +121,11 @@ doh.register("dojox.dtl.text.tag",
 			t.is("Hot Pocket. Diarrhea Pocket. Torrey Pocket. ", template.render(context));
 			// Make sure that it doesn't break on re-render
 			t.is("Hot Pocket. Diarrhea Pocket. Torrey Pocket. ", template.render(context));
+
+			// Variables are escaped like {{ var }}, unless marked safe
+			context = new dd.Context({ items: [1, 2], unsafe: '<b class="x">&</b>', safe: dd.mark_safe("<b>ok</b>") });
+			template = new dd.Template("{% for item in items %}{% cycle unsafe safe %}|{% endfor %}");
+			t.is('&lt;b class=&quot;x&quot;&gt;&amp;&lt;/b&gt;|<b>ok</b>|', template.render(context));
 		},
 		function test_tag_debug(t){
 			var dd = dojox.dtl;
@@ -153,6 +158,11 @@ doh.register("dojox.dtl.text.tag",
 
 			context.three = false;
 			t.is("false", template.render(context));
+
+			// Variables are escaped like {{ var }}, unless marked safe
+			context = new dd.Context({ unsafe: '<b class="x">&</b>', safe: dd.mark_safe("<b>ok</b>") });
+			t.is('&lt;b class=&quot;x&quot;&gt;&amp;&lt;/b&gt;', new dd.Template("{% firstof unsafe %}").render(context));
+			t.is("<b>ok</b>", new dd.Template("{% firstof safe %}").render(context));
 		},
 		function test_tag_for(t){
 			var dd = dojox.dtl;

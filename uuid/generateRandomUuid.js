@@ -20,8 +20,9 @@ dojox.uuid.generateRandomUuid = function(){
 	//		Fast: This generator can generate lots of new UUIDs fairly quickly
 	//		(at least, more quickly than the other dojo UUID generators).
 	//
-	//		Not necessarily good: We use Math.random() as our source
-	//		of randomness, which may or may not provide much randomness.
+	//		Randomness: We use crypto.getRandomValues() when the platform
+	//		provides it, and fall back to Math.random() otherwise, which
+	//		may or may not provide much randomness.
 	// examples:
 	//		var string = dojox.uuid.generateRandomUuid();
 	var HEX_RADIX = 16;
@@ -29,7 +30,12 @@ dojox.uuid.generateRandomUuid = function(){
 	function _generateRandomEightCharacterHexString(){
 		// Make random32bitNumber be a randomly generated floating point number
 		// between 0 and (4,294,967,296 - 1), inclusive.
-		var random32bitNumber = Math.floor( (Math.random() % 1) * Math.pow(2, 32) );
+		var random32bitNumber, c = typeof window != "undefined" && (window.crypto || window.msCrypto);
+		if(c && typeof c.getRandomValues == "function"){
+			random32bitNumber = c.getRandomValues(new Uint32Array(1))[0];
+		}else{
+			random32bitNumber = Math.floor( (Math.random() % 1) * Math.pow(2, 32) );
+		}
 		var eightCharacterHexString = random32bitNumber.toString(HEX_RADIX);
 		while(eightCharacterHexString.length < 8){
 			eightCharacterHexString = "0" + eightCharacterHexString;

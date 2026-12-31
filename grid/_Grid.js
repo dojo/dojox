@@ -24,11 +24,14 @@ define([
 	"dojox/html/metrics",
 	"dojo/_base/html",
 	"dojo/query",
+	"dojo/dom-attr",
+	"dojo/dom-construct",
 	"dojo/dnd/common",
 	"dojo/i18n!dijit/nls/loading"
 ], function(dojo, dojox, declare, _Events, _Scroller, _Layout, _View, _ViewManager,
 	_RowManager, _FocusManager, _EditManager, Selection, _RowSelector, util, _Widget,
-	 _TemplatedMixin, CheckedMenuItem, template, string, array, lang, has, metrics, html, query){
+	 _TemplatedMixin, CheckedMenuItem, template, string, array, lang, has, metrics, html, query,
+	 domAttr, domConstruct){
 
 	// NOTE: this is for backwards compatibility with Dojo 1.3
 	if(!dojo.isCopyKey){
@@ -650,10 +653,10 @@ define([
 		
 		showMessage: function(message){
 			if(message){
-				this.messagesNode.innerHTML = message;
+				domAttr.set(this.messagesNode, "innerHTML", message);
 				this.messagesNode.style.display = "";
 			}else{
-				this.messagesNode.innerHTML = "";
+				domConstruct.empty(this.messagesNode);
 				this.messagesNode.style.display = "none";
 			}
 		},

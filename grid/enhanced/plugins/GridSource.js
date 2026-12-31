@@ -3,8 +3,9 @@ define([
 	"dojo/_base/array",
 	"dojo/_base/lang",
 	"dojo/dnd/Source",
+	"dojo/dom-attr",
 	"./DnD"
-], function(declare, array, lang, Source, DnD){
+], function(declare, array, lang, Source, domAttr, DnD){
 
 var _joinToArray = function(arrays){
 	var a = arrays[0];
@@ -67,17 +68,17 @@ return declare("dojox.grid.enhanced.plugins.GridSource", Source, {
 			try{
 				switch(type){
 					case "grid/cells":
-						nodes[0].innerHTML = this.getCellContent(grid, ranges[0].min, ranges[0].max) || "";
+						domAttr.set(nodes[0], "innerHTML", this.getCellContent(grid, ranges[0].min, ranges[0].max) || "");
 						this.onDropGridCells(grid, ranges[0].min, ranges[0].max);
 						break;
 					case "grid/rows":
 						range = _joinToArray(ranges);
-						nodes[0].innerHTML = this.getRowContent(grid, range) || "";
+						domAttr.set(nodes[0], "innerHTML", this.getRowContent(grid, range) || "");
 						this.onDropGridRows(grid, range);
 						break;
 					case "grid/cols":
 						range = _joinToArray(ranges);
-						nodes[0].innerHTML = this.getColumnContent(grid, range) || "";
+						domAttr.set(nodes[0], "innerHTML", this.getColumnContent(grid, range) || "");
 						this.onDropGridColumns(grid, range);
 						break;
 				}

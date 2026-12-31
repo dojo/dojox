@@ -13,11 +13,6 @@
 	border: 1px solid transparent;
 	cursor: pointer;
 }
-.dj_ie6 .dojoxGrid .dojoxGridSortNode,
-.dj_ie7 .dojoxGrid .dojoxGridSortNode {
-	overflow: hidden;
-	width:100%;	
-}
 .dojoxGrid .dojoxGridSortNoWrap {
 	white-space:nowrap;
 	word-wrap: normal;
@@ -40,10 +35,6 @@
 	-ms-box-sizing: border-box; /* ie8 */
 	-webkit-box-sizing: border-box; /* safari3 */
 	-khtml-box-sizing: border-box; /* konqueror */
-}
-.dj_ie6 .dojoxGridSortBtn,
-.dj_ie6 .dojoxGrid .dojoxGridSortNode {
-	border: none;
 }
 .dojoxGridSortBtnNested {
 	right: 10px;
@@ -93,13 +84,6 @@ html > body .dojoxGridSorted .dojoxGridCellSortFocus .dojoxGridSortBtnNested {
 
 .dojoxGrid .dojoxGridHeader .dojoxGridRowTable .dojoxGridNoSort .dojoxGridSortNode {
 	margin: 0!important;
-}
-
-.dj_ie7 .dojoxGridSortBtn {
-	right: 0!important;
-}
-.dj_ie7 .dojoxGridSortBtnNested {
-	right: 10px!important;
 }
 
 /*Focus border*/

@@ -1,9 +1,10 @@
 define([
 	"dojo/_base/declare",
+	"dojo/dom-attr",
 	"dojo/dom-class",
 	"dojo/dom-construct",
 	"dijit/_WidgetBase"
-], function(declare, domClass, domConstruct, WidgetBase){
+], function(declare, domAttr, domClass, domConstruct, WidgetBase){
 
 	// module:
 	//		dojox/mobile/ProgressBar
@@ -66,7 +67,7 @@ define([
 			//		Sets a label text to be shown at the center of the progress bar.
 			// tags:
 			//		private
-			this.msgNode.innerHTML = label;
+			domAttr.set(this.msgNode, "innerHTML", label);
 		},
 
 		onChange: function(/*Number*/ /*===== percent =====*/){

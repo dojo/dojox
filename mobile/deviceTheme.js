@@ -68,6 +68,12 @@
 		//	|	dojox/mobile/themes/ios7/base.css
 		//	|	dojox/mobile/themes/ios7/Button.css
 		//
+		//		data-dojo-config is evaluated as JavaScript. On a page whose Content Security Policy
+		//		doesn't allow eval(), set mblConfig in a script before this one instead:
+		//
+		//	|	<script nonce="...">mblConfig = {mblThemeFiles: ['base','Button']};</script>
+		//	|	<script src="dojox/mobile/deviceTheme.js"></script>
+		//
 		//		If you want to load style sheets for your own custom widgets, you can
 		//		specify a package name along with a theme file name in an array.
 		//

@@ -1,10 +1,11 @@
 define([
 	"dojo/_base/lang",
 	"dojo/_base/xhr",
+	"dojo/dom-attr",
 	"dijit/layout/ContentPane",
 	"dojox/html/_base",
 	"dojo/_base/declare"
-], function (lang, xhrUtil, ContentPane, htmlUtil, declare) {
+], function (lang, xhrUtil, domAttr, ContentPane, htmlUtil, declare) {
 
 return declare("dojox.layout.ContentPane", ContentPane, {
 	// summary:
@@ -68,7 +69,7 @@ return declare("dojox.layout.ContentPane", ContentPane, {
 					// like for instance if domNode is a UL and we try append a DIV
 					var errMess = this.onContentError(e);
 					try{
-						this.containerNode.innerHTML = errMess;
+						domAttr.set(this.containerNode, "innerHTML", errMess);
 					}catch(e){
 						console.error('Fatal '+this.id+' could not change content due to '+e.message, e);
 					}

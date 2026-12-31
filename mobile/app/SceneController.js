@@ -45,7 +45,7 @@ dojo.require("dojox.mobile._base");
 			//		initialization of the scene assistant.
 			templates[this.sceneName] = templateHtml;
 
-			this.domNode.innerHTML = "<div>" + templateHtml + "</div>";
+			dojo.attr(this.domNode, "innerHTML", "<div>" + templateHtml + "</div>");
 
 			var sceneAssistantName = "";
 

@@ -24,7 +24,7 @@ dojo.declare("dojox.mobile.app.ImageThumbView", dijit._WidgetBase, {
 	itemTemplate: '<div class="mblThumbInner">' +
 				'<div class="mblThumbOverlay"></div>' +
 				'<div class="mblThumbMask">' +
-					'<div class="mblThumbSrc" style="background-image:url(${url})"></div>' +
+					'<div class="mblThumbSrc"></div>' +
 				'</div>' +
 			'</div>',
 
@@ -279,9 +279,16 @@ dojo.declare("dojox.mobile.app.ImageThumbView", dijit._WidgetBase, {
 			thumbDiv = dojo.create("div", {
 				"class": "mblThumb hidden",
 				innerHTML: dojo.string.substitute(this.itemTemplate, {
-					url: url
+					url: dojo.string.escape(String(url))
 				}, null, this)
 			}, this.domNode);
+
+			var srcNode = dojo.query(".mblThumbSrc", thumbDiv)[0];
+			if(srcNode){
+				srcNode.style.backgroundImage = 'url("' + String(url).replace(/["\\\n\r]/g, function(c){
+					return "%" + c.charCodeAt(0).toString(16).toUpperCase();
+				}) + '")';
+			}
 		}
 
 		if(this.labelParam) {
@@ -291,7 +298,7 @@ dojo.declare("dojox.mobile.app.ImageThumbView", dijit._WidgetBase, {
 					"class": "mblThumbLabel"
 				}, thumbDiv);
 			}
-			labelNode.innerHTML = item[this.labelParam] || "";
+			dojo.attr(labelNode, "textContent", item[this.labelParam] || "");
 		}
 
 	    dojo.style(thumbDiv, "display", "");

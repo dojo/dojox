@@ -2,11 +2,13 @@ define([
 	"dojo",
 	"dijit",
 	"dojox",
+	"dojo/dom-attr",
+	"dojo/dom-construct",
 	"dijit/_editor/_Plugin",
 	"dijit/_editor/html",
 	"dojo/_base/connect",
 	"dojo/_base/declare"
-], function(dojo, dijit, dojox, _Plugin, editorHtml) {
+], function(dojo, dijit, dojox, domAttr, domConstruct, _Plugin, editorHtml) {
 
 var NormalizeStyle = dojo.declare("dojox.editor.plugins.NormalizeStyle", _Plugin,{
 	// summary:
@@ -529,10 +531,10 @@ var NormalizeStyle = dojo.declare("dojox.editor.plugins.NormalizeStyle", _Plugin
 		if(html){
 			var doc = this.editor.document;
 			var div = doc.createElement("div");
-			div.innerHTML = html;
+			domAttr.set(div, "innerHTML", html);
 			div = this._browserFilter(div);
 			html = editorHtml.getChildrenHtml(div);
-			div.innerHTML = "";
+			domConstruct.empty(div);
 
 			// Call the over-ride, or if not available, just execute it.
 			if(this.editor._oldInsertHtmlImpl){

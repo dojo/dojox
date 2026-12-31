@@ -118,7 +118,9 @@ define([
 					str += token;
 				}else{
 					if(this._mapped){
-						if(typeof filler[token.mapping] == "undefined"){
+						if(typeof filler[token.mapping] == "undefined" ||
+							(!Object.prototype.hasOwnProperty.call(filler, token.mapping) && token.mapping in Object.prototype)){
+							// do not read properties inherited from Object.prototype
 							throw new Error("missing key " + token.mapping);
 						}
 						token.arg = filler[token.mapping];
@@ -383,7 +385,7 @@ define([
 		},
 		fitField: function(token) {
 			if(token.maxWidth >= 0 && token.arg.length > token.maxWidth){
-				return token.arg.substring(0, token.maxWidth);
+				token.arg = token.arg.substring(0, token.maxWidth);
 			}
 			if(token.zeroPad){
 				this.zeroPad(token, token.minWidth);

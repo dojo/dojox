@@ -3,9 +3,10 @@ define([
 	"dojo/_base/declare",
 	"./_StoreMixin",
 	"./ListItem",
+	"../html/sanitizeHref",
 	"dojo/has",
 	"dojo/has!dojo-bidi?dojox/mobile/bidi/_StoreListMixin"
-], function(array, declare, StoreMixin, ListItem, has, BidiStoreListMixin){
+], function(array, declare, StoreMixin, ListItem, sanitizeHref, has, BidiStoreListMixin){
 
 	// module:
 	//		dojox/mobile/_StoreListMixin
@@ -63,6 +64,9 @@ define([
 			}
 			for(var name in item){
 				props[(this.itemMap && this.itemMap[name]) || name] = item[name];
+			}
+			if("href" in props){
+				props.href = sanitizeHref(props.href);
 			}
 			return props;
 		},

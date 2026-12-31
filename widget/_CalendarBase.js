@@ -8,6 +8,7 @@ define([
 	"dojo/date",
 	"dojo/date/stamp",
 	"dojo/date/locale",
+	"dojo/dom-attr",
 	"dojo/dom-style",
 	"dojo/dom-class",
 	"dojo/_base/fx",
@@ -16,7 +17,7 @@ define([
 	"dojo/_base/lang",
 	"dojo/text!./Calendar/Calendar.html"
 ], function(_WidgetBase, _TemplatedMixin, _Container, _WidgetsInTemplateMixin, dijitTypematic,
-		declare, dojoDate, stamp, dojoDateLocale, domStyle, domClass, fx, on, array, lang, template){
+		declare, dojoDate, stamp, dojoDateLocale, domAttr, domStyle, domClass, fx, on, array, lang, template){
 	return declare("dojox.widget._CalendarBase", [_WidgetBase, _TemplatedMixin, _Container, _WidgetsInTemplateMixin], {
 		// summary:
 		//		The Root class for all _Calendar extensions
@@ -143,11 +144,11 @@ define([
 			//Populate the footer with today's date.
 			var today = new Date();
 
-			this.footer.innerHTML = "Today: " +
+			domAttr.set(this.footer, "textContent", "Today: " +
 				dojoDateLocale.format(today, {
 					formatLength:this.footerFormat,
 					selector:'date',
-					locale:this.lang});
+					locale:this.lang}));
 
 			on(this.footer, "click", lang.hitch(this, "goToToday"));
 

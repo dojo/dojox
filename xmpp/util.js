@@ -1,6 +1,7 @@
 dojo.provide("dojox.xmpp.util");
 dojo.require("dojox.string.Builder");
 dojo.require("dojox.encoding.base64");
+dojo.require("dojox.math.random.Simple");
 
 dojox.xmpp.util.xmlEncode = function(str) {
 	return dojo.string.escape(str);
@@ -141,4 +142,16 @@ dojox.xmpp.util.Base64.decode = function(input){
 		return s.join("");
 	};
 	return b2s(dojox.encoding.base64.decode(input));
+};
+
+dojox.xmpp.util.randomBytes = function(/*Number*/ count){
+	// summary:
+	//		Returns an array of random bytes for values that others must not be able to guess.
+	//		They come from the platform's crypto.getRandomValues() if it has one.
+	var bytes = [];
+	while(bytes.length < count){
+		bytes.push(0);
+	}
+	new dojox.math.random.Simple().nextBytes(bytes);
+	return bytes; // Number[]
 };

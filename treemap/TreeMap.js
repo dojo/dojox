@@ -1,8 +1,8 @@
 define(["dojo/_base/array", "dojo/_base/lang", "dojo/_base/declare", "dojo/_base/event", "dojo/_base/Color", "dojo/touch",
-		"dojo/when", "dojo/on", "dojo/query", "dojo/dom-construct", "dojo/dom-geometry", "dojo/dom-class", "dojo/dom-style",
+		"dojo/when", "dojo/on", "dojo/query", "dojo/dom-attr", "dojo/dom-construct", "dojo/dom-geometry", "dojo/dom-class", "dojo/dom-style",
 		"./_utils", "dijit/_WidgetBase", "dojox/widget/_Invalidating", "dojox/widget/Selection",
 		"dojo/_base/sniff", "dojo/uacss"],
-	function(arr, lang, declare, event, Color, touch, when, on, query, domConstruct, domGeom, domClass, domStyle,
+	function(arr, lang, declare, event, Color, touch, when, on, query, domAttr, domConstruct, domGeom, domClass, domStyle,
 		utils, _WidgetBase, _Invalidating, Selection, has){
 
 	return declare("dojox.treemap.TreeMap", [_WidgetBase, _Invalidating, Selection], {
@@ -366,7 +366,7 @@ define(["dojo/_base/array", "dojo/_base/lang", "dojo/_base/declare", "dojo/_base
 				case "header":
 					var label = this.getLabelForItem(item);
 					if(label && (isNaN(this.labelThreshold) || level < this.labelThreshold)){
-						renderer.innerHTML = label;
+						domAttr.set(renderer, "textContent", label);
 					}else{
 						domConstruct.empty(renderer);
 					}
@@ -604,7 +604,7 @@ define(["dojo/_base/array", "dojo/_base/lang", "dojo/_base/declare", "dojo/_base
 		_updateHeaderRenderer: function(renderer, item, level){
 			// summary:
 			//		Update a leaf renderer. This creates the renderer if not already created,
-			//		call styleRender for it and set the label as its innerHTML.
+			//		call styleRender for it and set the label as its text.
 			// renderer: DomNode
 			//		The item renderer.
 			// item: Object
@@ -625,7 +625,7 @@ define(["dojo/_base/array", "dojo/_base/lang", "dojo/_base/declare", "dojo/_base
 		_updateLeafRenderer: function(renderer, item, level){
 			// summary:
 			//		Update a leaf renderer. This creates the renderer if not already created,
-			//		call styleRender for it and set the label as its innerHTML.
+			//		call styleRender for it and set the label as its text.
 			// renderer: DomNode
 			//		The item renderer.
 			// item: Object
@@ -799,7 +799,7 @@ define(["dojo/_base/array", "dojo/_base/lang", "dojo/_base/declare", "dojo/_base
 				if(selected || this._hoveredItem == item){
 					domStyle.set(renderer, "zIndex", 20);
 				}else{
-					domStyle.set(renderer, "zIndex", (has("ie")<=7)?0:"auto");
+					domStyle.set(renderer, "zIndex", "auto");
 				}
 			}
 		}

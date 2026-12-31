@@ -10,6 +10,13 @@ function(array, djson, dojo, lang, stamp, dojox){
 
 lang.getObject("json", true, dojox);
 
+function get(/*Object*/ object, /*String*/ key){
+	// summary:
+	//		Returns object[key], but undefined for the properties that every object inherits from Object.prototype,
+	//		such as __proto__ and constructor. Ids and references come from the data, so they can have these names.
+	return key in Object.prototype && !Object.prototype.hasOwnProperty.call(object, key) ? undefined : object[key];
+}
+
 return dojox.json.ref = {
 	// summary:
 	//		Adds advanced JSON {de}serialization capabilities to the base json library.
@@ -80,8 +87,9 @@ return dojox.json.ref = {
 				}
 				// if the id already exists in the system, we should use the existing object, and just
 				// update it... as long as the object is compatible
-				if(index[id] && ((it instanceof Array) == (index[id] instanceof Array))){
-					target = index[id];
+				var indexed = get(index, id);
+				if(indexed && ((it instanceof Array) == (indexed instanceof Array))){
+					target = indexed;
 					delete target.$ref; // remove this artifact
 					delete target._loadObject;
 					update = true;
@@ -93,9 +101,11 @@ return dojox.json.ref = {
 						target = new F();
 					}
 				}
-				index[id] = target; // add the prefix, set _id, and index it
-				if(timeStamps){
-					timeStamps[id] = args.time;
+				if(id != "__proto__"){ // it would replace the prototype of the index
+					index[id] = target; // add the prefix, set _id, and index it
+					if(timeStamps){
+						timeStamps[id] = args.time;
+					}
 				}
 			}
 			while(schema){
@@ -115,6 +125,11 @@ return dojox.json.ref = {
 				if(i==length){
 					break;
 				}
+				if(i == "__proto__"){
+					// JSON.parse() makes it a normal property, but target[i] is the prototype of the target
+					delete it[i];
+					continue;
+				}
 				if(it.hasOwnProperty(i)){
 					val=it[i];
 					if((typeof val =='object') && val && !(val instanceof Date) && i != '__parent'){
@@ -126,13 +141,14 @@ return dojox.json.ref = {
 							// make sure it is a safe reference
 							delete it[i];// remove the property so it doesn't resolve to itself in the case of id.propertyName lazy values
 							var path = ref.toString().replace(/(#)([^\.\[])/,'$1.$2').match(/(^([^\[]*\/)?[^#\.\[]*)#?([\.\[].*)?/); // divide along the path
-							if(index[(prefix + ref).replace(pathResolveRegex,'$2$3')]){
-								ref = index[(prefix + ref).replace(pathResolveRegex,'$2$3')];
-							}else if((ref = (path[1]=='$' || path[1]=='this' || path[1]==='') ? root : index[(prefix + path[1]).replace(pathResolveRegex,'$2$3')])){  // a $ indicates to start with the root, otherwise start with an id
+							var refTarget = get(index, (prefix + ref).replace(pathResolveRegex,'$2$3'));
+							if(refTarget){
+								ref = refTarget;
+							}else if((ref = (path[1]=='$' || path[1]=='this' || path[1]==='') ? root : get(index, (prefix + path[1]).replace(pathResolveRegex,'$2$3')))){  // a $ indicates to start with the root, otherwise start with an id
 								// if there is a path, we will iterate through the path references
 								if(path[3]){
 									path[3].replace(/(\[([^\]]+)\])|(\.?([^\.\[]+))/g,function(t,a,b,c,d){
-										ref = ref && ref[b ? b.replace(/[\"\'\\]/,'') : d];
+										ref = ref && get(ref, b ? b.replace(/[\"\'\\]/,'') : d);
 									});
 								}
 							}

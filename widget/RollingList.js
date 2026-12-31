@@ -364,7 +364,7 @@ dojo.declare("dojox.widget._RollingListGroupPane",
 		}else if(selectItem){
 			this.parentWidget._removeAfter(this);
 		}
-		this.containerNode.innerHTML = "";
+		dojo.empty(this.containerNode);
 		this.containerNode.appendChild(this._menu.domNode);
 		this.parentWidget.scrollIntoView(this);
 		this._checkScrollConnection(true);

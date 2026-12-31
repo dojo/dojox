@@ -1,8 +1,8 @@
 define(["dojo/_base/lang", "dojo/_base/array", "dojo/sniff", "dojo/_base/declare",
-	"dojo/_base/connect", "dojo/dom-geometry", "./Invisible",
+	"dojo/_base/connect", "dojo/dom-geometry", "dojo/string", "./Invisible",
 	"../scaler/linear", "./common", "dojox/gfx", "dojox/lang/utils", "dojox/lang/functional",
 	"dojo/has!dojo-bidi?../bidi/axis2d/Default"],
-	function(lang, arr, has, declare, connect, domGeom, Invisible,
+	function(lang, arr, has, declare, connect, domGeom, string, Invisible,
 			lin, acommon, g, du, df, BidiDefault){
 
 	/*=====
@@ -243,8 +243,10 @@ define(["dojo/_base/lang", "dojo/_base/array", "dojo/sniff", "dojo/_base/declare
 					return lang.trim(label).length == 0 ? "" : label.substring(0, wcLimit) + this.trailingSymbol;
 				}, this);
 			}
-			var s = labels.join("<br>");
-			return g._base._getTextBox(s, {font: font}).w || 0;
+			// measure each label by itself: labels are plain text, so they can't be joined with "<br>"
+			return Math.max.apply(Math, df.map(labels, function(label){
+				return g._base._getTextBox(label, {font: font}).w || 0;
+			}));
 		},
 
 		_getMaxLabelSize: function(min, max, span, rotation, font, size){
@@ -916,7 +918,13 @@ define(["dojo/_base/lang", "dojo/_base/array", "dojo/sniff", "dojo/_base/declare
 			this.dirty = false;
 			return this;	//	dojox/charting/axis2d/Default
 		},
+		_labelTooltipContent: function(chart, label){
+			// summary:
+			//		The HTML for the tooltip of a truncated label. The label itself is plain text.
+			return string.escape(label);
+		},
 		labelTooltip: function(elem, chart, label, truncatedLabel, font, elemType){
+			label = this._labelTooltipContent(chart, label);
 			var modules = ["dijit/Tooltip"];
 			var aroundRect = {type: "rect"}, position = ["above", "below"],
 				fontWidth = g._base._getTextBox(truncatedLabel, {font: font}).w || 0,

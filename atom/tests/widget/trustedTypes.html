@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="utf-8">
+	<!-- The page enforces Trusted Types. dojox-test is the policy that dojoConfig gives to Dojo; its
+		createHTML() records what it gets. The default policy is there for the test harness: its
+		createScript() lets DOH evaluate code, and its createHTML() records every string that reaches an
+		HTML sink without going through dojox-test, then blocks it. -->
+	<meta http-equiv="Content-Security-Policy" content="require-trusted-types-for 'script'; trusted-types dojox-test default">
+	<title>dojox/atom widgets on a page that enforces Trusted Types</title>
+	<script>
+		var trustedTypesViolations = [],
+			policyInput = [];
+		var dojoConfig = {
+			async: true,
+			isDebug: true,
+			locale: "en-us",
+			has: { "csp-restrictions": true }
+		};
+		if(typeof trustedTypes !== "undefined"){
+			trustedTypes.createPolicy("default", {
+				createHTML: function(html, type, sink){
+					trustedTypesViolations.push(sink + ": " + html);
+					return null;
+				},
+				createScriptURL: function(url, type, sink){
+					trustedTypesViolations.push(sink + ": " + url);
+					return null;
+				},
+				createScript: function(script){
+					return script;
+				}
+			});
+			dojoConfig.trustedTypesPolicy = trustedTypes.createPolicy("dojox-test", {
+				createHTML: function(html){
+					policyInput.push(html);
+					return html;
+				},
+				createScriptURL: function(url){
+					return url;
+				}
+			});
+		}
+	</script>
+	<script src="../../../../dojo/dojo.js"></script>
+	<script>
+		require([
+			"doh/runner", "dojo/_base/lang", "dojo/dom-construct", "dojo/query",
+			"dojox/atom/io/model",
+			"dojox/atom/widget/FeedEntryEditor", "dojox/atom/widget/FeedEntryViewer", "dojox/atom/widget/FeedViewer",
+			"dojo/domReady!"
+		], function(doh, lang, domConstruct, query, model, FeedEntryEditor, FeedEntryViewer, FeedViewer){
+
+			function place(){
+				return domConstruct.create("div", null, document.body);
+			}
+
+			// An entry of a feed. It has a link to edit it, so FeedEntryEditor lets the user change it.
+			function createEntry(type){
+				var entry = new model.Entry("entry");
+				entry.setTitle("<b>title</b>", type);
+				entry.addAuthor("Author", "author@example.com", "http://example.com/");
+				entry.updated = new Date(2026, 0, 1);
+				entry.summary = new model.Content("summary", "<i>summary</i>", null, type);
+				entry.content = new model.Content("content", "<u>content</u>", null, type);
+				entry.addLink("http://example.com/edit", "edit");
+				return entry;
+			}
+
+			// Runs create(), then checks that it didn't throw, that no HTML string reached a sink without
+			// going through the configured policy, that the policy got each of the expected strings, and that it
+			// got none of the texts: they are set with textContent, which needs no policy.
+			function check(create, expectedPolicyInput, texts){
+				var violations = trustedTypesViolations.length;
+				policyInput = [];
+				create();
+				doh.is([], trustedTypesViolations.slice(violations), "HTML written without the policy");
+				for(var i = 0; i < (expectedPolicyInput || []).length; i++){
+					doh.t(policyInput.indexOf(expectedPolicyInput[i]) >= 0,
+						"policy got " + expectedPolicyInput[i] + " (got: " + policyInput.join(" | ") + ")");
+				}
+				for(i = 0; i < (texts || []).length; i++){
+					doh.is(-1, policyInput.indexOf(texts[i]), "set as text: " + texts[i]);
+				}
+			}
+
+			var labels = {
+				displayOptions: "[display options]",
+				feedEntryCheckBoxLabelTitle: "Title",
+				feedEntryCheckBoxLabelAuthors: "Authors",
+				feedEntryCheckBoxLabelContributors: "Contributors",
+				feedEntryCheckBoxLabelId: "ID",
+				close: "[close]",
+				feedEntryCheckBoxLabelUpdated: "Updated",
+				feedEntryCheckBoxLabelSummary: "Summary",
+				feedEntryCheckBoxLabelContent: "Content"
+			};
+			var buttons = { doNew: "[new]", edit: "[edit]", save: "[save]", cancel: "[cancel]" };
+
+			// Creates a viewer or an editor, and checks the text of each label.
+			function createWithLabels(Widget, params, expected){
+				var widget, name, texts = [];
+				for(name in expected){
+					texts.push(expected[name]);
+				}
+				check(function(){
+					widget = new Widget(params, place());
+					widget.startup();
+				}, [], texts);
+				for(name in expected){
+					doh.is(expected[name], widget[name].innerHTML, name);
+				}
+				return widget;
+			}
+
+			if(typeof trustedTypes === "undefined"){
+				doh.register("trustedTypes", [
+					function skipped(){
+						console.log("Trusted Types not supported by this browser; tests skipped");
+					}
+				]);
+				doh.run();
+				return;
+			}
+
+			doh.register("widgets", [
+				function feedEntryViewer(){
+					var v = createWithLabels(FeedEntryViewer, { enableMenu: true }, labels);
+					check(function(){
+						v.setEntry(createEntry("html"));
+					}, ["<b>title</b>", "<i>summary</i>", "<u>content</u>"]);
+					doh.is(1, query("b", v.entryTitleNode).length);
+					doh.is(1, query("a", v.entryAuthorNode).length);
+					// the authors replace the ones that were there
+					check(function(){
+						v.setAuthors(v.entryAuthorNode, false, createEntry("html"));
+					});
+					doh.is(1, query("a", v.entryAuthorNode).length);
+					v.destroy();
+				},
+
+				function feedEntryEditor(){
+					var e = createWithLabels(FeedEntryEditor, { enableMenu: true, enableEdit: true },
+						lang.mixin({}, labels, buttons));
+					check(function(){
+						e.setEntry(createEntry("text"));
+						e._toggleEdit();
+					});
+					doh.is("<u>content</u>", e._editors.content.get("value"));
+					check(function(){
+						e.cancelEdits();
+					});
+					doh.is(0, query("textarea", e.domNode).length);
+					e.destroy();
+				},
+
+				function feedEntryEditorNew(){
+					var e = new FeedEntryEditor({ enableEdit: true }, place());
+					check(function(){
+						e.startup();
+						e._toggleNew();
+					});
+					doh.is(2, query("textarea", e.domNode).length);
+					e.destroy();
+				},
+
+				// The rich text editors stay on the page: they are not started (with or without Trusted Types),
+				// and dijit/Editor can't be closed before that.
+				function feedEntryEditorHtml(){
+					var e = new FeedEntryEditor({ enableEdit: true }, place()),
+						entry = createEntry("html");
+					entry.content.value = "<u>A &amp; B</u>";
+					check(function(){
+						e.startup();
+						e.setEntry(entry);
+						e._toggleEdit();
+					}, ["&lt;b>title&lt;/b>", "&lt;i>summary&lt;/i>", "&lt;u>A &amp; B&lt;/u>"]);
+					doh.is("<b>title</b>", e._editors.title.domNode.textContent);
+					doh.is("<u>A & B</u>", e._editors.content.domNode.textContent);
+				},
+
+				function richTextEditorWithoutValue(){
+					var e = new FeedEntryEditor({}, place()),
+						node = place();
+					check(function(){
+						e._createEditor(node, null, true, true).generateEditor();
+					}, [""]);
+					doh.is(1, query(".dijitEditor", node).length);
+				},
+
+				function feedViewer(){
+					var v, feed = new model.Feed();
+					feed.addEntry(createEntry("html"));
+					check(function(){
+						v = new FeedViewer({}, place());
+						v.startup();
+						v.setFeed(feed);
+					}, ["<b>title</b>"], ["[Delete]"]);
+					doh.is("[Delete]", query(".feedViewerDeleteButton", v.domNode)[0].innerHTML);
+					doh.is("<b>title</b>", query(".feedViewerEntryTitle", v.domNode)[0].lastChild.innerHTML);
+					v.destroy();
+
+					// a title that the feed marks as text
+					feed = new model.Feed();
+					feed.addEntry(createEntry("text"));
+					check(function(){
+						v = new FeedViewer({}, place());
+						v.startup();
+						v.setFeed(feed);
+					}, [], ["<b>title</b>"]);
+					doh.is("&lt;b&gt;title&lt;/b&gt;", query(".feedViewerEntryTitle", v.domNode)[0].lastChild.innerHTML);
+					v.destroy();
+				}
+			]);
+
+			doh.register("nothing bypassed the policy", function noViolations(){
+				doh.is([], trustedTypesViolations);
+			});
+
+			doh.run();
+		});
+	</script>
+</head>
+<body class="claro">
+</body>
+</html>

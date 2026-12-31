@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta http-equiv="Content-type" content="text/html; charset=utf-8"/>
+	<title>dojox.sketch stored data tests</title>
+	<script type="text/javascript" src="../../../../dojo/dojo.js" data-dojo-config="async: true"></script>
+	<script type="text/javascript">
+		require([
+			"doh/runner",
+			"dojox/sketch/Figure",
+			"dojox/sketch/UnderlineAnnotation",
+			"dojox/sketch/LeadAnnotation",
+			"dojox/sketch/SingleArrowAnnotation",
+			"dojox/sketch/DoubleArrowAnnotation",
+			"dojox/sketch/PreexistingAnnotation",
+			"dojo/domReady!"
+		], function(runner, Figure){
+			var ta = dojox.sketch;
+			var header = '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" ' +
+				'xmlns:dojoxsketch="http://dojotoolkit.org/dojox/sketch" width="100" height="100"><g>' +
+				'<image xlink:href="x.gif" x="0" y="0" width="100" height="100" />';
+			var footer = '</g></svg>';
+			var forged = 'x</text></g><g id="a2" dojoxsketch:type="Underline" transform="translate(1,1)">' +
+				'<![CDATA[data:(window.__sketchMarker=1)]]><text style="fill:blue;" x="0" y="0">z';
+
+			function makeFigure(){
+				var node = document.createElement("div");
+				document.body.appendChild(node);
+				var f = new Figure({});
+				f.node = node;
+				f.size = {w: 100, h: 100};
+				f.imageSize = {w: 100, h: 100};
+				f.imageSrc = "x.gif";
+				return f;
+			}
+
+			function underline(extra){
+				return '<g id="a1" dojoxsketch:type="Underline" transform="translate(5,5)">' + (extra || "") +
+					'<text style="fill:blue;" x="0" y="0">hi</text></g>';
+			}
+
+			doh.register("dojox.sketch.tests.doh.StoredDataTests", [
+				{
+					name: "storedDataIsNotEvaluated",
+					runTest: function(){
+						window.__sketchMarker = 0;
+						var f = makeFigure();
+						try{
+							f.setValue(header + underline('<![CDATA[data:(window.__sketchMarker=1)]]>') + footer);
+						}catch(e){
+							// invalid data may be rejected, it must not be evaluated
+						}
+						runner.assertEqual(0, window.__sketchMarker);
+					}
+				},
+				{
+					name: "storedPropertiesAreNotEvaluated",
+					runTest: function(){
+						window.__sketchMarker = 0;
+						var f = makeFigure();
+						try{
+							f.setValue(header + underline('<![CDATA[properties:(window.__sketchMarker=1)]]>') + footer);
+						}catch(e){
+						}
+						runner.assertEqual(0, window.__sketchMarker);
+					}
+				},
+				{
+					name: "jsonDataStillLoads",
+					runTest: function(){
+						var f = makeFigure();
+						f.setValue(header + underline('<![CDATA[data:{"a":1,"b":[2,3]}]]>') + footer);
+						runner.assertEqual(1, f.shapes.length);
+						runner.assertEqual(1, f.shapes[0].data.a);
+						runner.assertEqual(3, f.shapes[0].data.b[1]);
+					}
+				},
+				{
+					name: "labelMarkupRoundTrips",
+					runTest: function(){
+						window.__sketchMarker = 0;
+						var label = forged + ' & "q"';
+						var f = makeFigure();
+						f.setValue(header + underline() + footer);
+						f.shapes[0].property("label", label);
+						var out = f.serialize();
+						var g = makeFigure();
+						g.setValue(out);
+						runner.assertEqual(1, g.shapes.length);
+						runner.assertEqual(label, g.shapes[0].property("label"));
+						runner.assertEqual(0, window.__sketchMarker);
+					}
+				},
+				{
+					name: "labelMarkupRoundTripsAllTypes",
+					runTest: function(){
+						window.__sketchMarker = 0;
+						var types = ["Underline", "Lead", "SingleArrow", "DoubleArrow", "Preexisting"];
+						for(var i = 0; i < types.length; i++){
+							var f = makeFigure();
+							var a = new ta[types[i] + "Annotation"](f, "a" + i);
+							a.property("label", forged);
+							var g = makeFigure();
+							g.setValue(f.serialize());
+							runner.assertEqual(1, g.shapes.length);
+							runner.assertEqual(forged, g.shapes[0].property("label"));
+						}
+						runner.assertEqual(0, window.__sketchMarker);
+					}
+				},
+				{
+					name: "imageSrcIsEscaped",
+					runTest: function(){
+						var f = makeFigure();
+						f.imageSrc = 'a.gif" onload="x" y="';
+						var g = makeFigure();
+						g.setValue(f.serialize());
+						runner.assertEqual(f.imageSrc, g.imageSrc);
+					}
+				}
+			]);
+			runner.run();
+		});
+	</script>
+</head>
+<body>
+</body>
+</html>

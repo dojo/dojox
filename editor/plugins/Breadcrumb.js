@@ -2,6 +2,7 @@ define([
 	"dojo",
 	"dijit",
 	"dojox",
+	"dojo/dom-attr",
 	"dijit/_Widget",
 	"dijit/_TemplatedMixin",
 	"dijit/_Contained",
@@ -17,7 +18,7 @@ define([
 	"dojo/i18n",
 	"dojo/string",
 	"dojo/i18n!dojox/editor/plugins/nls/Breadcrumb"
-], function(dojo, dijit, dojox, _Widget, _TemplatedMixin, _Contained, Toolbar, Menu, MenuItem,
+], function(dojo, dijit, dojox, domAttr, _Widget, _TemplatedMixin, _Contained, Toolbar, Menu, MenuItem,
 	MenuSeparator, _Plugin) {
 
 dojo.experimental("dojox.editor.plugins.Breadcrumb");
@@ -36,10 +37,10 @@ var BreadcrumbMenuTitle = dojo.declare("dojox.editor.plugins._BreadcrumbMenuTitl
 	},
 
 	_setMenuTitleAttr: function(str){
-		this.title.innerHTML = str;
+		domAttr.set(this.title, "textContent", str);
 	},
 	_getMenuTitleAttr: function(str){
-		return this.title.innerHTML;
+		return domAttr.get(this.title, "textContent");
 	}
 });
 
@@ -107,7 +108,7 @@ var Breadcrumb = dojo.declare("dojox.editor.plugins.Breadcrumb", _Plugin,{
 			body._ddConnect = dojo.connect(body, "openDropDown", dojo.hitch(this, function(){
 				this._menuTarget = body._selNode;
 				this._menuTitle.set("menuTitle", dojo.string.substitute(this._titleTemplate,{
-						"nodeName": "&lt;body&gt;"
+						"nodeName": "<body>"
 				}));
 				this._selEMenu.set("disabled", true);
 				this._delEMenu.set("disabled", true);
@@ -262,7 +263,7 @@ var Breadcrumb = dojo.declare("dojox.editor.plugins.Breadcrumb", _Plugin,{
 							self._menuTarget = this._selNode;
 							var nodeName = self._menuTarget.tagName.toLowerCase();
 							var title = dojo.string.substitute(self._titleTemplate,{
-								"nodeName": "&lt;" + nodeName + "&gt;"
+								"nodeName": "<" + nodeName + ">"
 							});
 							self._menuTitle.set("menuTitle", title);
 							switch(nodeName){

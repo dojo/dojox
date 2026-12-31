@@ -269,5 +269,33 @@ tests.register("dojox.string.tests.sprintf", [
 
 			t.is("%10", sprintf("%10", 42));
 		}
+	},
+	{
+		name: "Precision truncates strings",
+		runTest: function(t){
+			var sprintf = dojox.string.sprintf;
+
+			t.is("abc", sprintf("%.3s", "abcdef"));
+			t.is("abc", sprintf("%.3s", "abc"));
+			t.is("ab", sprintf("%.3s", "ab"));
+			t.is("  abc", sprintf("%5.3s", "abcdef"));
+			t.is("abc  ", sprintf("%-5.3s", "abcdef"));
+			t.is("abc", sprintf("%(a).3s", {a: "abcdef"}));
+		}
+	},
+	{
+		name: "Mapped keys ignore inherited Object.prototype properties",
+		runTest: function(t){
+			var sprintf = dojox.string.sprintf;
+
+			t.assertError(Error, dojox.string, "sprintf", ["%(constructor)s", {}]);
+			t.assertError(Error, dojox.string, "sprintf", ["%(toString)s", {}]);
+			t.assertError(Error, dojox.string, "sprintf", ["%(hasOwnProperty)s", {a: 1}]);
+			t.is("x", sprintf("%(constructor)s", {constructor: "x"}));
+			t.is("1", sprintf("%(a)s", {a: 1}));
+			var Base = function(){};
+			Base.prototype.name = "inherited";
+			t.is("inherited", sprintf("%(name)s", new Base()));
+		}
 	}
 ]);

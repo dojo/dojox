@@ -10,6 +10,10 @@ doh.register("dojox.validate.tests.creditcard",
 			tests.f(validate.isValidLuhn(3852000002323)); //testing failures
 			tests.t(validate.isValidLuhn(18)); //length doesnt matter
 			tests.f(validate.isValidLuhn(818181)); //short length failure
+			tests.f(validate.isValidLuhn('abc')); //non-digit input is not a valid number
+			tests.f(validate.isValidLuhn('')); //empty input
+			tests.f(validate.isValidLuhn('- -')); //nothing left after stripping dashes and spaces
+			tests.f(validate.isValidLuhn('51051051051051a0')); //a stray character
 		}
 	},
 	{
@@ -36,6 +40,9 @@ doh.register("dojox.validate.tests.creditcard",
 			tests.t(validate.isValidCreditCard('5105-1051 0510-5100','mc')); //test string input with dashes and spaces (commonly used when entering card #'s)
 			tests.t(validate.isValidCreditCard(5105105105105100,'mc')); //test numerical input as well
 			tests.f(validate.isValidCreditCard('5105105105105100','vi')); //fails, wrong card type
+			tests.f(validate.isValidCreditCard('undefined','xx')); //unknown card type
+			tests.f(validate.isValidCreditCard('5105105105105100','xx')); //unknown card type
+			tests.f(validate.isValidCreditCard('abc','mc')); //non-digit input
 			//Mastercard/Eurocard checks
 			tests.t(validate.isValidCreditCard('5105105105105100','mc'));
 			tests.t(validate.isValidCreditCard('5204105105105100','ec'));
@@ -82,6 +89,9 @@ doh.register("dojox.validate.tests.creditcard",
 			tests.t(validate.isValidCreditCardNumber('5105-1051 0510-5100','mc')); //test string input with dashes and spaces (commonly used when entering card #'s)
 			tests.t(validate.isValidCreditCardNumber(5105105105105100,'mc')); //test numerical input as well
 			tests.f(validate.isValidCreditCardNumber('5105105105105100','vi')); //fails, wrong card type
+			tests.f(validate.isValidCreditCardNumber('undefined','xx')); //unknown card type
+			tests.f(validate.isValidCreditCardNumber('5105105105105100','xx')); //unknown card type
+			tests.f(validate.isValidCreditCardNumber('5105105105105100','constructor')); //inherited name is not a card type
 			//Mastercard/Eurocard checks
 			tests.is("mc|ec", validate.isValidCreditCardNumber('5100000000000000')); //should match 'mc|ec'
 			tests.is("mc|ec", validate.isValidCreditCardNumber('5200000000000000')); //should match 'mc|ec'

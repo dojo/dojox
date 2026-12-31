@@ -77,7 +77,7 @@ define([
 				if((c = c.match(/mblSw.*Shape\d*/))){ this.shape = c; }
 				domClass.add(this.domNode, this.shape);
 				var nameAttr = this.name ? " name=\"" + this.name + "\"" : "";
-				this.domNode.innerHTML =
+				domAttr.set(this.domNode, "innerHTML",
 					  '<div class="mblSwitchInner">'
 					+	'<div class="mblSwitchBg mblSwitchBgLeft">'
 					+		'<div class="mblSwitchText mblSwitchTextLeft"></div>'
@@ -87,7 +87,7 @@ define([
 					+	'</div>'
 					+	'<div class="mblSwitchKnob"></div>'
 					+	'<input type="hidden"'+nameAttr+' value="'+this.value+'"></div>'
-					+ '</div>';
+					+ '</div>');
 				var n = this.inner = this.domNode.firstChild;
 				this.left = n.childNodes[0];
 				this.right = n.childNodes[1];
@@ -105,7 +105,7 @@ define([
 				rootNode.appendChild(this.domNode.cloneNode(true));
 				this.domNode = rootNode;
 				this.focusNode = rootNode.childNodes[1];
-				this.labelNode.innerHTML = (this.value=="off") ? this.rightLabel : this.leftLabel;
+				domAttr.set(this.labelNode, "innerHTML", (this.value=="off") ? this.rightLabel : this.leftLabel);
 				this.switchNode = this.domNode.childNodes[1];
 				var inner = this.inner = this.domNode.childNodes[1].firstChild;
 				this.left = inner.childNodes[0];
@@ -297,7 +297,7 @@ define([
 			// description:
 			//		Called when the state has been changed.
 			if (this.labelNode) {
-				this.labelNode.innerHTML = newState=='off' ? this.rightLabel : this.leftLabel;
+				domAttr.set(this.labelNode, "innerHTML", newState=='off' ? this.rightLabel : this.leftLabel);
 			}
 		},
 
@@ -311,12 +311,12 @@ define([
 
 		_setLeftLabelAttr: function(/*String*/label){
 			this.leftLabel = label;
-			this.left.firstChild.innerHTML = this._cv ? this._cv(label) : label;
+			domAttr.set(this.left.firstChild, "innerHTML", this._cv ? this._cv(label) : label);
 		},
 
 		_setRightLabelAttr: function(/*String*/label){
 			this.rightLabel = label;
-			this.right.firstChild.innerHTML = this._cv ? this._cv(label) : label;
+			domAttr.set(this.right.firstChild, "innerHTML", this._cv ? this._cv(label) : label);
 		},
 
 		reset: function(){

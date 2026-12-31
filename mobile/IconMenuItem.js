@@ -48,7 +48,7 @@ define([
 				if(!this.label){
 					this.label = lang.trim(this.srcNodeRef.innerHTML);
 				}
-				this.srcNodeRef.innerHTML = "";
+				domConstruct.empty(this.srcNodeRef);
 			}
 
 			var a = this.anchorNode = this.containerNode = domConstruct.create("a", {

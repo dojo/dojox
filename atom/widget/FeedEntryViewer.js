@@ -6,18 +6,25 @@ define([
 	"dojo/_base/array",
 	"dojo/dom-style",
 	"dojo/dom-construct",
+	"dojo/dom-attr",
 	"dijit/_Widget",
 	"dijit/_Templated",
 	"dijit/_Container",
 	"dijit/layout/ContentPane",
 	"../io/Connection",
+	"../../html/sanitizeHref",
 	"dojo/text!./templates/FeedEntryViewer.html",
 	"dojo/text!./templates/EntryHeader.html",
 	"dojo/i18n!./nls/FeedEntryViewer"
-], function (dojo, connect, declare, fx, arrayUtil, domStyle, domConstruct, _Widget, _Templated, _Container, ContentPane, Connection, template, headerTemplate, i18nViewer) {
+], function (dojo, connect, declare, fx, arrayUtil, domStyle, domConstruct, domAttr, _Widget, _Templated, _Container, ContentPane, Connection, sanitizeHref, template, headerTemplate, i18nViewer) {
 
 dojo.experimental("dojox.atom.widget.FeedEntryViewer");
 
+
+function isHtmlContent(content){
+	var type = String(content.type || "text").toLowerCase();
+	return type === "html" || type === "xhtml" || type === "text/html" || type === "text/xhtml";
+}
 
 var FeedEntryViewer = declare("dojox.atom.widget.FeedEntryViewer", [_Widget, _Templated, _Container],{
 	// summary:
@@ -48,15 +55,15 @@ var FeedEntryViewer = declare("dojox.atom.widget.FeedEntryViewer", [_Widget, _Te
 			this._subscriptions = [dojo.subscribe(this.entrySelectionTopic, this, "_handleEvent")];
 		}
 		var _nlsResources = i18nViewer;
-		this.displayOptions.innerHTML = _nlsResources.displayOptions;
-		this.feedEntryCheckBoxLabelTitle.innerHTML = _nlsResources.title;
-		this.feedEntryCheckBoxLabelAuthors.innerHTML = _nlsResources.authors;
-		this.feedEntryCheckBoxLabelContributors.innerHTML = _nlsResources.contributors;
-		this.feedEntryCheckBoxLabelId.innerHTML = _nlsResources.id;
-		this.close.innerHTML = _nlsResources.close;
-		this.feedEntryCheckBoxLabelUpdated.innerHTML = _nlsResources.updated;
-		this.feedEntryCheckBoxLabelSummary.innerHTML = _nlsResources.summary;
-		this.feedEntryCheckBoxLabelContent.innerHTML = _nlsResources.content;
+		domAttr.set(this.displayOptions, "textContent", _nlsResources.displayOptions);
+		domAttr.set(this.feedEntryCheckBoxLabelTitle, "textContent", _nlsResources.title);
+		domAttr.set(this.feedEntryCheckBoxLabelAuthors, "textContent", _nlsResources.authors);
+		domAttr.set(this.feedEntryCheckBoxLabelContributors, "textContent", _nlsResources.contributors);
+		domAttr.set(this.feedEntryCheckBoxLabelId, "textContent", _nlsResources.id);
+		domAttr.set(this.close, "textContent", _nlsResources.close);
+		domAttr.set(this.feedEntryCheckBoxLabelUpdated, "textContent", _nlsResources.updated);
+		domAttr.set(this.feedEntryCheckBoxLabelSummary, "textContent", _nlsResources.summary);
+		domAttr.set(this.feedEntryCheckBoxLabelContent, "textContent", _nlsResources.content);
 	},
 
 	startup: function(){
@@ -216,9 +223,8 @@ var FeedEntryViewer = declare("dojox.atom.widget.FeedEntryViewer", [_Widget, _Te
 		// entry:
 		//		The Feed Entry to work with.
 		if(entry.title && entry.title.value && entry.title.value !== null){
-			if(entry.title.type == "text"){
-				var titleNode = document.createTextNode(entry.title.value);
-				titleAnchorNode.appendChild(titleNode);
+			if(!isHtmlContent(entry.title)){
+				domAttr.set(titleAnchorNode, "textContent", entry.title.value);
 			}else{
 				var titleViewNode = document.createElement("span");
 				var titleView = new ContentPane({refreshOnShow: true, executeScripts: false}, titleViewNode);
@@ -258,15 +264,16 @@ var FeedEntryViewer = declare("dojox.atom.widget.FeedEntryViewer", [_Widget, _Te
 		//		Boolean to indicate if the display should be in edit mode or not.
 		// entry:
 		//		The Feed Entry to work with.
-		authorsAnchorNode.innerHTML = "";
+		domConstruct.empty(authorsAnchorNode);
 		if(entry.authors && entry.authors.length > 0){
 			for(var i in entry.authors){
 				if(entry.authors[i].name){
 					var anchor = authorsAnchorNode;
-					if(entry.authors[i].uri){
+					var uri = sanitizeHref(entry.authors[i].uri);
+					if(uri){
 						var link = document.createElement("a");
 						anchor.appendChild(link);
-						link.href = entry.authors[i].uri;
+						link.href = uri;
 						anchor = link;
 					}
 					var name = entry.authors[i].name;
@@ -429,6 +436,11 @@ var FeedEntryViewer = declare("dojox.atom.widget.FeedEntryViewer", [_Widget, _Te
 		// entry:
 		//		The Feed Entry to work with.
 		if(entry.summary && entry.summary.value && entry.summary.value !== null){
+			if(!isHtmlContent(entry.summary)){
+				domAttr.set(summaryAnchorNode, "textContent", entry.summary.value);
+				this.setFieldValidity("summary", true);
+				return;
+			}
 			var summaryViewNode = document.createElement("span");
 			var summaryView = new ContentPane({refreshOnShow: true, executeScripts: false}, summaryViewNode);
 			summaryView.attr('content', entry.summary.value);
@@ -467,6 +479,11 @@ var FeedEntryViewer = declare("dojox.atom.widget.FeedEntryViewer", [_Widget, _Te
 		// entry:
 		//		The Feed Entry to work with.
 		if(entry.content && entry.content.value && entry.content.value !== null){
+			if(!isHtmlContent(entry.content)){
+				domAttr.set(contentAnchorNode, "textContent", entry.content.value);
+				this.setFieldValidity("content", true);
+				return;
+			}
 			var contentViewNode = document.createElement("span");
 			var contentView = new ContentPane({refreshOnShow: true, executeScripts: false},contentViewNode);
 			contentView.attr('content', entry.content.value);

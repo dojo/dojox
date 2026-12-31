@@ -69,7 +69,7 @@ dojo.declare("dojox.widget.Loader", [dijit._Widget,dijit._Templated], {
 	_setMessage: function(/* String */ message){
 		// summary:
 		//		set's the message in the loader
-		this.loadMessageNode.innerHTML = message;
+		dojo.attr(this.loadMessageNode, "innerHTML", message);
 	},
 
 	_putLoader: function(/* Event */ e){

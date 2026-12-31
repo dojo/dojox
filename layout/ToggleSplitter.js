@@ -1,4 +1,4 @@
-define("dojox/layout/ToggleSplitter", ["dojo", "dijit", "dijit/layout/BorderContainer"], function(dojo, dijit) {
+define("dojox/layout/ToggleSplitter", ["dojo", "dijit", "dojo/dom-attr", "dijit/layout/BorderContainer"], function(dojo, dijit, domAttr) {
 
 dojo.experimental("dojox.layout.ToggleSplitter");
 
@@ -222,7 +222,7 @@ var ToggleSplitter = dojo.declare("dojox.layout.ToggleSplitter", dijit.layout._S
 	_setStateClass: function(){
 		// summary:
 		//		Apply the appropriate classes for the current open state
-		var arrow = "&#9652", region = this.region.toLowerCase(),
+		var arrow = "\u25B4", region = this.region.toLowerCase(),
 			baseClass = this.baseClass,
 			toggleNode = this.toggleNode,
 			on = this.state == "full" || this.state == "collapsed",
@@ -235,16 +235,16 @@ var ToggleSplitter = dojo.declare("dojox.layout.ToggleSplitter", dijit.layout._S
 
 		// For a11y
 		if(region == "top" && on || region == "bottom" && !on){
-			arrow = "&#9650";
+			arrow = "\u25B2";
 		}else if(region == "top" && !on || region == "bottom" && on){
-			arrow = "&#9660";
+			arrow = "\u25BC";
 		}else if(region == "right" && on || region == "left" && !on){
-			arrow = "&#9654";
+			arrow = "\u25B6";
 		}else if(region == "right" && !on || region == "left" && on){
-			arrow = "&#9664";
+			arrow = "\u25C0";
 		}
 
-		this.a11yText.innerHTML = arrow;
+		domAttr.set(this.a11yText, "textContent", arrow);
 	},
 
 	_setStateAttr: function(/*String*/ state){

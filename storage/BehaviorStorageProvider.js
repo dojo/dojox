@@ -84,7 +84,11 @@ dojo.declare(
 
 			key = this.getFullKey(key, namespace);
 
-			return dojo.fromJson(this.store.getAttribute(key));
+			try{
+				return JSON.parse(this.store.getAttribute(key));
+			}catch(e){
+				return null;
+			}
 		},
 
 		getKeys: function(/*string?*/ namespace){ /*Array*/

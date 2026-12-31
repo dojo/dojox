@@ -6,6 +6,7 @@ define([
 	"dojo/_base/event",
 	"dojo/_base/html",
 	"dojo/_base/sniff",
+	"dojo/dom-attr",
 	"dojo/keys",
 	"dojo/on",
 	"dojo/string",
@@ -35,7 +36,7 @@ define([
 	"dijit/form/RadioButton",
 	"dojox/html/ellipsis",
 	"../../../cells/dijit"
-], function(declare, array, connect, lang, event, html, has, keys, on, string, win, dateLocale, 
+], function(declare, array, connect, lang, event, html, has, domAttr, keys, on, string, win, dateLocale, 
 	FilterBuilder, Dialog, ComboBox, TextBox, NumberTextBox, DateTextBox, TimeTextBox, Button, 
 	AccordionContainer, ContentPane, _Widget, _TemplatedMixin, _WidgetsInTemplateMixin, dijitFocus,
 	metrics, dijitA11y, defPaneTemplate, criteriaTemplate, boolValueTemplate){
@@ -94,15 +95,6 @@ var FilterAccordionContainer = declare("dojox.grid.enhanced.plugins.filter.Accor
 			return;
 		}
 		this.inherited(arguments);
-		if(parseInt(has('ie'), 10) == 7){
-			//IE7 will fire a lot of "onresize" event during initialization.
-			array.some(this._connects, function(cnnt){
-				if((cnnt[0] || {})[1] == "onresize"){
-					this.disconnect(cnnt);
-					return true;
-				}
-			}, this);
-		}
 		array.forEach(this.getChildren(), function(child){
 			this._modifyChild(child, true);
 		}, this);
@@ -199,7 +191,6 @@ var FilterAccordionContainer = declare("dojox.grid.enhanced.plugins.filter.Accor
 	},
 	_setupTitleDom: function(child){
 		var w = html.contentBox(child._buttonWidget.titleNode).w;
-		if(has('ie') < 8){ w -= 8; }
 		html.style(child._buttonWidget.titleTextNode, "width", w + "px");
 	}
 });
@@ -352,7 +343,7 @@ var CriteriaBox = declare("dojox.grid.enhanced.plugins.filter.CriteriaBox",[_Wid
 	_showSelectOrLabel: function(sel, alt){
 		var options = sel.getOptions();
 		if(options.length == 1){
-			alt.innerHTML = options[0].label;
+			domAttr.set(alt, "textContent", options[0].label);
 			html.style(sel.domNode, "display", "none");
 			html.style(alt, "display", "");
 		}else{
@@ -533,11 +524,11 @@ var CriteriaBox = declare("dojox.grid.enhanced.plugins.filter.CriteriaBox",[_Wid
 				"&nbsp;<span class='dojoxGridRuleTitleCondition'>",
 				condition,
 				"</span>&nbsp;",
-				value
+				(value === null || typeof value == "undefined") ? "" : string.escape(String(value))
 			);
 			node.title = [column, " ", condition, " ", value].join('');
 		}
-		node.innerHTML = title.join('');
+		domAttr.set(node, "innerHTML", title.join(''));
 		if(has('mozilla')){
 			var tt = html.create("div", {
 				"style": "width: 100%; height: 100%; position: absolute; top: 0; left: 0; z-index: 9999;"
@@ -945,14 +936,7 @@ var FilterDefDialog = declare("dojox.grid.enhanced.plugins.filter.FilterDefDialo
 		//Asign an impossibly large scrollTop to scroll the criteria pane to the bottom.
 		this.filterDefPane.criteriaPane.scrollTop = 1000000;
 		if(cbs.length === 4){
-			if(has('ie') <= 6 && !this.__alreadyResizedForIE6){
-				var size = html.position(cc.domNode);
-				size.w -= metrics.getScrollbar().w;
-				cc.resize(size);
-				this.__alreadyResizedForIE6 = true;
-			}else{
-				cc.resize();
-			}
+			cc.resize();
 		}
 	},
 	removeCriteriaBoxes: function(/* int|CriteriaBox|int[] */cnt,/* bool? */isIdx){

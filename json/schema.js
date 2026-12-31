@@ -81,7 +81,7 @@ dojox.json.schema._validate = function(/*Any*/instance,/*Object*/schema,/*Boolea
 				if(typeof type == 'string' && type != 'any' &&
 						(type == 'null' ? value !== null : typeof value != type) &&
 						!(value instanceof Array && type == 'array') &&
-						!(type == 'integer' && value%1===0)){
+						!(type == 'integer' && typeof value == 'number' && value%1===0)){
 					return [{property:path,message:(typeof value) + " value found, but a " + type + " is required"}];
 				}
 				if(type instanceof Array){
@@ -175,6 +175,7 @@ dojox.json.schema._validate = function(/*Any*/instance,/*Object*/schema,/*Boolea
 		}
 		return null;
 	}
+	var hasOwn = Object.prototype.hasOwnProperty;
 	// validate an object against a schema
 	function checkObj(instance,objTypeDef,path,additionalProp){
 	
@@ -192,7 +193,7 @@ dojox.json.schema._validate = function(/*Any*/instance,/*Object*/schema,/*Boolea
 			}
 		}
 		for(i in instance){
-			if(instance.hasOwnProperty(i) && !(i.charAt(0) == '_' && i.charAt(1) == '_') && objTypeDef && !objTypeDef[i] && additionalProp===false){
+			if(hasOwn.call(instance, i) && !(i.charAt(0) == '_' && i.charAt(1) == '_') && objTypeDef && !(hasOwn.call(objTypeDef, i) && objTypeDef[i]) && additionalProp===false){
 				errors.push({property:path,message:(typeof value) + "The property " + i +
 						" is not defined in the schema and the schema does not allow additional properties"});
 			}
@@ -201,7 +202,7 @@ dojox.json.schema._validate = function(/*Any*/instance,/*Object*/schema,/*Boolea
 				errors.push({property:path,message:"the presence of the property " + i + " requires that " + requires + " also be present"});
 			}
 			value = instance[i];
-			if(objTypeDef && typeof objTypeDef == 'object' && !(i in objTypeDef)){
+			if(objTypeDef && typeof objTypeDef == 'object' && !hasOwn.call(objTypeDef, i)){
 				checkProp(value,additionalProp,path,i);
 			}
 			if(!_changing && value && value.$schema){

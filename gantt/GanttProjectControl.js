@@ -40,7 +40,7 @@ define([
 				var countChar = Math.round(width / (this.projectNameItem.offsetWidth / this.projectNameItem.firstChild.length));
 				var pName = this.project.name.substring(0, this.projectNameItem.firstChild.length - countChar - 3);
 				pName += "...";
-				this.projectNameItem.innerHTML = pName;
+				domAttr.set(this.projectNameItem, "textContent", pName);
 			}
 		},
 		refreshProjectItem: function(projectItem){
@@ -230,13 +230,13 @@ define([
 		shiftDescrProject: function(){
 			var posX = (parseInt(this.projectItem[0].style.left) + this.duration * this.ganttChart.pixelsPerWorkHour + 10);
 			this.descrProject.style.left = posX + "px";
-			this.descrProject.innerHTML = this.getDescStr();
+			domAttr.set(this.descrProject, "textContent", this.getDescStr());
 		},
 		showDescrProject: function(){
 			var posX = (parseInt(this.projectItem[0].style.left) + this.duration * this.ganttChart.pixelsPerWorkHour + 10);
 			this.descrProject.style.left = posX + "px";
 			this.descrProject.style.visibility = 'visible';
-			this.descrProject.innerHTML = this.getDescStr();
+			domAttr.set(this.descrProject, "textContent", this.getDescStr());
 		},
 		hideDescrProject: function(){
 			this.descrProject.style.visibility = 'hidden';
@@ -247,7 +247,7 @@ define([
 		createDescrProject: function(){
 			var posX = (this.posX + this.duration * this.ganttChart.pixelsPerWorkHour + 10);
 			var divDesc = domConstruct.create("div", {
-				innerHTML: this.getDescStr(),
+				textContent: this.getDescStr(),
 				className: "ganttDescProject"
 			});
 			domStyle.set(divDesc, {
@@ -345,9 +345,9 @@ define([
 		createProjectNameItem: function(){
 			var divName = domConstruct.create("div", {
 				className: "ganttProjectNameItem",
-				innerHTML: this.project.name,
 				title: this.project.name
 			});
+			domAttr.set(divName, "textContent", this.project.name);
 			domStyle.set(divName, {
 				left: "5px",
 				top: this.posY + "px"
@@ -443,11 +443,11 @@ define([
 		setName: function(name){
 			if(name){
 				this.project.name = name;
-				this.projectNameItem.innerHTML = name;
+				domAttr.set(this.projectNameItem, "textContent", name);
 				this.projectNameItem.title = name;
 				this.checkWidthProjectNameItem();
 			
-				this.descrProject.innerHTML = this.getDescStr();
+				domAttr.set(this.descrProject, "textContent", this.getDescStr());
 				this.adjustPanelTime();
 			}
 		},
@@ -536,7 +536,7 @@ define([
 				}
 			}
 			this.percentage = percentage;
-			this.descrProject.innerHTML = this.getDescStr();
+			domAttr.set(this.descrProject, "textContent", this.getDescStr());
 			return true;
 		},
 		deleteChildTask: function(task){

@@ -369,7 +369,7 @@ define([
 
 			if(arguments.length == 2 && value !== undefined){
 				// setter
-				elem.innerHTML = value;
+				domAttr.set(elem, "innerHTML", value);
 				return this;	// self
 			}
 			// getter

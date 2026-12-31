@@ -179,7 +179,7 @@ define(["dojo/_base/lang", "dojo/_base/declare", "dojo/_base/connect", "dojo/_ba
 					return g._base._getTextBox(label, {
 						font: font
 					}).w;
-				}, this), "Math.max(a, b)") / 2;
+				}, this), function(a, b){ return Math.max(a, b); }) / 2;
 				r = Math.min(rx - 2 * shift, ry - asize) + lboffset;
 				labelR = r - lboffset;
 			}

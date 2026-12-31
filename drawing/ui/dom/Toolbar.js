@@ -1,4 +1,4 @@
-define(["dojo", "../../util/common"], function(dojo, commonUtil){
+define(["dojo", "dojo/dom-construct", "../../util/common", "dojo/has"], function(dojo, domConstruct, commonUtil, has){
 dojo.deprecated("dojox.drawing.ui.dom.Toolbar", "It may not even make it to the 1.4 release.", 1.4);
 
 return dojo.declare("dojox.drawing.ui.dom.Toolbar", [], {
@@ -101,7 +101,7 @@ return dojo.declare("dojox.drawing.ui.dom.Toolbar", [], {
 			// node: HTMLNode
 			//		The button node.
 
-			node.innerHTML = "";
+			domConstruct.empty(node);
 			var type = dojo.attr(node, "tool");
 			this.toolNodes[type] = node;
 			dojo.attr(node, "tabIndex", 1);
@@ -158,10 +158,10 @@ return dojo.declare("dojox.drawing.ui.dom.Toolbar", [], {
 					var p = {name:plugin, options:{}},
 						opt = dojo.attr(node, "options");
 					if(opt){
-						p.options = eval("("+opt+")");
+						p.options = has("csp-restrictions") ? dojo.fromJson(opt) : eval("("+opt+")");
 					}
 					p.options.node = node;
-					node.innerHTML = "";
+					domConstruct.empty(node);
 					this.drawing.addPlugin(p);
 					this.createIcon(node, dojo.getObject(dojo.attr(node, "plugin")));
 				}

@@ -126,10 +126,6 @@ define([
 			//		underlay.  we don't do image handles (done in css), just the 'core'
 			//		of this widget: the underlay.
 			this.inherited(arguments);
-			if(has("ie") < 7){
-				this.colorUnderlay.style.filter = "progid:DXImageTransform.Microsoft.AlphaImageLoader(src='"+this._underlay+"', sizingMethod='scale')";
-				this.colorUnderlay.src = this._blankGif.toString();
-			}
 			// hide toggle-able nodes:
 			if(!this.showRgb){ this.rgbNode.style.visibility = "hidden"; }
 			if(!this.showHsv){ this.hsvNode.style.visibility = "hidden"; }

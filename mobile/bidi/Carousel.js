@@ -1,8 +1,9 @@
 define([
 	"dojo/_base/declare",
 	"./common",
+	"dojo/dom-attr",
 	"dojo/dom-style"
-], function(declare,common, domStyle){
+], function(declare,common, domAttr, domStyle){
 
 	// module:
 	//		dojox/mobile/bidi/Carousel
@@ -33,18 +34,18 @@ define([
 			} 
 		},
 		_setTitleAttr: function(title){
-			this.titleNode.innerHTML = this._cv ? this._cv(title) : title;
+			domAttr.set(this.titleNode, "innerHTML", this._cv ? this._cv(title) : title);
 			this._set("title", title);
 			if(this.textDir){
-				this.titleNode.innerHTML = common.enforceTextDirWithUcc(this.titleNode.innerHTML, this.textDir);
+				domAttr.set(this.titleNode, "innerHTML", common.enforceTextDirWithUcc(this.titleNode.innerHTML, this.textDir));
 				this.titleNode.style.textAlign = (this.dir.toLowerCase() === "rtl") ? "right" : "left";
 			}
 		},
 		_setTextDirAttr: function(textDir){
 			if(textDir && this.textDir !== textDir){
 				this.textDir = textDir;
-				this.titleNode.innerHTML = common.removeUCCFromText(this.titleNode.innerHTML);
-				this.titleNode.innerHTML = common.enforceTextDirWithUcc(this.titleNode.innerHTML, this.textDir);
+				domAttr.set(this.titleNode, "innerHTML", common.removeUCCFromText(this.titleNode.innerHTML));
+				domAttr.set(this.titleNode, "innerHTML", common.enforceTextDirWithUcc(this.titleNode.innerHTML, this.textDir));
 				if(this.items.length > 0)
 					this.onComplete(this.items);
 				} 

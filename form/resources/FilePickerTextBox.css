@@ -38,7 +38,6 @@
 }
 .tundra .dojoxFilePickerTextBox {
 	background:#fff url("../../../dijit/themes/tundra/images/validationInputBg.png") repeat-x top left;
-	#background:#fff url('../../../dijit/themes/tundra/images/validationInputBg.gif') repeat-x top left;
 	border:1px solid #b3b3b3;
 	line-height: normal;
 }
@@ -101,15 +100,9 @@
 	background-color:#f9f7ba;
 	background-image:none;
 }
-.dj_ie6 .tundra .dojoxFilePickerTextBoxError INPUT {
-	background-color:#f9f7ba !important;
-}
 .tundra .dojoxFilePickerTextBoxErrorFocused {
 	background-color:#f9f999;
 	background-image:none;
-}
-.dj_ie6 .tundra .dojoxFilePickerTextBoxErrorFocused INPUT {
-	background-color:#f9f999 !important;
 }
 
 /* nihilo theme */
@@ -122,7 +115,6 @@
 }
 .nihilo .dojoxFilePickerTextBox {
 	background:#fff url("../../../dijit/themes/nihilo/images/validationInputBg.png") repeat-x top left;
-	#background:#fff url('../../../dijit/themes/nihilo/images/validationInputBg.gif') repeat-x top left;
 	border:1px solid #d3d3d3;
 	line-height: normal;
 }
@@ -178,16 +170,10 @@
 	background-color:#f9f7ba;
 	background-image:none;
 }
-.dj_ie6 .nihilo .dojoxFilePickerTextBoxError INPUT {
-	background-color:#f9f7ba !important;
-}
 
 .nihilo .dojoxFilePickerTextBoxErrorFocused {
 	background-color:#ff6;
 	background-image:none;
-}
-.dj_ie6 .nihilo .dojoxFilePickerTextBoxErrorFocused INPUT {
-	background-color:#ff6 !important;
 }
 
 /* soria theme */
@@ -200,7 +186,6 @@
 }
 .soria .dojoxFilePickerTextBox {
 	background:#fff url("../../../dijit/themes/soria/images/validationInputBg.png") repeat-x top left;
-	#background:#fff url('../../../dijit/themes/soria/images/validationInputBg.gif') repeat-x top left;
 	border:1px solid #8ba0bd;
 	line-height: normal;
 }
@@ -259,14 +244,8 @@
 	background-color:#f9f7ba;
 	background-image:none;
 }
-.dj_ie6 .soria .dojoxFilePickerTextBoxError INPUT {
-	background-color:#f9f7ba !important;
-}
 
 .soria .dojoxFilePickerTextBoxErrorFocused {
 	background-color:#ff6;
 	background-image:none;
-}
-.dj_ie6 .soria .dojoxFilePickerTextBoxErrorFocused INPUT {
-	background-color:#ff6 !important;
 }

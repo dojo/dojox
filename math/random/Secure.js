@@ -10,7 +10,8 @@ define(["dojo"], function(dojo) {
 dojo.declare("dojox.math.random.Secure", null, {
 	// summary:
 	//		Super simple implementation of a random number generator,
-	//		which relies on Math.random().
+	//		which is seeded from crypto.getRandomValues() when available,
+	//		and from Math.random() otherwise.
 
 	constructor: function(prng, noEvents){
 		// summary:
@@ -27,10 +28,20 @@ dojo.declare("dojox.math.random.Secure", null, {
 		// Initialize the pool with junk if needed.
 		var p = this.pool = new Array(prng.size);
 		this.pptr = 0;
-		for(var i = 0, len = prng.size; i < len;) {  // extract some randomness from Math.random()
-			var t = Math.floor(65536 * Math.random());
-			p[i++] = t >>> 8;
-			p[i++] = t & 255;
+		var c = typeof window != "undefined" && (window.crypto || window.msCrypto);
+		if(c && typeof c.getRandomValues == "function"){
+			// seed from the platform CSPRNG
+			var buf = new Uint8Array(prng.size);
+			c.getRandomValues(buf);
+			for(var i = 0, len = prng.size; i < len; ++i){
+				p[i] = buf[i];
+			}
+		}else{
+			for(var i = 0, len = prng.size; i < len;) {  // extract some randomness from Math.random()
+				var t = Math.floor(65536 * Math.random());
+				p[i++] = t >>> 8;
+				p[i++] = t & 255;
+			}
 		}
 		this.seedTime();
 

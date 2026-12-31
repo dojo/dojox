@@ -3,6 +3,7 @@ define([
 	"dojo/sniff",
 	"require",
 	"./accordion/module",
+	"./applist/module",
 	"./badge/module",
 	"./bidi/module",
 	"./button/module",
@@ -21,6 +22,7 @@ define([
 	"./heading/module",
 	"./iconcontainer/module",
 	"./iconmenu/module",
+	"./imagethumbview/module",
 	"./listitem/module",
 	"./longlistmixin/module",
 	"./opener/module",
@@ -50,6 +52,7 @@ define([
 	try{
 		doh.registerUrl("dojox.mobile.tests.doh.URLProperty", require.toUrl("./TestURLProp.html"),999999);
 		doh.registerUrl("dojox.mobile.tests.doh.URLProperty", require.toUrl("./TestURLProp2.html"),999999);
+		doh.registerUrl("dojox.mobile.tests.doh.trustedTypes", require.toUrl("./trustedTypes.html"),999999);
 	}catch(e){
 		doh.debug(e);
 	}

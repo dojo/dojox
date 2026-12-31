@@ -5,8 +5,10 @@ define([
 	"dojo/_base/declare",
 	"dijit/_Container",
 	"dijit/_WidgetBase",
-	"./Templated"
-], function(require, array, lang, declare, _Container, _WidgetBase, Templated){
+	"./Templated",
+	"dojo/has",
+	"dojo/has!csp-restrictions?./_parseProps"
+], function(require, array, lang, declare, _Container, _WidgetBase, Templated, has, parseProps){
 	var childTypeAttr = "data-mvc-child-type",
 	 childMixinsAttr = "data-mvc-child-mixins",
 	 childParamsAttr = "data-mvc-child-props",
@@ -14,7 +16,7 @@ define([
 	 undef;
 
 	function evalParams(params){
-		return eval("({" + params + "})");
+		return has("csp-restrictions") && parseProps ? parseProps(params, this) : eval("({" + params + "})");
 	}
 
 	function unwatchElements(/*dojox/mvc/WidgetList*/ w){

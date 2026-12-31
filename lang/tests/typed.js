@@ -51,6 +51,21 @@ dojo.require("dojox.lang.typed");
 		throw new Error("No exception was thrown where an exception was required");
 	}
 	tests.register("dojox.lang.tests.typed", [
+		function typedClosedClass(){
+			// the internal __props__ property must not count as an additional property
+			dojox.lang.typed(
+				dojo.declare("dojox.lang.tests.ClosedTypedClass", null, {
+					constructor: function(){
+						this.foo = "bar";
+					}
+			}));
+			var ClosedTypedClass = dojox.lang.tests.ClosedTypedClass;
+			ClosedTypedClass.properties = {
+				foo:{type:"string"}
+			};
+			ClosedTypedClass.additionalProperties = false;
+			new ClosedTypedClass();
+		},
 		function typedConstructor(){
 			mustThrow(function(){
 				typedInstance = new TypedClass();

@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="utf-8">
+	<!-- The page enforces Trusted Types. dojox-test is the policy that dojoConfig gives to Dojo; its
+		createHTML() records what it gets. The default policy is there for the loader and the test harness:
+		its createScript() lets them evaluate code (several of these widgets are not AMD modules, so the page
+		isn't async), and its createHTML() records every string that reaches an HTML sink without going
+		through dojox-test, then blocks it. -->
+	<meta http-equiv="Content-Security-Policy" content="require-trusted-types-for 'script'; trusted-types dojox-test default">
+	<title>dojox/widget on a page that enforces Trusted Types</title>
+	<script>
+		var trustedTypesViolations = [],
+			policyInput = [];
+		var dojoConfig = {
+			async: false,
+			isDebug: true,
+			locale: "en-us"
+		};
+		if(typeof trustedTypes !== "undefined"){
+			trustedTypes.createPolicy("default", {
+				createHTML: function(html, type, sink){
+					trustedTypesViolations.push(sink + ": " + html);
+					return null;
+				},
+				createScriptURL: function(url, type, sink){
+					trustedTypesViolations.push(sink + ": " + url);
+					return null;
+				},
+				createScript: function(script){
+					return script;
+				}
+			});
+			dojoConfig.trustedTypesPolicy = trustedTypes.createPolicy("dojox-test", {
+				createHTML: function(html){
+					policyInput.push(html);
+					return html;
+				},
+				createScriptURL: function(url){
+					return url;
+				}
+			});
+		}
+	</script>
+	<script src="../../../dojo/dojo.js"></script>
+	<script>
+		require([
+			"doh/runner",
+			"dojo/dom-construct",
+			"dojo/data/ItemFileReadStore",
+			"dojox/widget/Calendar",
+			"dojox/widget/MonthlyCalendar",
+			"dojox/widget/MultiSelectCalendar",
+			"dojox/widget/Pager",
+			"dojox/widget/Roller",
+			"dojox/widget/Rotator",
+			"dojox/widget/rotator/Controller",
+			"dojox/widget/Standby",
+			"dojox/widget/Toaster",
+			"dojox/widget/DataPresentation",
+			"dojox/widget/DocTester",
+			"dojox/widget/FeedPortlet",
+			"dojox/widget/Loader",
+			"dojox/widget/RollingList",
+			"dojo/domReady!"
+		], function(doh, domConstruct, ItemFileReadStore, Calendar, MonthlyCalendar, MultiSelectCalendar, Pager,
+					Roller, Rotator, Controller, Standby, Toaster){
+
+			function place(html){
+				return domConstruct.create("div", html ? { innerHTML: html } : null, document.body);
+			}
+
+			// Runs create(), then checks that it didn't throw, that no HTML string reached a sink without
+			// going through the configured policy, that the policy got each of the expected strings, and that it
+			// got none of the strings in text, which are set with textContent.
+			function check(create, expectedPolicyInput, text){
+				var violations = trustedTypesViolations.length;
+				policyInput = [];
+				create();
+				doh.is([], trustedTypesViolations.slice(violations), "HTML written without the policy");
+				for(var i = 0; i < (expectedPolicyInput || []).length; i++){
+					doh.t(policyInput.indexOf(expectedPolicyInput[i]) >= 0,
+						"policy got " + expectedPolicyInput[i] + " (got: " + policyInput.join(" | ") + ")");
+				}
+				for(i = 0; i < (text || []).length; i++){
+					doh.t(policyInput.indexOf(text[i]) < 0, "policy got the text " + text[i]);
+				}
+			}
+
+			if(typeof trustedTypes === "undefined"){
+				doh.register("trustedTypes", [
+					function skipped(){
+						console.log("Trusted Types not supported by this browser; tests skipped");
+					}
+				]);
+				doh.run();
+				return;
+			}
+
+			doh.register("widgets", [
+				function calendar(){
+					var c;
+					check(function(){
+						c = new Calendar({ value: new Date(2026, 1, 3) }, place());
+						c.startup();
+					});
+					doh.is(0, c.footer.innerHTML.indexOf("Today: "));
+					doh.t(policyInput.indexOf(c.footer.innerHTML) < 0, "policy got the footer");
+					c.destroyRecursive();
+				},
+
+				function monthlyCalendar(){
+					var c;
+					check(function(){
+						c = new MonthlyCalendar({ value: new Date(2026, 1, 3) }, place());
+						c.startup();
+						c.set("value", new Date(2027, 1, 3));
+					}, [], ["2026", "2027"]);
+					var view = c.getChildren()[0];
+					doh.is("2027", view.header.innerHTML);
+					doh.is(2027, view.displayedYear);
+					c.destroyRecursive();
+				},
+
+				function multiSelectCalendar(){
+					var c;
+					check(function(){
+						c = new MultiSelectCalendar({ value: ["2026-02-03"] }, place());
+						c.startup();
+						c.set("currentFocus", new Date(2026, 1, 3));
+					});
+					var label = c.monthDropDownButton.containerNode,
+						months = c.monthDropDownButton.dropDown.domNode;
+					doh.is("February", label.lastChild.innerHTML);
+					doh.is(12, months.childNodes.length);
+					doh.t(/>February<\/div>$/.test(policyInput[policyInput.length - 1]), "policy got the month");
+					doh.t(policyInput.indexOf(months.innerHTML.replace(/"/g, "'")) >= 0, "policy got the list of months");
+					c.destroyRecursive();
+				},
+
+				function pager(){
+					var p, node = place();
+					node.style.cssText = "width: 400px; height: 200px";
+					check(function(){
+						p = new Pager({ itemsPage: 1, store: new ItemFileReadStore({ data: { items: [
+							{ content: "<b>one</b>" },
+							{ content: "<i>two</i>" }
+						] } }) }, node);
+						p.startup();
+					}, ["<b>one</b>", "<i>two</i>"]);
+					doh.is("one", dojo.query(".pagerItem > b", p.domNode)[0].innerHTML);
+					// not destroyed: Pager uses its nodes again when its icons are loaded
+				},
+
+				function roller(){
+					var r;
+					check(function(){
+						r = new Roller({ autoStart: false, items: ["<b>one</b>", "<i>two</i>"] }, place());
+						r.startup();
+						r._setIndex(1);
+					}, ["<i>two</i>"]);
+					doh.is("<i>two</i>", r._roller.innerHTML);
+					r.destroy();
+				},
+
+				{
+					name: "rotatorController",
+					timeout: 5000,
+					runTest: function(){
+						var d = new doh.Deferred(), start = trustedTypesViolations.length, r, c;
+						check(function(){
+							r = new Rotator({}, place("<div>one</div><div>two</div>"));
+							c = new Controller({ rotator: r, commands: "prev,play/pause,info,next,#,titles" }, place());
+						}, ["<span>1 / 2</span>"]);
+						r.next().then(d.getTestCallback(function(){
+							doh.is([], trustedTypesViolations.slice(start), "HTML written without the policy");
+							doh.is("<span>2 / 2</span>", c._info.innerHTML);
+							doh.t(policyInput.indexOf("<span>2 / 2</span>") >= 0, "policy got the new info");
+							c.destroy();
+							r.destroy();
+						}));
+						return d;
+					}
+				},
+
+				function standby(){
+					var s;
+					check(function(){
+						s = new Standby({ target: place("target"), text: "<b>wait</b>", centerIndicator: "text" });
+						document.body.appendChild(s.domNode);
+					}, ["<b>wait</b>"]);
+					check(function(){
+						s.startup();
+					}, ["<b>wait</b>"]);
+					check(function(){
+						s.set("text", "<i>wait</i>");
+					}, ["<i>wait</i>"]);
+					doh.is("<i>wait</i>", s._textNode.innerHTML);
+					s.destroy();
+				},
+
+				{
+					name: "toaster",
+					timeout: 5000,
+					runTest: function(){
+						var d = new doh.Deferred(), t;
+						check(function(){
+							t = new Toaster({ duration: 0, slideDuration: 10 }, place());
+							t.setContent("<b>one</b>");
+						}, ["<b>one</b>"]);
+						// a message that comes while another one is shown is added to it
+						setTimeout(d.getTestCallback(function(){
+							doh.t(t.isVisible, "visible");
+							check(function(){
+								t.setContent("<i>two</i>");
+							}, ["<b>one</b><hr><i>two</i>"]);
+							doh.is("<b>one</b><hr><i>two</i>", t.contentNode.innerHTML);
+							t.destroy();
+						}), 500);
+						return d;
+					}
+				},
+
+				function dataPresentation(){
+					var footer = place(), p;
+					check(function(){
+						p = new dojox.widget.DataPresentation(place(), {
+							type: "title",
+							footerNode: footer,
+							series: [],
+							data: { title: "<b>title</b>", footer: "<i>footer</i>" }
+						});
+					}, ["<b>title</b>", "<i>footer</i>"]);
+					doh.is("<b>title</b>", p.titleNode.innerHTML);
+					doh.is("<i>footer</i>", footer.innerHTML);
+					check(function(){
+						p.destroy();
+					});
+					doh.is("", p.titleNode.innerHTML);
+					doh.is("", footer.innerHTML);
+				},
+
+				function dataPresentationChart(){
+					// dojox/charting and dojox/gfx assign HTML too, for example for the labels of the axes and when
+					// a chart is destroyed, so this chart has no series and is not destroyed
+					var node = place("<b>old</b>"), p;
+					check(function(){
+						p = new dojox.widget.DataPresentation(node, {
+							type: "chart",
+							chartType: "Lines",
+							series: [{ datapoints: "range", name: "Month", chart: false }],
+							data: { range: ["Jan", "Feb"] }
+						});
+					});
+					doh.is(0, node.getElementsByTagName("b").length);
+				},
+
+				function dataPresentationDestroy(){
+					// without data only the nodes are stored
+					var nodes = {}, p;
+					dojo.forEach(["chartNode", "legendNode", "gridNode"], function(name){
+						nodes[name] = place("<b>" + name + "</b>");
+					});
+					p = new dojox.widget.DataPresentation(place(), dojo.mixin({ type: "title" }, nodes));
+					check(function(){
+						p.destroy();
+					});
+					for(var name in nodes){
+						doh.is("", nodes[name].innerHTML, name);
+					}
+				},
+
+				function docTester(){
+					var t;
+					check(function(){
+						t = new dojox.widget.DocTester({}, place("\n&gt;&gt;&gt; 1+1\n2\n\n&gt;&gt;&gt; '&lt;b&gt;'\n'c'\n\n&gt;&gt;&gt; undefined\n4\n"));
+						t.startup();
+					}, [], ["3"]);
+					doh.is(3, t.containerNode.getElementsByTagName("pre").length);
+					doh.is("3", t.numTestsNode.innerHTML);
+					check(function(){
+						t.runTests();
+					}, [], ["1", "2", "\"<b>\"", "undefined"]);
+					doh.is("1", t.numTestsOkNode.innerHTML);
+					doh.is("2", t.numTestsNokNode.innerHTML);
+					doh.is("\"&lt;b&gt;\"", dojo.query(".testNum1 .result", t.domNode)[0].innerHTML);
+					doh.is("undefined", dojo.query(".testNum2 .result", t.domNode)[0].innerHTML);
+					check(function(){
+						t.reset();
+					}, [], ["0"]);
+					doh.is("0", t.numTestsOkNode.innerHTML);
+					doh.is("0", t.numTestsNokNode.innerHTML);
+					t.destroyRecursive();
+				},
+
+				function feedPortletError(){
+					var p;
+					check(function(){
+						p = new dojox.widget.FeedPortlet({ title: "feed" }, place());
+						p.onFeedError();
+					}, [], ["Error accessing the feed."]);
+					doh.is("Error accessing the feed.", p.containerNode.innerHTML);
+					p.destroyRecursive();
+				},
+
+				function feedPortletSettings(){
+					var s;
+					check(function(){
+						s = new dojox.widget.PortletFeedSettings({}, place());
+					}, [], ["Choose Url: "]);
+					doh.is("Choose Url: ", s.domNode.getElementsByTagName("span")[0].innerHTML);
+					s.destroyRecursive();
+
+					// the URL of the portlet is added to a list that doesn't have it
+					var url = "http://localhost/feed?a=1&copy=2",
+						p = new dojox.widget.FeedPortlet({ title: "feed", url: url }, place()),
+						select = domConstruct.create("select", null, document.body);
+					domConstruct.create("option", { value: "other", textContent: "other" }, select);
+					check(function(){
+						s = new dojox.widget.PortletFeedSettings({ portlet: p }, select);
+						s.startup();
+					}, [], [url]);
+					doh.is(2, s.text.options.length);
+					doh.is(url, s.text.options[0].value);
+					doh.is(url, s.text.options[0].text);
+					s.destroyRecursive();
+					p.destroyRecursive();
+				},
+
+				function loader(){
+					var l;
+					check(function(){
+						l = new dojox.widget.Loader({ attachToPointer: false, loadMessage: "<b>loading</b>" }, place());
+						l.startup();
+					}, ["<b>loading</b>"]);
+					doh.is("<b>loading</b>", l.loadMessageNode.innerHTML);
+					l.destroy();
+				},
+
+				{
+					name: "rollingList",
+					timeout: 5000,
+					runTest: function(){
+						var d = new doh.Deferred(), start = trustedTypesViolations.length, l;
+						check(function(){
+							l = new dojox.widget.RollingList({
+								store: new ItemFileReadStore({ data: {
+									identifier: "id",
+									label: "name",
+									items: [{ id: "a", name: "alpha" }, { id: "b", name: "beta" }]
+								} })
+							}, place());
+							l.startup();
+						});
+						// the list still has timers running
+						setTimeout(d.getTestCallback(function(){
+							doh.is([], trustedTypesViolations.slice(start), "HTML written without the policy");
+							var panes = l.getChildren();
+							doh.is(1, panes.length);
+							doh.is(1, panes[0].containerNode.childNodes.length);
+							doh.is(2, panes[0]._menu.getChildren().length);
+							l.destroyRecursive();
+						}), 500);
+						return d;
+					}
+				}
+			]);
+
+			doh.register("nothing bypassed the policy", function noViolations(){
+				doh.is([], trustedTypesViolations);
+			});
+
+			doh.run();
+		});
+	</script>
+</head>
+<body class="claro">
+</body>
+</html>

@@ -1,0 +1,69 @@
+<!DOCTYPE HTML>
+<html>
+<head>
+<meta http-equiv="content-type" content="text/html; charset=utf-8"/>
+<title>ImageThumbView Tests</title>
+<script type="text/javascript" src="../../../../../dojo/dojo.js" data-dojo-config="async: false, isDebug: true"></script>
+<script type="text/javascript">
+	dojo.require("doh.runner");
+	dojo.require("dojox.mobile.app.ImageThumbView");
+
+	var PAYLOAD = '<img id="thumbInjected" src="x" onerror="window.thumbMarker=(window.thumbMarker||0)+1">';
+
+	function makeView(items, params){
+		var node = dojo.create("div", null, dojo.body());
+		var view = new dojox.mobile.app.ImageThumbView(params || {}, node);
+		view.set("items", items);
+		return view;
+	}
+
+	dojo.addOnLoad(function(){
+		doh.register("dojox.mobile.tests.doh.ImageThumbView", [
+			{
+				name: "url from item data cannot break out of the template",
+				timeout: 5000,
+				runTest: function(t){
+					window.thumbMarker = 0;
+					var d = new doh.Deferred();
+					var view = makeView([{url: 'a.png);"><span id="thumbBreak"></span>' + PAYLOAD + '<div x="'}]);
+					setTimeout(d.getTestCallback(function(){
+						t.f(!!dojo.byId("thumbInjected"), "injected img present");
+						t.f(!!dojo.byId("thumbBreak"), "injected span present");
+						t.is(0, window.thumbMarker, "onerror handler ran");
+						t.is(1, dojo.query(".mblThumbSrc", view.domNode).length);
+						t.is(1, dojo.query(".mblThumb", view.domNode).length);
+					}), 500);
+					return d;
+				}
+			},
+			{
+				name: "normal url is still used as the background image",
+				runTest: function(t){
+					var view = makeView([{url: "images/a.png?x=1&y=2"}]);
+					var bg = dojo.query(".mblThumbSrc", view.domNode)[0].style.backgroundImage;
+					t.t(/^url\(["']?.*images\/a\.png\?x=1&y=2["']?\)$/.test(bg), bg);
+				}
+			},
+			{
+				name: "label from item data is shown as text",
+				timeout: 5000,
+				runTest: function(t){
+					window.thumbMarker = 0;
+					var d = new doh.Deferred();
+					var view = makeView([{url: "images/a.png", label: PAYLOAD}], {labelParam: "label"});
+					setTimeout(d.getTestCallback(function(){
+						t.f(!!dojo.byId("thumbInjected"), "injected img present");
+						t.is(0, window.thumbMarker, "onerror handler ran");
+						t.is(PAYLOAD, dojo.query(".mblThumbLabel", view.domNode)[0].textContent);
+					}), 500);
+					return d;
+				}
+			}
+		]);
+		doh.run();
+	});
+</script>
+</head>
+<body>
+</body>
+</html>

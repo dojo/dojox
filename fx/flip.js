@@ -97,19 +97,6 @@ define([
 			axis = args.axis || "center",
 			depth = args.depth
 		;
-		// IE6 workaround: IE6 doesn't support transparent borders
-		var convertColor = function(color){
-			return ((new Color(color)).toHex() === "#000000") ? "#000001" : color;
-		};
-
-		if(has("ie") < 7){
-			endColor = convertColor(endColor);
-			lightColor = convertColor(lightColor);
-			darkColor = convertColor(darkColor);
-			bgColor = convertColor(bgColor);
-			transparentColor = "black";
-			helperNode.style.filter = "chroma(color='#000000')";
-		}
 
 		var init = (function(n){
 			return function(){

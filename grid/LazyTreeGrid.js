@@ -6,6 +6,7 @@ define([
 	"dojo/_base/array",
 	"dojo/query",
 	"dojo/parser",
+	"dojo/dom-attr",
 	"dojo/dom-construct",
 	"dojo/dom-class",
 	"dojo/dom-style",
@@ -24,10 +25,11 @@ define([
 	"./_FocusManager",
 	"./_EditManager",
 	"./DataSelection",
-	"./util"
-], function(dojo, declare, lang, event, array, query, parser, domConstruct,
+	"./util",
+	"dojo/string"
+], function(dojo, declare, lang, event, array, query, parser, domAttr, domConstruct,
 	domClass, domStyle, domGeometry, dom, keys, template, _widget, _templatedMixin,
-	TreeGrid, _Builder, _View, _Layout, TreeCell, _RowManager, _FocusManager, _EditManager, DataSelection, util){
+	TreeGrid, _Builder, _View, _Layout, TreeCell, _RowManager, _FocusManager, _EditManager, DataSelection, util, string){
 		
 var _LazyExpando = declare("dojox.grid._LazyExpando", [_widget, _templatedMixin], {
 	grid: null,
@@ -63,7 +65,7 @@ var _LazyExpando = declare("dojox.grid._LazyExpando", [_widget, _templatedMixin]
 		var g = this.grid, state;
 		if(item && g.treeModel.mayHaveChildren(item)){
 			state = g._treeCache.items[this.rowIdx].opened;
-			this.expandoInner.innerHTML = state ? "-" : "+";
+			domAttr.set(this.expandoInner, "textContent", state ? "-" : "+");
 			domClass.toggle(this.domNode, "dojoxGridExpandoOpened", state);
 			this.domNode.parentNode.setAttribute("aria-expanded", state);
 		}else{
@@ -247,7 +249,7 @@ var LazyTreeCell = lang.mixin(lang.clone(TreeCell), {
 		var result = "", ret = "", content;
 		if(this.isCollapsable && this.grid.store.isItem(item)){
 			ret = '<span ' + dojo._scopeName + 'Type="dojox.grid._LazyExpando" level="' + level + '" class="dojoxGridExpando"' +
-					' itemId="' + this.grid.store.getIdentity(item) + '" cellIdx="' + this.index + '"></span>';
+					' itemId="' + string.escape(String(this.grid.store.getIdentity(item))) + '" cellIdx="' + this.index + '"></span>';
 		}
 		content = this.formatIndexes(rowIndex, item, level);
 		result = ret !== "" ? '<div>' + ret + content + '</div>' : content;
@@ -256,6 +258,10 @@ var LazyTreeCell = lang.mixin(lang.clone(TreeCell), {
 	formatIndexes: function(rowIndex, item, level){
 		var info = this.grid.edit.info,
 			d = this.get ? this.get(rowIndex, item) : (this.value || this.defaultValue);
+		// Match cells/_base.js format() and cells/dijit.js _unescapeHTML().
+		if(d && d.replace && this.grid.escapeHTMLInData){
+			d = d.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+		}
 		if(this.editable && (this.alwaysEditing || (info.rowIndex === rowIndex && info.cell === this))){
 			return this.formatEditing(d, rowIndex);
 		}else{

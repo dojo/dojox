@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="utf-8">
+	<!-- The page enforces Trusted Types. dojox-test is the policy that dojoConfig gives to Dojo; its
+		createHTML() records what it gets. The default policy is there for the test harness: its
+		createScript() lets DOH evaluate code, and its createHTML() records every string that reaches an
+		HTML sink without going through dojox-test, then blocks it. -->
+	<meta http-equiv="Content-Security-Policy" content="require-trusted-types-for 'script'; trusted-types dojox-test default">
+	<title>dojox/image widgets on a page that enforces Trusted Types</title>
+	<script>
+		var trustedTypesViolations = [],
+			policyInput = [];
+		var dojoConfig = {
+			isDebug: true,
+			locale: "en-us"
+		};
+		if(typeof trustedTypes !== "undefined"){
+			trustedTypes.createPolicy("default", {
+				createHTML: function(html, type, sink){
+					trustedTypesViolations.push(sink + ": " + html);
+					return null;
+				},
+				createScriptURL: function(url, type, sink){
+					trustedTypesViolations.push(sink + ": " + url);
+					return null;
+				},
+				createScript: function(script){
+					return script;
+				}
+			});
+			dojoConfig.trustedTypesPolicy = trustedTypes.createPolicy("dojox-test", {
+				createHTML: function(html){
+					policyInput.push(html);
+					return html;
+				},
+				createScriptURL: function(url){
+					return url;
+				}
+			});
+		}
+	</script>
+	<script src="../../../dojo/dojo.js"></script>
+	<script>
+		dojo.require("doh.runner");
+		dojo.require("dojo.data.ItemFileReadStore");
+		dojo.require("dojox.image.Lightbox");
+		dojo.require("dojox.image.SlideShow");
+
+		dojo.addOnLoad(function(){
+
+			function place(){
+				return dojo.create("div", null, document.body);
+			}
+
+			// Runs create(), then checks that it didn't throw, that no HTML string reached a sink without
+			// going through the configured policy, that the policy got each of the expected strings, and that it
+			// got none of the strings in text, which are set with textContent.
+			function check(create, expectedPolicyInput, text){
+				var violations = trustedTypesViolations.length;
+				policyInput = [];
+				create();
+				doh.is([], trustedTypesViolations.slice(violations), "HTML written without the policy");
+				for(var i = 0; i < (expectedPolicyInput || []).length; i++){
+					doh.t(policyInput.indexOf(expectedPolicyInput[i]) >= 0,
+						"policy got " + expectedPolicyInput[i] + " (got: " + policyInput.join(" | ") + ")");
+				}
+				for(i = 0; i < (text || []).length; i++){
+					doh.t(policyInput.indexOf(text[i]) < 0, "policy got the text " + text[i]);
+				}
+			}
+
+			if(typeof trustedTypes === "undefined"){
+				doh.register("trustedTypes", [
+					function skipped(){
+						console.log("Trusted Types not supported by this browser; tests skipped");
+					}
+				]);
+				doh.run();
+				return;
+			}
+
+			function url(name){
+				return dojo.moduleUrl("dojox.image.tests", "images/" + name).toString();
+			}
+
+			doh.register("widgets", [
+				function lightbox(){
+					var single, first, second, dialog;
+					check(function(){
+						first = new dojox.image.Lightbox({ group: "g", title: "<b>first</b>", href: url("square.jpg") }, place());
+						second = new dojox.image.Lightbox({ group: "g", title: "second", href: url("tall.jpg") }, place());
+						single = new dojox.image.Lightbox({ title: "<i>single</i>", href: url("square.jpg") }, place());
+						first.startup();
+						second.startup();
+						single.startup();
+						first.show();
+					}, ["<b>first</b>"], [" (1 of 2)"]);
+					dialog = first._attachedDialog;
+					doh.is("<b>first</b>", dialog.textNode.innerHTML.toLowerCase());
+					doh.is(" (1 of 2)", dialog.groupCount.innerHTML);
+					check(function(){
+						dialog.hide();
+						single.show();
+					}, ["<i>single</i>"]);
+					doh.is("<i>single</i>", dialog.textNode.innerHTML.toLowerCase());
+					doh.is("", dialog.groupCount.innerHTML);
+					dialog.hide();
+				},
+
+				{
+					name: "lightboxImageNotFound",
+					timeout: 10000,
+					runTest: function(){
+						var d = new doh.Deferred(), start = trustedTypesViolations.length,
+							dialog = dijit.byId("dojoxLightboxDialog");
+						dialog.errorMessage = "<b>not found</b>";
+						check(function(){
+							dialog.show({ title: "title", href: url("doesNotExist.jpg") });
+						});
+						setTimeout(d.getTestCallback(function(){
+							doh.is([], trustedTypesViolations.slice(start), "HTML written without the policy");
+							doh.is("<b>not found</b>", dialog.textNode.innerHTML.toLowerCase());
+							dialog.hide();
+						}), 1500);
+						return d;
+					}
+				},
+
+				{
+					name: "slideShow",
+					timeout: 10000,
+					runTest: function(){
+						var d = new doh.Deferred(), start = trustedTypesViolations.length, s;
+						check(function(){
+							s = new dojox.image.SlideShow({ imageHeight: 100, imageWidth: 100 }, place());
+							s.startup();
+							s.setDataStore(new dojo.data.ItemFileReadStore({ data: { identifier: "id", items: [
+								{ id: 1, imageUrl: url("square.jpg"), title: "square" }
+							] } }), { query: {}, count: 1 });
+						});
+						setTimeout(d.getTestCallback(function(){
+							doh.is([], trustedTypesViolations.slice(start), "HTML written without the policy");
+							doh.is("square <span class=\"slideShowCounterText\">(1 of 1)</span>", s.titleNode.innerHTML);
+							s.destroy();
+						}), 1500);
+						return d;
+					}
+				}
+			]);
+
+			doh.run();
+		});
+	</script>
+</head>
+<body class="claro">
+</body>
+</html>

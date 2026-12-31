@@ -23,6 +23,10 @@ define(['doh', '../../digests/_base', '../../digests/SHA512'],
 		},
 		function testHmacCompute(t){
 			t.assertEqual(hmacHex, SHA512.hmac(hmacData, hmacKey, ded.outputTypes.Hex));
+		},
+		function testHmacComputeLongKey(t){
+			// keys longer than 64 bytes but within the 128 byte block are used as is, not hashed first
+			t.assertEqual("2ad339dac6e1962e02bc9cf5958d0a7822c8a6a200ce36856bd3879751110171c37050ec19b5b3cdbecf88bab699dabfb9db49d5334546eb36e64a4e11812556", SHA512.hmac(hmacData, "0123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789", ded.outputTypes.Hex));
 		}
 	]);
 });

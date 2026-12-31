@@ -1,4 +1,4 @@
-define(["dojo", "dijit", "dijit/_Widget"], function(dojo, dijit){
+define(["dojo", "dijit", "dojo/dom-attr", "dijit/_Widget"], function(dojo, dijit, domAttr){
 
 	var Roller = dojo.declare("dojox.widget.Roller", dijit._Widget, {
 		// summary:
@@ -159,7 +159,7 @@ define(["dojo", "dijit", "dijit/_Widget"], function(dojo, dijit){
 			var l = this.items.length - 1;
 			if(i < 0){ i = l; }
 			if(i > l){ i = 0; }
-			this._roller.innerHTML = this.items[i] || "error!";
+			domAttr.set(this._roller, "innerHTML", this.items[i] || "error!");
 			this._idx = i;
 		}
 

@@ -201,7 +201,7 @@ var TableContainer = declare("dojox.layout.TableContainer", _LayoutWidget, {
 								? this.labelWidth + "px" : this.labelWidth);
 					}
 
-					label.innerHTML = child.get("label") || child.get("title");
+					domProp.set(label, "innerHTML", child.get("label") || child.get("title"));
 				}
 			}
 			var childCell;

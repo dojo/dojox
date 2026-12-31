@@ -1,5 +1,5 @@
-define(["dojo", "../util/oo", "../plugins/_Plugin", "../manager/_registry"], 
-function(dojo, oo, Plugin, registry){
+define(["dojo", "dojo/dom-attr", "../util/oo", "../plugins/_Plugin", "../manager/_registry"], 
+function(dojo, domAttr, oo, Plugin, registry){
 	
 	var master = null;
 	var MasterC = oo.declare(
@@ -13,7 +13,7 @@ function(dojo, oo, Plugin, registry){
 			//		This file is not complete.
 
 			show: function(button, text){
-				this.domNode.innerHTML = text;
+				domAttr.set(this.domNode, "innerHTML", text);
 				
 				var dx = 30;
 				var px = button.data.x + button.data.width;

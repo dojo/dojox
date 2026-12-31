@@ -20,7 +20,7 @@ define([
 			if(this.deferred){
 				this.deferred.addBoth(lang.hitch(this, function(text){
 					if(this.domNode){
-						this.domNode.innerHTML = text;
+						domAttr.set(this.domNode, "innerHTML", text);
 					}
 				}));
 			}
@@ -404,7 +404,7 @@ define([
 			this.needFormatNode(inDatum, inRowIndex);
 			var h = [ '<select class="dojoxGridSelect">' ];
 			for (var i=0, o, v; ((o=this.options[i]) !== undefined)&&((v=this.values[i]) !== undefined); i++){
-				v = v.replace ? v.replace(/&/g, '&amp;').replace(/</g, '&lt;') : v;
+				v = v.replace ? v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;') : v;
 				o = o.replace ? o.replace(/&/g, '&amp;').replace(/</g, '&lt;') : o;
 				h.push("<option", (inDatum==v ? ' selected' : ''), ' value="' + v + '"', ">", o, "</option>");
 			}

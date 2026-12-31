@@ -2,9 +2,10 @@ define([
 	"dojo/_base/declare",
 	"dojo/_base/window",
 	"dojo/_base/array",
+	"dojo/dom-attr",
 	"dojo/dom-construct",
 	"./common"      
-], function(declare, win, array, domConstruct, common){
+], function(declare, win, array, domAttr, domConstruct, common){
 
 	// module:
 	//		dojox/mobile/bidi/SpinWheelSlot
@@ -32,8 +33,8 @@ define([
 		_setTextDirToNodes: function(textDir){
 			array.forEach(this.panelNodes, function(panel){
 				array.forEach(panel.childNodes, function(node, i){
-					node.innerHTML = common.removeUCCFromText(node.innerHTML);     
-					node.innerHTML = common.enforceTextDirWithUcc(node.innerHTML, this.textDir);      
+					domAttr.set(node, "innerHTML", common.removeUCCFromText(node.innerHTML));
+					domAttr.set(node, "innerHTML", common.enforceTextDirWithUcc(node.innerHTML, this.textDir));
 					node.style.textAlign = (this.dir.toLowerCase() === "rtl") ? "right" : "left";      
 				}, this);
 			}, this);

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<title>Quotes in the editor's id and in the texts of plugin dialogs</title>
+	<script>var djConfig = { isDebug:true, locale: "fr" }</script>
+	<script src="../../../dojo/dojo.js"></script>
+	<script type="text/javascript">
+		dojo.require("doh.runner");
+		dojo.require("dijit.Editor");
+		dojo.require("dojox.editor.plugins.InsertAnchor");
+		dojo.require("dojox.editor.plugins.LocalImage");
+		dojo.require("dojox.editor.plugins.PasteFromWord");
+		dojo.require("dojox.editor.plugins.SafePaste");
+
+		// Create an editor with one extra plugin, and return the plugin when the editor has loaded
+		var ed;
+		function makePlugin(name, id){
+			ed = new dijit.Editor({ id: id || "it's", extraPlugins: [name] }, dojo.create("div", null, dojo.body()));
+			ed.startup();
+			return ed.onLoadDeferred.then(function(){
+				return ed._plugins[ed._plugins.length - 1];
+			});
+		}
+
+		function destroyEditor(){
+			ed.destroyRecursive();
+		}
+
+		// Open the paste dialog and wait for the editor inside of it
+		function openPasteDialog(t, name){
+			return makePlugin(name).then(function(plugin){
+				var d = new doh.Deferred();
+				t.t(dijit.byId(plugin._uId + "_paste"), "paste button");
+				t.t(dijit.byId(plugin._uId + "_cancel"), "cancel button");
+				plugin._openDialog();
+				setTimeout(function(){
+					plugin._rte.onLoadDeferred.then(d.getTestCallback(function(){
+						t.t(dojo.isDescendant(plugin._rte.domNode, plugin._dialog.domNode), "editor in the dialog");
+					}));
+				}, 500);
+				return d;
+			});
+		}
+
+		dojo.addOnLoad(function(){
+			doh.register("quotes in plugin dialogs", [
+				{
+					name: "InsertAnchor",
+					timeout: 10000,
+					runTest: function(t){
+						return makePlugin("insertAnchor").then(function(plugin){
+							t.t(plugin._anchorInput, "anchor field");
+							t.t(plugin._textInput, "text field");
+							t.t(plugin._setButton, "set button");
+							plugin.button.openDropDown();
+							t.t(plugin.dropDown.domNode.offsetHeight, "dialog is open");
+							plugin.button.closeDropDown();
+						});
+					},
+					tearDown: destroyEditor
+				},
+				{
+					name: "LocalImage",
+					timeout: 10000,
+					runTest: function(t){
+						return makePlugin("LocalImage").then(function(plugin){
+							t.t(plugin._urlInput, "url field");
+							t.t(plugin._textInput, "text field");
+							t.t(plugin._setButton, "set button");
+							t.is(plugin.urlRegExp, plugin._urlInput.get("pattern"));
+							plugin.button.openDropDown();
+							t.t(plugin.dropDown.domNode.offsetHeight, "dialog is open");
+							// the plugin selects the text of the url field in a timeout
+							var d = new doh.Deferred();
+							setTimeout(d.getTestCallback(function(){
+								plugin.button.closeDropDown();
+							}), 50);
+							return d;
+						});
+					},
+					tearDown: destroyEditor
+				},
+				{
+					// the tooltip used to be "Entrez une URL d"
+					name: "French texts of LocalImage",
+					timeout: 10000,
+					runTest: function(t){
+						return makePlugin("LocalImage", "editor").then(function(plugin){
+							t.is("Entrez une URL d'image.", plugin._urlInput.get("title") || plugin._urlInput.domNode.title);
+						});
+					},
+					tearDown: destroyEditor
+				},
+				{
+					name: "PasteFromWord",
+					timeout: 10000,
+					runTest: function(t){
+						return openPasteDialog(t, "PasteFromWord");
+					},
+					tearDown: destroyEditor
+				},
+				{
+					name: "SafePaste",
+					timeout: 10000,
+					runTest: function(t){
+						return openPasteDialog(t, "SafePaste");
+					},
+					tearDown: destroyEditor
+				}
+			]);
+			doh.run();
+		});
+	</script>
+</head>
+<body>
+</body>
+</html>

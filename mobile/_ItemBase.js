@@ -3,6 +3,7 @@ define([
 	"dojo/_base/declare",
 	"dojo/_base/lang",
 	"dojo/_base/window",
+	"dojo/dom-attr",
 	"dojo/dom-class",
 	"dojo/touch",
 	"dijit/registry",
@@ -14,7 +15,7 @@ define([
 	"./sniff",
 	"./viewRegistry",
 	"dojo/has!dojo-bidi?dojox/mobile/bidi/_ItemBase"
-], function(array, declare, lang, win, domClass, touch, registry, Contained, Container, 
+], function(array, declare, lang, win, domAttr, domClass, touch, registry, Contained, Container,
 	WidgetBase, TransitionEvent, iconUtils, has, viewRegistry, BidiItemBase){
 
 	// module:
@@ -444,7 +445,7 @@ define([
 			// tags:
 			//		private
 			this._set("label", text);
-			this.labelNode.innerHTML = this._cv ? this._cv(text) : text;
+			domAttr.set(this.labelNode, "innerHTML", this._cv ? this._cv(text) : text);
 		},
 
 		_setSelectedAttr: function(/*Boolean*/selected){

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta http-equiv="Content-type" content="text/html; charset=utf-8"/>
+	<title>EnhancedGrid DnD plugin tests</title>
+	<script type="text/javascript" src="../../../../dojo/dojo.js" data-dojo-config="async: true"></script>
+	<script type="text/javascript">
+		require([
+			"doh/runner",
+			"dojo/dom-construct",
+			"dojox/grid/enhanced/plugins/DnD"
+		], function(runner, domConstruct){
+
+			function makeTarget(){
+				var GridDnDSource = dojo.getObject("dojox.grid.enhanced.plugins.GridDnDSource");
+				return new GridDnDSource(domConstruct.create("div", {}, document.body), {
+					grid: {},
+					dnd: {_canAccept: function(){ return true; }},
+					dndElem: null
+				});
+			}
+
+			function accept(target, data){
+				var source = {
+					getItem: function(){
+						return {type: ["grid/rows"], data: data};
+					}
+				};
+				return target.checkAcceptance(source, [{id: "n"}]);
+			}
+
+			doh.register("dojox.grid.tests.doh.DnDPluginTests", [
+				{
+					name: "rowDataStringIsNotEvaluated",
+					runTest: function(){
+						var target = makeTarget();
+						window.__dndMarker = 0;
+						accept(target, "[(window.__dndMarker = 1)]");
+						runner.assertEqual(0, window.__dndMarker);
+					}
+				},
+				{
+					name: "invalidRowDataIsRejected",
+					runTest: function(){
+						runner.assertFalse(accept(makeTarget(), "{not json"));
+					}
+				},
+				{
+					name: "jsonRowDataIsAccepted",
+					runTest: function(){
+						var target = makeTarget();
+						accept(target, "[{\"a\": 1}]");
+						runner.assertTrue(!!target.sourcePlugin);
+						runner.assertEqual(1, target.sourcePlugin._dndRegion.selected[0].length);
+					}
+				}
+			]);
+			runner.run();
+		});
+	</script>
+</head>
+<body>
+</body>
+</html>

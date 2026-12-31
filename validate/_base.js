@@ -118,6 +118,9 @@ validate.isValidLuhn = function(/* String */value){
 		value = String(value);
 	}
 	value = value.replace(/[- ]/g,''); //ignore dashes and whitespaces
+	if(!/^[0-9]+$/.test(value)){
+		return false; // only digits can be checked
+	}
 	parity = value.length % 2;
 
 	for(var i = 0; i < value.length; i++){

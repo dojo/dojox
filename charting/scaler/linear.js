@@ -215,6 +215,12 @@ define(["dojo/_base/lang", "./common"],
 				// no ticks
 				return null;
 			}
+			// make sure that adding a step changes the numbers, they can be too large for it
+			var largest = Math.max(Math.abs(scaler.bounds.from), Math.abs(scaler.bounds.to)) + revScale;
+			if(largest + step === largest){
+				// no ticks
+				return null;
+			}
 			// loop over all ticks
 			var majorTicks = [], minorTicks = [], microTicks = [];
 			while(next <= scaler.bounds.to + revScale){

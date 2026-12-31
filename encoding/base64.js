@@ -55,8 +55,8 @@ define(["dojo/_base/lang"], function(lang) {
 			out.push((t>>>8)&0xff);
 			out.push(t&0xff);
 		}
-		//	strip off any null bytes
-		while(out[out.length-1]==0){ out.pop(); }
+		//	strip off the bytes that only came from padding the last group
+		out.length = Math.floor((l + 1) * 3 / 4);
 		return out;	//	byte[]
 	};
 	

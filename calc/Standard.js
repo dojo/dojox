@@ -4,6 +4,7 @@ define([
 	"dojo/_base/sniff",
 	"dojo/_base/window",
 	"dojo/_base/event",
+	"dojo/dom-construct",
 	"dojo/dom-style",
 	"dojo/ready",
 	"dojo/keys",
@@ -22,7 +23,7 @@ define([
 	"dijit/form/ComboButton", // template
 	"dijit/form/Button", // template
 	"dijit/form/TextBox" // template
-], function(declare, lang, has, win, event, domStyle, ready, keys, registry, typematic, WidgetBase, WidgetsInTemplateMixin, TemplatedMixin, _TextBoxMixin, math, TooltipDialog, template, calc){
+], function(declare, lang, has, win, event, domConstruct, domStyle, ready, keys, registry, typematic, WidgetBase, WidgetsInTemplateMixin, TemplatedMixin, _TextBoxMixin, math, TooltipDialog, template, calc){
 
 	return declare(
 		"dojox.calc.Standard",
@@ -195,15 +196,12 @@ define([
 		print: function(text, isRight){
 			// summary:
 			//		print the answer (typically) to the display or the input box
-			var t = "<span style='display:block;";
-			if(isRight){
-				t += "text-align:right;'>";
-			}else{
-				t += "text-align:left;'>";
-			}
-			t += text+"<br></span>";
 			if(this.hasDisplay){
-				this.displayBox.innerHTML += t;
+				var line = domConstruct.create("span", {
+					style: { display: "block", textAlign: isRight ? "right" : "left" },
+					textContent: text
+				}, this.displayBox);
+				domConstruct.create("br", null, line);
 			}else{// if there is not a display box, put the answer in the input box
 				this.setTextboxValue(this.textboxWidget, text);
 			}
@@ -240,7 +238,7 @@ define([
 			// summary:
 			//		this clears the input box if it has content, but if it does not it clears the display
 			if(this.hasDisplay && this.textboxWidget.get('value')==""){
-				this.displayBox.innerHTML = "";//this.setTextboxValue(this.displayBox, "");
+				domConstruct.empty(this.displayBox);//this.setTextboxValue(this.displayBox, "");
 			}else{
 				this.setTextboxValue(this.textboxWidget, "");
 			}

@@ -3,6 +3,7 @@ define([
 	"dojo/_base/lang",
 	"dojo/_base/array",
 	"dojo/_base/event",
+	"dojo/dom-attr",
 	"dojo/dom-geometry",
 	"dojo/dom-class",
 	"dojo/dom-construct",
@@ -21,7 +22,7 @@ define([
 	"dojo/text!dojox/form/resources/CheckedMultiSelect.html",
 	"dojo/i18n!dojox/form/nls/CheckedMultiSelect",
 	"dijit/form/CheckBox" // template
-], function(declare, lang, array, event, domGeometry, domClass, domConstruct, i18n, Widget, TemplatedMixin, WidgetsInTemplateMixin, registry, Menu, MenuItem, Tooltip, FormSelectWidget, ComboButton, CheckedMultiSelectMenuItem, CheckedMultiSelectItem, CheckedMultiSelect, nlsCheckedMultiSelect){
+], function(declare, lang, array, event, domAttr, domGeometry, domClass, domConstruct, i18n, Widget, TemplatedMixin, WidgetsInTemplateMixin, registry, Menu, MenuItem, Tooltip, FormSelectWidget, ComboButton, CheckedMultiSelectMenuItem, CheckedMultiSelectItem, CheckedMultiSelect, nlsCheckedMultiSelect){
  
 // module:
 //		dojox/form/CheckedMultiSelect
@@ -58,12 +59,15 @@ var formCheckedMultiSelectItem = declare("dojox.form._CheckedMultiSelectItem", [
 			{type: "checkbox", baseClass: "dijitCheckBox"} :
 			{type: "radio", baseClass: "dijitRadio"};
 		// use global disabled/readOnly if set to true, otherwise use per-option setting
+		// (coerced to booleans since they are interpolated into the template's data-dojo-props)
 		if(!this.disabled){
-			this.disabled = this.option.disabled = this.option.disabled||false;
+			this.disabled = this.option.disabled = !!this.option.disabled;
 		}
 		if(!this.readOnly){
-			this.readOnly = this.option.readOnly = this.option.readOnly||false;
+			this.readOnly = this.option.readOnly = !!this.option.readOnly;
 		}
+		this.disabled = !!this.disabled;
+		this.readOnly = !!this.readOnly;
 		this.inherited(arguments);
 	},
 
@@ -72,7 +76,7 @@ var formCheckedMultiSelectItem = declare("dojox.form._CheckedMultiSelectItem", [
 		//		Set innerHTML here - since the template gets messed up sometimes
 		//		with rich text
 		this.inherited(arguments);
-		this.labelNode.innerHTML = this.option.label;
+		domAttr.set(this.labelNode, "innerHTML", this.option.label);
 	},
 
 	_changeBox: function(){

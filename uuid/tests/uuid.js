@@ -145,6 +145,32 @@ doh.register("dojox.uuid.tests.uuid",
 			doh.assertTrue(timestamp < now);
 		},
 		
+		function test_uuid_generateRandomUuid_usesCrypto(){
+			var c = window.crypto || window.msCrypto;
+			if(!c || typeof c.getRandomValues != "function"){ return; }
+			var orig = c.getRandomValues, calls = 0, saved = Math.random;
+			c.getRandomValues = function(a){
+				calls++;
+				for(var i = 0; i < a.length; i++){ a[i] = 0xFFFFFFFF; }
+				return a;
+			};
+			Math.random = function(){ throw new Error("Math.random must not be used"); };
+			try{
+				var s = generateRandomUuid();
+				doh.assertTrue(calls > 0);
+				checkValidityOfUuidString(s);
+				doh.assertEqual("4", s.charAt(14)); // version 4
+				doh.assertTrue("89ab".indexOf(s.charAt(19)) != -1); // DCE variant
+			}finally{
+				Math.random = saved;
+				if(orig === Object.getPrototypeOf(c).getRandomValues){
+					delete c.getRandomValues;
+				}else{
+					c.getRandomValues = orig;
+				}
+			}
+		},
+
 		function test_uuid_generators(){
 			var generators = [
 				dxuuid.generateNilUuid,

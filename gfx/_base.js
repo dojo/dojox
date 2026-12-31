@@ -1,6 +1,6 @@
 define(["dojo/_base/kernel", "dojo/_base/lang", "dojo/_base/Color", "dojo/_base/sniff", "dojo/_base/window",
-	    "dojo/_base/array","dojo/dom", "dojo/dom-construct","dojo/dom-geometry"],
-function(kernel, lang, Color, has, win, arr, dom, domConstruct, domGeom){
+	    "dojo/_base/array","dojo/dom", "dojo/dom-construct","dojo/dom-geometry", "dojo/dom-attr"],
+function(kernel, lang, Color, has, win, arr, dom, domConstruct, domGeom, domAttr){
 	// module:
 	//		dojox/gfx
 	// summary:
@@ -135,8 +135,8 @@ function(kernel, lang, Color, has, win, arr, dom, domConstruct, domGeom){
 		if(al > 2 && className){
 			m.className = className;
 		}
-		// take a measure
-		m.innerHTML = text;
+		// take a measure (the text is drawn as plain text, so it is measured as plain text too)
+		domAttr.set(m, "textContent", text);
 
 		if(m.getBoundingClientRect){
 			var bcr = m.getBoundingClientRect();
@@ -144,7 +144,7 @@ function(kernel, lang, Color, has, win, arr, dom, domConstruct, domGeom){
 		}else{
 			box = domGeom.getMarginBox(m);
 		}
-		m.innerHTML = "";
+		domConstruct.empty(m);
 		return box;
 	};
 

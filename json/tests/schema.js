@@ -266,6 +266,44 @@ doh.register("dojox.validate.tests.jsonSchema",
 		doh.f(dojox.json.schema.validate({foo:"bar", brand:"Dojo", id:3}, schema).valid);
 		doh.f(dojox.json.schema.validate("a string", schema).valid);
 	},
+	function integerRequiresNumber(t){
+		var schema = {type:"integer", minimum:0, maximum:100};
+		doh.t(dojox.json.schema.validate(5, schema).valid);
+		doh.t(dojox.json.schema.validate(100, schema).valid);
+		doh.f(dojox.json.schema.validate(101, schema).valid);
+		doh.f(dojox.json.schema.validate(1.5, schema).valid);
+		doh.f(dojox.json.schema.validate("99999", schema).valid);
+		doh.f(dojox.json.schema.validate("", schema).valid);
+		doh.f(dojox.json.schema.validate(null, schema).valid);
+		doh.f(dojox.json.schema.validate(true, schema).valid);
+		doh.f(dojox.json.schema.validate([], schema).valid);
+		doh.f(dojox.json.schema.validate({n:"99999"}, {properties:{n:schema}}).valid);
+		doh.t(dojox.json.schema.validate({n:50}, {properties:{n:schema}}).valid);
+	},
+	function additionalPropertiesInherited(t){
+		var schema = {type:"object", properties:{name:{type:"string"}}, additionalProperties:false};
+		doh.t(dojox.json.schema.validate({name:"a"}, schema).valid);
+		doh.f(dojox.json.schema.validate({name:"a", extra:1}, schema).valid);
+		doh.f(dojox.json.schema.validate({name:"a", toString:1}, schema).valid);
+		doh.f(dojox.json.schema.validate({name:"a", valueOf:1}, schema).valid);
+		doh.f(dojox.json.schema.validate({name:"a", constructor:1}, schema).valid);
+		doh.f(dojox.json.schema.validate({name:"a", hasOwnProperty:1}, schema).valid);
+		// "__" prefixed properties are internal (dojox.json.ref, dojox.lang.typed) and are skipped
+		doh.t(dojox.json.schema.validate({name:"a", __id:"x", __parent:{}, __props__:{}}, schema).valid);
+		// a defined property named like an Object.prototype member is still allowed
+		doh.t(dojox.json.schema.validate({toString:"a"}, {properties:{toString:{type:"string"}}, additionalProperties:false}).valid);
+	},
+	function additionalPropertiesSchemaInherited(t){
+		var schema = {type:"object", properties:{name:{type:"string"}}, additionalProperties:{type:"number"}};
+		doh.t(dojox.json.schema.validate({name:"a", extra:1}, schema).valid);
+		doh.f(dojox.json.schema.validate({name:"a", extra:"x"}, schema).valid);
+		doh.f(dojox.json.schema.validate({name:"a", toString:"x"}, schema).valid);
+		doh.f(dojox.json.schema.validate({name:"a", valueOf:"x"}, schema).valid);
+		doh.f(dojox.json.schema.validate({name:"a", constructor:"x"}, schema).valid);
+		doh.t(dojox.json.schema.validate({name:"a", toString:1}, schema).valid);
+		// a defined property named like an Object.prototype member is not an additional property
+		doh.t(dojox.json.schema.validate({toString:"a"}, {properties:{toString:{type:"string"}}, additionalProperties:{type:"number"}}).valid);
+	},
 	function invalidSchema(t){
 		var schema = {
 			properties: { foo:"string"}

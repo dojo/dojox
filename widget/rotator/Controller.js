@@ -2,11 +2,13 @@ define([
 	"dojo/_base/declare",
 	"dojo/_base/lang",
 	"dojo/_base/html",
+	"dojo/dom-attr",
 	"dojo/_base/event",
 	"dojo/_base/array",
 	"dojo/_base/connect",
-	"dojo/query"
-], function(declare, lang, html, event, array, connect, query) {
+	"dojo/query",
+	"dojo/string"
+], function(declare, lang, html, domAttr, event, array, connect, query, string) {
 
 	var _dojoxRotator = "dojoxRotator",
 		_play = _dojoxRotator + "Play",
@@ -86,7 +88,7 @@ define([
 					cb = function(/*string*/label, /*string*/css, /*array*/action){
 						html.create("li", {
 							className: css,
-							innerHTML: '<a href="#"><span>' + label + '</span></a>',
+						innerHTML: '<a href="#"><span>' + string.escape(String(label)) + '</span></a>',
 							onclick: function(/*event*/e){
 								event.stop(e);
 								if(r){
@@ -174,7 +176,7 @@ define([
 					break;
 				case "onAfterTransition":
 					if(this._info){
-						this._info.innerHTML = this._buildInfo(r);
+						domAttr.set(this._info, "innerHTML", this._buildInfo(r));
 					}
 
 					// helper function for selecting the current tab

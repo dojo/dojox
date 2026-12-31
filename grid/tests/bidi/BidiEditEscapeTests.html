@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta http-equiv="Content-type" content="text/html; charset=utf-8"/>
+	<title>Bidi grid cell editing escaping tests</title>
+	<style type="text/css">
+		@import "../../../../dojo/resources/dojo.css";
+		@import "../../resources/Grid.css";
+		@import "../../resources/claroGrid.css";
+		.grid {
+			width: 40em;
+			height: 15em;
+		}
+	</style>
+	<script type="text/javascript" src="../../../../dojo/dojo.js" data-dojo-config="async: true, has: {'dojo-bidi': true}"></script>
+	<script type="text/javascript">
+		require([
+			"doh/runner",
+			"dojo/dom-construct",
+			"dojo/data/ItemFileWriteStore",
+			"dojox/grid/DataGrid",
+			"dojox/grid/cells/_base"
+		], function(runner, domConstruct, ItemFileWriteStore, DataGrid, cells){
+
+			var textPayload = 'x" onfocus="window.__pwn=1" autofocus="';
+			var markupPayload = 'a"><img src="data:,x" onerror="window.__pwn=1">&amp; b';
+			var selectPayload = 'v" onfocus="window.__pwn=1" x="';
+
+			function makeGrid(textDir){
+				return new DataGrid({
+					structure: [[
+						{field: "text", name: "Text", editable: true, width: "15em"},
+						{field: "sel", name: "Select", editable: true, width: "15em",
+							type: cells.Select, options: [selectPayload, "Normal"], values: [selectPayload, "n"]}
+					]],
+					store: new ItemFileWriteStore({data: {
+						identifier: "id",
+						items: [
+							{id: 1, text: textPayload, sel: selectPayload},
+							{id: 2, text: markupPayload, sel: "n"},
+							{id: 3, text: "plain text", sel: "n"}
+						]
+					}}),
+					textDir: textDir,
+					"class": "grid"
+				}, domConstruct.create("div", {}, document.body));
+			}
+
+			function check(textDir, verify){
+				var d = new doh.Deferred();
+				window.__pwn = 0;
+				var grid = makeGrid(textDir);
+				grid.startup();
+				setTimeout(d.getTestCallback(function(){
+					try{
+						verify(grid);
+					}finally{
+						grid.destroyRecursive();
+					}
+				}), 1500);
+				return d;
+			}
+
+			function editInput(grid, row){
+				grid.edit.setEditCell(grid.layout.cells[0], row);
+				return grid.domNode.querySelector("input.dojoxGridInput");
+			}
+
+			function editSelect(grid, row){
+				grid.edit.setEditCell(grid.layout.cells[1], row);
+				return grid.domNode.querySelector("select.dojoxGridSelect");
+			}
+
+			doh.register("dojox.grid.tests.bidi.BidiEditEscapeTests", [
+				{
+					name: "textCellQuoteInValue",
+					timeout: 5000,
+					runTest: function(){
+						return check("ltr", function(grid){
+							var input = editInput(grid, 0);
+							runner.assertTrue(!!input);
+							runner.assertFalse(input.hasAttribute("onfocus"));
+							runner.assertFalse(input.hasAttribute("autofocus"));
+							runner.assertEqual(textPayload, input.value);
+							runner.assertEqual(0, window.__pwn);
+						});
+					}
+				},
+				{
+					name: "textCellMarkupInValue",
+					timeout: 5000,
+					runTest: function(){
+						return check("ltr", function(grid){
+							var input = editInput(grid, 1);
+							runner.assertTrue(!!input);
+							runner.assertEqual(0, grid.domNode.querySelectorAll("img[onerror]").length);
+							runner.assertEqual(markupPayload.replace(/&amp;/g, "&"), input.value.replace(/&amp;/g, "&"));
+							runner.assertEqual(0, window.__pwn);
+						});
+					}
+				},
+				{
+					name: "textCellQuoteInValueAutoTextDir",
+					timeout: 5000,
+					runTest: function(){
+						return check("auto", function(grid){
+							var input = editInput(grid, 0);
+							runner.assertTrue(!!input);
+							runner.assertFalse(input.hasAttribute("onfocus"));
+							runner.assertEqual(textPayload, input.value);
+							runner.assertEqual(0, window.__pwn);
+						});
+					}
+				},
+				{
+					name: "selectCellQuoteInOptionValue",
+					timeout: 5000,
+					runTest: function(){
+						return check("ltr", function(grid){
+							var select = editSelect(grid, 0);
+							runner.assertTrue(!!select);
+							runner.assertEqual(2, select.options.length);
+							runner.assertFalse(select.options[0].hasAttribute("onfocus"));
+							runner.assertFalse(select.options[0].hasAttribute("x"));
+							runner.assertEqual(selectPayload, select.options[0].value);
+							runner.assertEqual("n", select.options[1].value);
+							runner.assertEqual(0, window.__pwn);
+						});
+					}
+				},
+				{
+					name: "normalValuesStillEdit",
+					timeout: 5000,
+					runTest: function(){
+						return check("rtl", function(grid){
+							var input = editInput(grid, 2);
+							runner.assertTrue(!!input);
+							runner.assertEqual("plain text", input.value);
+							runner.assertEqual("rtl", input.getAttribute("dir"));
+							runner.assertEqual(0, window.__pwn);
+						});
+					}
+				},
+				{
+					name: "normalSelectStillEdits",
+					timeout: 5000,
+					runTest: function(){
+						return check("rtl", function(grid){
+							var select = editSelect(grid, 1);
+							runner.assertTrue(!!select);
+							runner.assertEqual(2, select.options.length);
+							runner.assertEqual("n", select.options[1].value);
+							runner.assertTrue(select.options[1].selected);
+						});
+					}
+				}
+			]);
+			runner.run();
+		});
+	</script>
+</head>
+<body class="claro">
+</body>
+</html>

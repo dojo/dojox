@@ -33,9 +33,6 @@
 	left: 3px;
 	right: auto;
 }
-.dj_ie6 .dijitRtl .dojoxGridFDPane .dijitAccordionTitle .dijitButton{
-	left: -290px;
-}
 .dijitRtl .dojoxGridFDPaneBtns {
 	left: 0;
 	right: auto;

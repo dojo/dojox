@@ -5,10 +5,11 @@ define([
 	"dojo/_base/declare",
 	"dojo/_base/lang",
 	"dojo/_base/array",
+	"dojo/dom-attr",
 	"dijit/_base/manager",
 	"dojox/form/uploader/_Base",
 	"dojo/text!../resources/UploaderFileList.html"
-],function(fx, domStyle, domClass, declare, lang, arrayUtil, manager, Base, template){
+],function(fx, domStyle, domClass, declare, lang, arrayUtil, domAttr, manager, Base, template){
 
 return declare("dojox.form.uploader.FileList", Base, {
 	// summary:
@@ -127,7 +128,7 @@ return declare("dojox.form.uploader.FileList", Base, {
 	},
 
 	_progress: function(/*Object*/ customEvent){
-		this.percentTextNode.innerHTML = customEvent.percent;
+		domAttr.set(this.percentTextNode, "textContent", customEvent.percent);
 		domStyle.set(this.percentBarNode, "width", customEvent.percent);
 	},
 
@@ -166,19 +167,19 @@ return declare("dojox.form.uploader.FileList", Base, {
 		var c, r = this.listNode.insertRow(-1);
 		c = r.insertCell(-1);
 		domClass.add(c, "dojoxUploaderIndex");
-		c.innerHTML = index;
+		domAttr.set(c, "textContent", index);
 
 		c = r.insertCell(-1);
 		domClass.add(c, "dojoxUploaderIcon");
-		c.innerHTML = type;
+		domAttr.set(c, "textContent", String(type));
 
 		c = r.insertCell(-1);
 		domClass.add(c, "dojoxUploaderFileName");
-		c.innerHTML = name;
+		domAttr.set(c, "textContent", String(name));
 		if(this._fileSizeAvail){
 			c = r.insertCell(-1);
 			domClass.add(c, "dojoxUploaderSize");
-			c.innerHTML = this.convertBytes(size).value;
+			domAttr.set(c, "textContent", this.convertBytes(size).value);
 		}
 
 		this.rowAmt++;

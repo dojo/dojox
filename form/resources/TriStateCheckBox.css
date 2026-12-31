@@ -25,11 +25,6 @@
   margin: 0 2px 0 0;
   padding: 0;
 }
-.dj_ie6 .claro .dojoxTriStateCheckBox, .dj_ie6 .claro .dojoxTriStateCheckBoxIcon {
-  background-image: url('images/tristatecheckboxStates.png');
-  /* checkbox sprite image */
-
-}
 .claro .dojoxTriStateCheckBox{
   /* unchecked */
 

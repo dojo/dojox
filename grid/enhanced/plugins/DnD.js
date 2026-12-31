@@ -5,7 +5,7 @@ define([
 	"dojo/_base/array",
 	"dojo/_base/lang",
 	"dojo/_base/html",
-	"dojo/_base/json",
+	"dojo/json",
 	"dojo/_base/window",
 	"dojo/query",
 	"dojo/keys",
@@ -120,7 +120,11 @@ var GridDnDSource = declare("dojox.grid.enhanced.plugins.GridDnDSource", Source,
 					if(item.data && array.indexOf(item.type, "grid/rows") >= 0){
 						var rowData = item.data;
 						if(typeof item.data == "string"){
-							rowData = json.fromJson(item.data);
+							try{
+								rowData = json.parse(item.data);
+							}catch(e){
+								rowData = null;
+							}
 						}
 						if(rowData){
 							rows.push(rowData);

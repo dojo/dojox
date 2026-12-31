@@ -87,6 +87,17 @@ define(["dojo/_base/lang", "dojo/_base/array" ,"dojo/_base/declare", "dojo/dom-g
 
 	var FUDGE_FACTOR = 0.2; // use to overlap fans
 
+	function isNotPositive(x){
+		return x <= 0;
+	}
+
+	function getSlices(values){
+		// summary:
+		//		Returns the share of the total that each value has.
+		var total = df.foldl(values, function(a, b){ return a + b; }, 0);
+		return df.map(values, function(x){ return x / total; });
+	}
+
 	return declare("dojox.charting.plot2d.Pie", [Base, PlotEvents], {
 		// summary:
 		//		The plot that represents a typical pie chart.
@@ -261,24 +272,24 @@ define(["dojo/_base/lang", "dojo/_base/array" ,"dojo/_base/declare", "dojo/dom-g
 				return this;
 			}
 			if(typeof run[0] == "number"){
-				filteredRun = df.map(run, "x ? Math.max(x, 0) : 0");
-				if(df.every(filteredRun, "<= 0")){
+				filteredRun = df.map(run, function(x){ return x ? Math.max(x, 0) : 0; });
+				if(df.every(filteredRun, isNotPositive)){
 					noDataFunc();
 					return this;
 				}
-				slices = df.map(filteredRun, "/this", df.foldl(filteredRun, "+", 0));
+				slices = getSlices(filteredRun);
 				if(this.opt.labels){
 					labels = arr.map(slices, function(x){
 						return x > 0 ? this._getLabel(x * 100) + "%" : "";
 					}, this);
 				}
 			}else{
-				filteredRun = df.map(run, "x ? Math.max(x.y, 0) : 0");
-				if(!filteredRun.length || df.every(filteredRun, "<= 0")){
+				filteredRun = df.map(run, function(x){ return x ? Math.max(x.y, 0) : 0; });
+				if(!filteredRun.length || df.every(filteredRun, isNotPositive)){
 					noDataFunc();
 					return this;
 				}
-				slices = df.map(filteredRun, "/this", df.foldl(filteredRun, "+", 0));
+				slices = getSlices(filteredRun);
 				if(this.opt.labels){
 					labels = arr.map(slices, function(x, i){
 						if(x < 0){ return ""; }
@@ -302,7 +313,7 @@ define(["dojo/_base/lang", "dojo/_base/array" ,"dojo/_base/declare", "dojo/dom-g
 				shift = df.foldl1(df.map(labels, function(label, i){
 					var font = themes[i].series.font;
 					return g._base._getTextBox(label, {font: font}).w;
-				}, this), "Math.max(a, b)") / 2;
+				}, this), function(a, b){ return Math.max(a, b); }) / 2;
 
 				if(this.opt.labelOffset < 0){
 					r = Math.min(rx - 2 * shift, ry - size) + this.opt.labelOffset;

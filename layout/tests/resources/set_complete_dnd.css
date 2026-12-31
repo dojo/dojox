@@ -16,10 +16,6 @@ html,body{
 	margin: 10px;
 }
 
-.dj_ie6 .dropIndicator, .dj_ie6 .cpane, .dj_ie6 .dojoxPortlet, .dj_ie6 .cpane, .dj_ie6 .dijitTitlePane{
-	margin: 10px;
-}
-
 .container {
 	border:3px solid #ccc;
 	padding: 1em 3em; 

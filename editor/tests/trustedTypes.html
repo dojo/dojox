@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<!-- This is a page of its own because the browser enforces Trusted Types for a whole document, and the other
+		test pages set no policy.
+		The page enforces Trusted Types, and so does the editor's iframe, which gets the same policy.
+		dojox-test is the policy that dojoConfig gives to Dojo; its createHTML() records what it gets.
+		The default policy is there for the test harness: its createScript() lets DOH evaluate code, and its
+		createHTML() records every string that reaches an HTML sink of the page without going through
+		dojox-test, then blocks it. The iframe has no default policy, so such a string throws there. -->
+	<meta http-equiv="Content-Security-Policy" content="require-trusted-types-for 'script'; trusted-types dojox-test default">
+	<title>dojox/editor/plugins on a page that enforces Trusted Types</title>
+	<script>
+		var trustedTypesViolations = [],
+			policyInput = [];
+		var dojoConfig = {
+			async: true,
+			isDebug: true,
+			locale: "en-us",
+			has: { "csp-restrictions": true }
+		};
+		if(typeof trustedTypes !== "undefined"){
+			trustedTypes.createPolicy("default", {
+				createHTML: function(html, type, sink){
+					trustedTypesViolations.push(sink + ": " + html);
+					return null;
+				},
+				createScriptURL: function(url, type, sink){
+					trustedTypesViolations.push(sink + ": " + url);
+					return null;
+				},
+				createScript: function(script){
+					return script;
+				}
+			});
+			dojoConfig.trustedTypesPolicy = trustedTypes.createPolicy("dojox-test", {
+				createHTML: function(html){
+					policyInput.push(html);
+					return html;
+				},
+				createScriptURL: function(url){
+					return url;
+				}
+			});
+		}
+	</script>
+	<script src="../../../dojo/dojo.js"></script>
+	<script>
+		require([
+			"doh/runner",
+			"dojo/_base/array",
+			"dojo/dom-construct",
+			"dijit/Editor",
+			"dojox/editor/plugins/EntityPalette",
+			"dojox/editor/plugins/BidiSupport",
+			"dojox/editor/plugins/Breadcrumb",
+			"dojox/editor/plugins/NormalizeStyle",
+			"dojox/editor/plugins/Preview",
+			"dojox/editor/plugins/StatusBar",
+			"dojox/editor/plugins/TablePlugins",
+			"dojo/domReady!"
+		], function(doh, array, domConstruct, Editor, EntityPalette){
+
+			if(typeof trustedTypes === "undefined"){
+				doh.register("trustedTypes", [
+					function skipped(){
+						console.log("Trusted Types not supported by this browser; tests skipped");
+					}
+				]);
+				doh.run();
+				return;
+			}
+
+			var editor;
+
+			function recordViolation(e){
+				trustedTypesViolations.push(e.violatedDirective + ": " + (e.sample || ""));
+			}
+
+			function plugin(name){
+				return array.filter(editor._plugins, function(p){
+					return p && p.declaredClass == "dojox.editor.plugins." + name;
+				})[0];
+			}
+
+			function policyGot(html){
+				doh.t(array.indexOf(policyInput, html) >= 0, "policy got " + html + " (got: " + policyInput.join(" | ") + ")");
+			}
+
+			// Plain text is set as textContent, so the policy never gets it.
+			function policyGotNothing(){
+				doh.is([], policyInput, "nothing for the policy");
+			}
+
+			// Puts the cursor into a node of the editor's content.
+			function cursor(node, offset){
+				var selection = editor.window.getSelection(),
+					range = editor.document.createRange();
+				range.setStart(node, offset);
+				range.collapse(true);
+				selection.removeAllRanges();
+				selection.addRange(range);
+			}
+
+			// A test that creates an editor with the plugins, and runs check() when it's loaded.
+			function withEditor(name, plugins, value, check){
+				return {
+					name: name,
+					timeout: 10000,
+					runTest: function(){
+						var d = new doh.Deferred();
+						var ed = editor = new Editor({ extraPlugins: plugins, value: value },
+							domConstruct.create("div", null, document.body));
+						editor.startup();
+						editor.onLoadDeferred.then(d.getTestCallback(function(){
+							var violations = trustedTypesViolations.length;
+							editor.document.addEventListener("securitypolicyviolation", recordViolation);
+							policyInput = [];
+							check();
+							doh.is([], trustedTypesViolations.slice(violations), "HTML written without the policy");
+						}));
+						// the table plugins set the width of the columns after a timeout
+						d.addBoth(function(result){
+							setTimeout(function(){ ed.destroy(); }, 100);
+							return result;
+						});
+						return d;
+					}
+				};
+			}
+
+			function tableTest(name, expected){
+				return withEditor(name, [name], "<table><tbody><tr><td>a</td></tr></tbody></table>", function(){
+					cursor(editor.editNode.getElementsByTagName("td")[0].firstChild, 0);
+					plugin("TablePlugins").modTable();
+					policyGotNothing();
+					var rows = array.map(editor.editNode.getElementsByTagName("tr"), function(tr){
+						return array.map(tr.cells, function(td){ return td.textContent; }).join();
+					});
+					doh.is(expected, rows.join("/"));
+				});
+			}
+
+			doh.register("plugins", [
+				function entityPalette(){
+					var violations = trustedTypesViolations.length;
+					policyInput = [];
+					var p = new EntityPalette({ showCode: true, showEntityName: true },
+						domConstruct.create("div", null, document.body));
+					p.startup();
+					var cell = array.filter(p._cells, function(c){ return c.dye.getValue() == "&copy;"; })[0].node;
+					doh.is("\xA9", cell.innerHTML);
+					policyGot("&copy;");
+					policyInput = [];
+					p._setCurrent(cell);
+					doh.is("\xA9", p.previewNode.innerHTML);
+					doh.is("&amp;#169;", p.codeNode.innerHTML);
+					doh.is("&amp;copy;", p.entityNode.innerHTML);
+					doh.is("copyright sign", p.descNode.innerHTML);
+					doh.is(["&copy;", "copyright sign"], policyInput); // the code and the name are text
+
+					// a cell without an entity
+					p._getDye = function(){ return null; };
+					p._displayDetails(cell);
+					doh.is("", p.previewNode.innerHTML + p.codeNode.innerHTML + p.entityNode.innerHTML + p.descNode.innerHTML);
+					doh.is([], trustedTypesViolations.slice(violations), "HTML written without the policy");
+					p.destroy();
+				},
+
+				withEditor("bidiSupport", ["bidiSupport"], "", function(){
+					// each line gets its own block, also the empty one
+					editor.set("value", "one<br><br>two");
+					editor.get("value");
+					policyGot("&nbsp;");
+					doh.is("one|\xA0|two", array.map(editor.editNode.childNodes, function(n){ return n.textContent; }).join("|"));
+				}),
+
+				withEditor("breadcrumb", ["breadcrumb"], "<p>one</p>", function(){
+					var p = plugin("Breadcrumb");
+					cursor(editor.editNode.firstChild.firstChild, 1);
+					p.updateState();
+					policyInput = [];
+					var titles = array.map(p.breadcrumbBar.getChildren(), function(button){
+						button.openDropDown();
+						button.closeDropDown();
+						return p._menuTitle.get("menuTitle");
+					});
+					doh.is(["<body> Actions", "<p> Actions"], titles);
+					policyGotNothing();
+				}),
+
+				withEditor("normalizeStyle", ["normalizestyle"], "<p>one</p>", function(){
+					cursor(editor.editNode.firstChild.firstChild, 3);
+					editor.execCommand("inserthtml", "<b>two</b>");
+					policyGot("<b>two</b>");
+					policyGot(""); // the plugin clears its node
+					doh.is("<p>one<b>two</b></p>", editor.get("value"));
+				}),
+
+				withEditor("preview", [{ name: "preview", styles: "p { color: red; }" }], "<p>one</p>", function(){
+					// an iframe takes the place of the window, so that no popup blocker gets in the way
+					var frame = domConstruct.create("iframe", null, document.body), open = window.open;
+					window.open = function(){ return frame.contentWindow; };
+					try{
+						plugin("Preview")._preview();
+					}finally{
+						window.open = open;
+					}
+					var p = frame.contentWindow.document.getElementsByTagName("p")[0];
+					doh.is("one", p && p.innerHTML);
+					doh.t(array.some(policyInput, function(html){
+						return /^<html>[^]*<p>one<\/p>[^]*<\/html>$/.test(html);
+					}), "policy got the document");
+					domConstruct.destroy(frame);
+				}),
+
+				withEditor("statusBar", ["statusbar"], "", function(){
+					editor.statusBar.set("value", "<b>saved</b>");
+					policyGot("<b>saved</b>");
+					doh.is("<b>saved</b>", editor.statusBar.get("value"));
+				}),
+
+				tableTest("insertTableRowBefore", "\xA0/a"),
+				tableTest("insertTableRowAfter", "a/\xA0"),
+				tableTest("insertTableColumnBefore", "\xA0,a"),
+				tableTest("insertTableColumnAfter", "a,\xA0")
+			]);
+
+			doh.register("nothing bypassed the policy", [
+				{
+					name: "no violations",
+					timeout: 5000,
+					runTest: function(){
+						// violations in the iframes are reported asynchronously
+						var d = new doh.Deferred();
+						setTimeout(d.getTestCallback(function(){
+							doh.is([], trustedTypesViolations);
+						}), 500);
+						return d;
+					}
+				}
+			]);
+
+			doh.run();
+		});
+	</script>
+</head>
+<body class="claro">
+</body>
+</html>

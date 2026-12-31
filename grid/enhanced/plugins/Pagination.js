@@ -6,6 +6,7 @@ define([
 	"dojo/_base/lang",
 	"dojo/_base/html",
 	"dojo/_base/event",
+	"dojo/dom-attr",
 	"dojo/query",
 	"dojo/string",
 	"dojo/keys",
@@ -22,7 +23,7 @@ define([
 	"dijit/_WidgetsInTemplateMixin",
 	"dojox/html/metrics",
 	"dojo/i18n!../nls/Pagination"
-], function(kernel, declare, array, connect, lang, html, event, query,
+], function(kernel, declare, array, connect, lang, html, event, domAttr, query,
 	string, keys, template, Dialog, layers, _Plugin, EnhancedGrid,
 	Button, NumberTextBox, dijitFocus, _Widget, _TemplatedMixin, _WidgetsInTemplateMixin, metrics, nls){
 		
@@ -45,7 +46,7 @@ var _GotoPagePane = declare("dojox.grid.enhanced.plugins.pagination._GotoPagePan
 	},
 	postCreate: function(){
 		this.inherited(arguments);
-		this._mainMsgNode.innerHTML = this.plugin._nls[12];
+		domAttr.set(this._mainMsgNode, "textContent", this.plugin._nls[12]);
 		this._confirmBtn.set("label", this.plugin._nls[14]);
 		this._confirmBtn.set("disabled", true);
 		this._cancelBtn.set("label", this.plugin._nls[15]);
@@ -88,7 +89,7 @@ var _GotoPageDialog = declare("dojox.grid.enhanced.plugins.pagination._GotoPageD
 	_updatePageCount: function(){
 		this.pageCount = this.plugin.getTotalPageNum();
 		this.dlgPane._pageInputBox.constraints = {fractional:false, min:1, max:this.pageCount};
-		this.dlgPane._pageLabelNode.innerHTML = string.substitute(this.plugin._nls[13], [this.pageCount]);
+		domAttr.set(this.dlgPane._pageLabelNode, "textContent", string.substitute(this.plugin._nls[13], [this.pageCount]));
 	},
 	showDialog: function(){
 		this._updatePageCount();
@@ -406,7 +407,7 @@ var _Paginator = declare("dojox.grid.enhanced.plugins._Paginator", [_Widget, _Te
 				return maxSize <= 0 || maxSize == 1 ? nls[5] : nls[4];
 			};
 		if(this.description && this.descriptionDiv){
-			this.descriptionDiv.innerHTML = maxSize > 0 ? string.substitute(nls[0], [getItemTitle(), maxSize, s.startIdx + 1, s.endIdx + 1]) : "0 " + getItemTitle();
+			domAttr.set(this.descriptionDiv, "textContent", maxSize > 0 ? string.substitute(nls[0], [getItemTitle(), maxSize, s.startIdx + 1, s.endIdx + 1]) : "0 " + getItemTitle());
 		}
 	},
 	_updateSizeSwitch: function(){

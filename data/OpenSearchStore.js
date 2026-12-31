@@ -4,10 +4,10 @@ define([
 	"dojo/_base/declare", // declare
 	"dojo/_base/xhr", // dojo.xhrGet
 	"dojo/_base/array", // dojo.forEach
-	"dojo/_base/window", // dojo.doc
 	"dojo/query",
 	"dojo/data/util/simpleFetch",
-	"dojox/xml/parser"], function (kernel, lang, declare, dxhr, array, window, query, simpleFetch, parser) {
+	"dojox/xml/parser",
+	"dojo/dom-construct"], function (kernel, lang, declare, dxhr, array, query, simpleFetch, parser, domConstruct) {
 kernel.experimental("dojox.data.OpenSearchStore");
 
 var OpenSearchStore = declare("dojox.data.OpenSearchStore", null, {
@@ -246,9 +246,7 @@ var OpenSearchStore = declare("dojox.data.OpenSearchStore", null, {
 	},
 	
 	_processOSDxml: function(data){
-		var div = window.doc.createElement("div");
-		div.innerHTML = data;
-		return query(this.itemPath, div);
+		return query(this.itemPath, domConstruct.parseHtml(data));
 	},
 	
 	_processItemxml: function(item, attribute){

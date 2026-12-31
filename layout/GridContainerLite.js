@@ -132,7 +132,7 @@ define([
 			if(this.doLayout){
 				this._border = {
 					h: has("ie") ? geom.getBorderExtents(this.gridContainerTable).h : 0,
-					w: (has("ie") == 6) ? 1 : 0
+					w: 0
 				};
 			}else{
 				domStyle.set(this.domNode, "overflowY", "hidden");

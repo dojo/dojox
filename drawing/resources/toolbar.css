@@ -35,10 +35,6 @@
 	margin-right:5px;
 }
 
-.dj_ie6 .drawingToolbar .drawingButton {
-
-	filter:progid:DXImageTransform.Microsoft.AlphaImageLoader(enabled=true, sizingMethod=scale src='images/tool_sprites.png');	
-}
 .vertical.drawingToolbar .drawingButton{
 	margin-bottom:5px;
 	margin-right:0px;
@@ -111,10 +107,6 @@
 	background-position:-351px 0px;
 }
 
-.dj_ie6 .drawingToolbar .drawingButton .icon {
-	
-	filter:progid:DXImageTransform.Microsoft.AlphaImageLoader(enabled=true, sizingMethod=scale src='images/tool_icons.png');
-}
 
 
 

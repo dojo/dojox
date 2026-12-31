@@ -1,5 +1,5 @@
 define("dojox/widget/MultiSelectCalendar", [
-    "dojo/main", "dijit",
+    "dojo/main", "dijit", "dojo/dom-attr",
     "dojo/text!./MultiSelectCalendar/MultiSelectCalendar.html",
     "dojo/cldr/supplemental",
     "dojo/date", "dojo/date/stamp",
@@ -7,7 +7,7 @@ define("dojox/widget/MultiSelectCalendar", [
     "dijit/_Widget", "dijit/_TemplatedMixin", "dijit/_WidgetsInTemplateMixin",
 	"dijit/_CssStateMixin", "dijit/form/DropDownButton", "dijit/typematic"
 ],
-    function(dojo, dijit, template, supplemental, date, stamp, locale,
+    function(dojo, dijit, domAttr, template, supplemental, date, stamp, locale,
 		_Widget, _TemplatedMixin, _WidgetsInTemplateMixin,
 		_CssStateMixin, DropDownButton, typematic) {
 
@@ -293,9 +293,9 @@ var MultiSelectCalendar = dojo.declare(
 			// Set name of current month and also fill in spacer element with all the month names
 			// (invisible) so that the maximum width will affect layout.   But not on IE6 because then
 			// the center <TH> overlaps the right <TH> (due to a browser bug).
-			this.monthDropDownButton.containerNode.innerHTML =
-				(dojo.isIE == 6 ? "" : "<div class='dijitSpacer'>" + this.monthDropDownButton.dropDown.domNode.innerHTML + "</div>") +
-				"<div class='dijitCalendarMonthLabel dijitCalendarCurrentMonthLabel'>" +  monthNames[month.getMonth()] + "</div>";
+			domAttr.set(this.monthDropDownButton.containerNode, "innerHTML",
+				"<div class='dijitSpacer'>" + this.monthDropDownButton.dropDown.domNode.innerHTML + "</div>" +
+				"<div class='dijitCalendarMonthLabel dijitCalendarCurrentMonthLabel'>" +  monthNames[month.getMonth()] + "</div>");
 
 			// Fill in localized prev/current/next years
 			var y = month.getFullYear() - 1;
@@ -961,9 +961,9 @@ var MonthDropDown = MultiSelectCalendar._MonthDropDown = dojo.declare("dojox.wid
 		"dojoAttachEvent='onclick:_onClick,onmouseover:_onMenuHover,onmouseout:_onMenuHover'></div>",
 
 	_setMonthsAttr: function(/*String[]*/ months){
-		this.domNode.innerHTML = dojo.map(months, function(month, idx){
+		domAttr.set(this.domNode, "innerHTML", dojo.map(months, function(month, idx){
 				return month ? "<div class='dijitCalendarMonthLabel' month='" + idx +"'>" + month + "</div>" : "";
-			}).join("");
+			}).join(""));
 	},
 
 	_onClick: function(/*Event*/ evt){

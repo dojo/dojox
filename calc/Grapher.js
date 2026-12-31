@@ -2,6 +2,7 @@ define([
 	"dojo/_base/declare",
 	"dojo/_base/lang",
 	"dojo/_base/window",
+	"dojo/dom-attr",
 	"dojo/dom-construct",
 	"dojo/dom-class",
 	"dojo/dom-style",
@@ -25,7 +26,7 @@ define([
 	"dojox/calc/_Executor",
 	"dijit/form/Button", // template
 	"dijit/form/Select" // template
-], function(declare, lang, win, domConstruct, domClass, domStyle, WidgetBase, WidgetsInTemplateMixin, TemplatedMixin, math, registry, DropDownButton, TooltipDialog, TextBox, CheckBox, ColorPalette, Chart, axis2d, plot2d, Lines, Tufte, colors, template, calc){
+], function(declare, lang, win, domAttr, domConstruct, domClass, domStyle, WidgetBase, WidgetsInTemplateMixin, TemplatedMixin, math, registry, DropDownButton, TooltipDialog, TextBox, CheckBox, ColorPalette, Chart, axis2d, plot2d, Lines, Tufte, colors, template, calc){
 
 	var
 		epsilon = 1e-15 / 9,
@@ -217,8 +218,7 @@ define([
 			domClass.add(d, "dojoxCalcStatusBox");*/
 
 			td = tr.insertCell(-1);
-			d = domConstruct.create('fieldset');
-			d.innerHTML = "Hidden";
+			d = domConstruct.create('fieldset', { textContent: "Hidden" });
 			this.array[tr.rowIndex][this.statusIndex] = d;
 			domClass.add(d, "dojoxCalcStatusBox");
 			td.appendChild(d);
@@ -246,7 +246,7 @@ define([
 			//		index of this.array as well as a row index
 			// status: String
 			//		either Error, Hidden, or Drawn
-			this.array[i][this.statusIndex].innerHTML = status; //this.array[i][this.statusIndex].set("value", status);
+			domAttr.set(this.array[i][this.statusIndex], "textContent", status); //this.array[i][this.statusIndex].set("value", status);
 		},
 		changedColor: function(){
 			// summary:

@@ -21,13 +21,9 @@ function(lang, declare, arr, Color, has, config, dom, domGeom, kernel, g, gs, pa
 	vml.xmlns = "urn:schemas-microsoft-com:vml";
 
 	document.namespaces.add("v", vml.xmlns);
-	var vmlElems = ["*", "group", "roundrect", "oval", "shape", "rect", "imagedata", "path", "textpath", "text"],
-		i = 0, l = 1, s = document.createStyleSheet();
-	if(has("ie") >= 8){
-		i = 1;
-		l = vmlElems.length;
-	}
-	for (; i < l; ++i) {
+	var vmlElems = ["group", "roundrect", "oval", "shape", "rect", "imagedata", "path", "textpath", "text"],
+		s = document.createStyleSheet();
+	for (var i = 0, l = vmlElems.length; i < l; ++i) {
 		s.addRule("v\\:" + vmlElems[i], "behavior:url(#default#VML); display:inline-block");
 	}
 
@@ -470,16 +466,12 @@ function(lang, declare, arr, Color, has, config, dom, domGeom, kernel, g, gs, pa
 				}
 				parent.removeChild(this.rawNode);
 			}
-			if(has("ie") > 7){
-				var node = this.rawNode.ownerDocument.createElement("v:roundrect");
-				node.arcsize = r;
-				node.style.display = "inline-block";
-				vml._reparentEvents(node, this.rawNode);
-				this.rawNode = node;
-				this.rawNode.__gfxObject__ = this;
-			}else{
-				this.rawNode.arcsize = r;
-			}
+			var node = this.rawNode.ownerDocument.createElement("v:roundrect");
+			node.arcsize = r;
+			node.style.display = "inline-block";
+			vml._reparentEvents(node, this.rawNode);
+			this.rawNode = node;
+			this.rawNode.__gfxObject__ = this;
 			if(parent){
 				if(before){
 					parent.insertBefore(this.rawNode, before);
@@ -1199,9 +1191,7 @@ function(lang, declare, arr, Color, has, config, dom, domGeom, kernel, g, gs, pa
 			r = s.rawNode = p.ownerDocument.createElement("v:group"),
 			cs = c.style, rs = r.style;
 
-		if(has("ie") > 7){
-			rs.display = "inline-block";
-		}
+		rs.display = "inline-block";
 
 		s._parent = p;
 		s._nodes.push(c);	// other elements will be deleted as parts of "c"
@@ -1367,9 +1357,7 @@ function(lang, declare, arr, Color, has, config, dom, domGeom, kernel, g, gs, pa
 			if(!this.rawNode) return null;
 			var shape = new vml.Rect,
 				node = this.rawNode.ownerDocument.createElement("v:roundrect");
-			if(has("ie") > 7){
-				node.style.display = "inline-block";
-			}
+			node.style.display = "inline-block";
 			shape.setRawNode(node);
 			this.rawNode.appendChild(node);
 			shape.setShape(rect);

@@ -1,6 +1,6 @@
-define(["dojo","dijit/popup","../../library/greek","dijit/focus","dijit/_Widget","dijit/_TemplatedMixin",
+define(["dojo","dojo/dom-attr","dojo/dom-construct","dijit/popup","../../library/greek","dijit/focus","dijit/_Widget","dijit/_TemplatedMixin",
 "dijit/_PaletteMixin","dojo/i18n!dojox/editor/plugins/nls/latinEntities"],
-function(dojo, popup, greek, focus, Widget, TemplatedMixin, PaletteMixin, latinEntities){
+function(dojo, domAttr, domConstruct, popup, greek, focus, Widget, TemplatedMixin, PaletteMixin, latinEntities){
 
 //dojo.requireLocalization("dojox.editor.plugins", "latinEntities");
 
@@ -29,7 +29,7 @@ var Greeks = dojo.declare(null,
 
 	fillCell: function(/*DOMNode*/ cell){
 		// Deal with entities that have keys which are reserved words.
-		cell.innerHTML = "&"+this._alias+";";
+		domAttr.set(cell, "textContent", String.fromCharCode(greek[this._alias]));
 	}
 });
 
@@ -248,10 +248,10 @@ return dojo.declare("dojox.drawing.plugins.drawing.GreekPalette",
 			var ehtml = dye.getValue();
 			var ename = dye._alias;
                         //console.warn("Greek help: ",dye._alias);
-			this.previewNode.innerHTML=ehtml;
+			domAttr.set(this.previewNode, "textContent", ehtml);
 		}else{
-			this.previewNode.innerHTML="";
-			this.descNode.innerHTML="";
+			domConstruct.empty(this.previewNode);
+			domConstruct.empty(this.descNode);
 		}
 	},
 	

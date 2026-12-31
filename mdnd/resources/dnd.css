@@ -20,15 +20,6 @@
 	-khtml-opacity:0.17; 
 	-moz-opacity:0.17;
 }
-.dj_ie6 .dropIndicator div{
-	position:relative;
-	height:100%;
-	background-color:#000;
-	filter:alpha(opacity=17); 
-}
-.dj_ie6 .dropIndicator{
-	_margin:10px;
-}
 .dndCover{
 	background-image:url(../../layout/resources/icons/pixel.gif);
 	position:absolute;
@@ -64,15 +55,6 @@
 	-khtml-opacity:0.17; 
 	-moz-opacity:0.17;
 }
-.dj_ie6 .dropIndicator div{
-	position:relative;
-	height:100%;
-	background-color:#000;
-	filter:alpha(opacity=17); 
-}
-.dj_ie6 .dropIndicator{
-	_margin:10px;
-}
 .dndCover{
 	background-image:url(data:image/gif;base64,R0lGODlhAQABAID/AMDAwAAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw%3D%3D);
 	position:absolute;
@@ -82,13 +64,6 @@
 	height:1000px;
 	z-index:9999;
 	cursor:move;
-}
-
-.dj_ie6 .orange .dndCover, .dj_ie7 .orange .dndCover{
-/*
-    the following url does not exist; commented out to quiet build errors; tracked at #15695
-	background-image:url(../../images/oaf/pixel.gif);
-*/
 }
 
 .orange .dndCover2{

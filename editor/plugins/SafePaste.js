@@ -38,7 +38,9 @@ var SafePaste = dojo.declare("dojox.editor.plugins.SafePaste", [PasteFromWord],{
 		strings.height = this.height || "300px";
 
 		this._dialog = new dijit.Dialog({title: strings["paste"]}).placeAt(dojo.body());
-		this._dialog.set("content", dojo.string.substitute(this._template, strings));
+		this._dialog.set("content", dojo.string.substitute(this._template, strings, function(value){
+			return value == null ? value : dojo.string.escape("" + value);
+		}));
 
 		// Make it translucent so we can fade in the window when the RTE is created.
 		// the RTE has to be created 'visible, and this is a ncie trick to make the creation

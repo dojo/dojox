@@ -10,6 +10,7 @@ dojo.require("dojo.string");
 dojo.require("dojo.fx");
 dojo.require("dijit._Widget");
 dojo.require("dijit._Templated");
+dojo.require("dojox.html.sanitizeHref");
 
 dojo.declare("dojox.image.SlideShow",
 	[dijit._Widget, dijit._Templated],
@@ -463,7 +464,7 @@ dojo.declare("dojox.image.SlideShow",
 			});
 			div._img = img;
 
-			var link = _this.imageStore.getValue(item,_this.linkAttr);
+			var link = dojox.html.sanitizeHref(_this.imageStore.getValue(item,_this.linkAttr));
 			if(!link || _this.noLink){
 				div.appendChild(img);
 			}else{
@@ -559,11 +560,11 @@ dojo.declare("dojox.image.SlideShow",
 		// title: String
 		//		The String title of the image
 
-		this.titleNode.innerHTML = dojo.string.substitute(this.titleTemplate,{
-			title: title,
+		dojo.attr(this.titleNode, "innerHTML", dojo.string.substitute(this.titleTemplate,{
+			title: dojo.string.escape(String(title)),
 			current: 1 + this.imageIndex,
 			total: this.maxPhotos || ""
-		});
+		}));
 	},
 	
 	_fitImage: function(img) {

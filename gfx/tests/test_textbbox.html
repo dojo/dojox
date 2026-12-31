@@ -2,8 +2,29 @@
 <html>
 <head>
 	<title>Test text bbox</title>
-	<script type="text/javascript" src="../../../dojo/dojo.js" data-dojo-config="isDebug: true, packageMap:[{name:'doh',location:'util/doh'}]"></script>
-	<script type="text/javascript">
+	<!-- The page has a Content Security Policy whose script-src has no 'unsafe-inline' and 'unsafe-eval', and it
+		enforces Trusted Types, as html/tests/csp.html does. dojox-test is the policy that dojoConfig gives to Dojo. -->
+	<meta http-equiv="Content-Security-Policy" content="script-src 'nonce-dojox-test' 'strict-dynamic'; require-trusted-types-for 'script'; trusted-types dojox-test">
+	<script type="text/javascript" nonce="dojox-test">
+		var dojoConfig = {
+			async: true,
+			isDebug: true,
+			packageMap: [{name: 'doh', location: 'util/doh'}],
+			has: { "csp-restrictions": true }
+		};
+		if(typeof trustedTypes !== "undefined"){
+			dojoConfig.trustedTypesPolicy = trustedTypes.createPolicy("dojox-test", {
+				createHTML: function(html){
+					return html;
+				},
+				createScriptURL: function(url){
+					return url;
+				}
+			});
+		}
+	</script>
+	<script type="text/javascript" nonce="dojox-test" src="../../../dojo/dojo.js"></script>
+	<script type="text/javascript" nonce="dojox-test">
 		require([
 			"doh/runner",
 			"dojo/ready",

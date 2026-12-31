@@ -79,7 +79,6 @@
 */
 .tundra .dojoxCheckedMultiSelect .dojoxCheckedMultiSelectWrapper {
 	background:#fff url("../../../dijit/themes/tundra/images/validationInputBg.png") repeat-x top left;
-	#background:#fff url('../../../dijit/themes/tundra/images/validationInputBg.gif') repeat-x top left;
 	border:1px solid #b3b3b3;
 	line-height: normal;
 }
@@ -96,7 +95,6 @@
 */
 .soria .dojoxCheckedMultiSelect .dojoxCheckedMultiSelectWrapper {
 	background:#fff url("../../../dijit/themes/soria/images/validationInputBg.png") repeat-x top left;
-	#background:#fff url('../../../dijit/themes/soria/images/validationInputBg.gif') repeat-x top left;
 	border:1px solid #8ba0bd;
 	line-height: normal;
 }
@@ -113,7 +111,6 @@
 */
 .nihilo .dojoxCheckedMultiSelect .dojoxCheckedMultiSelectWrapper {
 	background:#fff url("../../../dijit/themes/nihilo/images/validationInputBg.png") repeat-x top left;
-	#background:#fff url('../../../dijit/themes/nihilo/images/validationInputBg.gif') repeat-x top left;
 	border:1px solid #d3d3d3;
 	line-height: normal;
 }
@@ -167,10 +164,6 @@
 	height: 16px;
 }
 
-.dj_ie6 .claro .dojoxCheckedMultiSelectMenuItemIcon {
-	background-image: url('../../../dijit/themes/claro/form/images/checkboxRadioButtonStates.png');
-}
-
 .claro .dojoxCheckedMultiSelectMenuItemChecked .dojoxCheckedMultiSelectMenuCheckBoxItemIcon {
 	background-position: 0;
 }
@@ -194,10 +187,6 @@
 .claro .dojoxCheckedMultiSelect .dijitButtonNode {
 	border: 0 solid #b5bcc7;
 	border-width: 0 0 0 0;
-}
-
-.dj_ie6 .claro .dojoxCheckedMultiSelectButton, .dj_ie6 .claro .dojoxCheckedMultiSelect .dojoxCheckedMultiSelectButton .dijitButtonNode {
-	background-image: none;
 }
 
 .claro .dojoxCheckedMultiSelectButton .dijitButtonContents {

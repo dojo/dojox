@@ -5,8 +5,9 @@ define([
 	"dojo/_base/window",
 	"dojo/dom",
 	"dojo/dom-construct",
+	"dojo/string",
 	"dojo/domReady!" // fixes doc.readyState in Fx<=3.5
-], function (dojo, lang, has, windowUtil, domUtil, domConstruct) {
+], function (dojo, lang, has, windowUtil, domUtil, domConstruct, stringUtil) {
 	// module:
 	//		dojox/embed/Quicktime
 	// summary:
@@ -68,12 +69,12 @@ define([
 			if(!kwArgs){ return null; }
 			var s = '<object classid="clsid:02BF25D5-8C17-4B23-BC80-D3488ABDDC6B" '
 				+ 'codebase="http://www.apple.com/qtactivex/qtplugin.cab#version=6,0,2,0" '
-				+ 'id="' + kwArgs.id + '" '
-				+ 'width="' + kwArgs.width + '" '
-				+ 'height="' + kwArgs.height + '">'
-				+ '<param name="src" value="' + kwArgs.path + '"/>';
+				+ 'id="' + stringUtil.escape(String(kwArgs.id)) + '" '
+				+ 'width="' + stringUtil.escape(String(kwArgs.width)) + '" '
+				+ 'height="' + stringUtil.escape(String(kwArgs.height)) + '">'
+				+ '<param name="src" value="' + stringUtil.escape(String(kwArgs.path)) + '"/>';
 			for(var p in kwArgs.params||{}){
-				s += '<param name="' + p + '" value="' + kwArgs.params[p] + '"/>';
+				s += '<param name="' + stringUtil.escape(p) + '" value="' + stringUtil.escape(String(kwArgs.params[p])) + '"/>';
 			}
 			s += '</object>';
 			return { id: kwArgs.id, markup: s };
@@ -93,15 +94,15 @@ define([
 
 			kwArgs = prep(kwArgs);
 			if(!kwArgs){ return null; }
-			var s = '<embed type="video/quicktime" src="' + kwArgs.path + '" '
-				+ 'id="' + kwArgs.id + '" '
-				+ 'name="' + kwArgs.id + '" '
+			var s = '<embed type="video/quicktime" src="' + stringUtil.escape(String(kwArgs.path)) + '" '
+				+ 'id="' + stringUtil.escape(String(kwArgs.id)) + '" '
+				+ 'name="' + stringUtil.escape(String(kwArgs.id)) + '" '
 				+ 'pluginspage="www.apple.com/quicktime/download" '
 				+ 'enablejavascript="true" '
-				+ 'width="' + kwArgs.width + '" '
-				+ 'height="' + kwArgs.height + '"';
+				+ 'width="' + stringUtil.escape(String(kwArgs.width)) + '" '
+				+ 'height="' + stringUtil.escape(String(kwArgs.height)) + '"';
 			for(var p in kwArgs.params||{}){
-				s += ' ' + p + '="' + kwArgs.params[p] + '"';
+				s += ' ' + stringUtil.escape(p) + '="' + stringUtil.escape(String(kwArgs.params[p])) + '"';
 			}
 			s += '></embed>';
 			return { id: kwArgs.id, markup: s };

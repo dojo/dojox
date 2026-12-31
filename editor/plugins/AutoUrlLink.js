@@ -93,7 +93,7 @@ var AutoUrlLink = dojo.declare("dojox.editor.plugins.AutoUrlLink", [_Plugin], {
 					range.setEnd(node, item.end);
 					selection.removeAllRanges();
 					selection.addRange(range);
-					ed.execCommand("insertHTML", dojo.string.substitute(template, {url: range.toString()}));
+					ed.execCommand("insertHTML", dojo.string.substitute(template, {url: dojo.string.escape(range.toString())}));
 					cost += item.end;
 					item = result.shift();
 					linked = true;

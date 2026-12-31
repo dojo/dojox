@@ -117,7 +117,7 @@ define([
 		// if cssUrl is set it will adjust paths accordingly
 		styles.attributes = [];
 
-		cont = cont.replace(/<[!][-][-](.|\s)*?[-][-]>/g,
+		cont = cont.replace(/<[!][-][-][\s\S]*?[-][-]>/g,
 			function(comment){
 				return comment.replace(/<(\/?)style\b/ig,"&lt;$1Style").replace(/<(\/?)link\b/ig,"&lt;$1Link").replace(/@import "/ig,"@ import \"");
 			}
@@ -156,7 +156,7 @@ define([
 
 		//Update script tags nested in comments so that the script tag collector doesn't pick
 		//them up.
-		cont = cont.replace(/<[!][-][-](.|\s)*?[-][-]>/g,
+		cont = cont.replace(/<[!][-][-][\s\S]*?[-][-]>/g,
 			function(comment){
 				return comment.replace(/<(\/?)script\b/ig,"&lt;$1Script");
 			}

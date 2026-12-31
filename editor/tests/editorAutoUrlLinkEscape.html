@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<title>dojox.editor.plugins.AutoUrlLink escaping</title>
+	<script>var djConfig = { isDebug:true }</script>
+	<script src="../../../dojo/dojo.js"></script>
+	<script type="text/javascript">
+		dojo.require("doh.runner");
+		dojo.require("dijit.Editor");
+		dojo.require("dojox.editor.plugins.AutoUrlLink");
+
+		var RAW = "http://a.test/<img/src/onerror=parent.autoUrlMarker=(parent.autoUrlMarker||0)+1>";
+		var ESCAPED = RAW.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+		// Create an editor holding the given HTML, put the caret at the end of its
+		// first text node and run the plugin's URL recognition on it.
+		function recognize(html){
+			var d = new doh.Deferred();
+			var ed = new dijit.Editor({ extraPlugins: ["autourllink"] }, dojo.create("div", null, dojo.body()));
+			ed.startup();
+			ed.onLoadDeferred.addCallback(function(){
+				ed.set("value", html);
+				var plugin;
+				dojo.forEach(ed._plugins, function(p){
+					if(p && p.declaredClass == "dojox.editor.plugins.AutoUrlLink"){ plugin = p; }
+				});
+				var node = ed.editNode.firstChild;
+				while(node && node.nodeType != 3){ node = node.firstChild; }
+				var sel = ed.window.getSelection(), range = ed.document.createRange();
+				range.setStart(node, node.nodeValue.length);
+				range.collapse(true);
+				sel.removeAllRanges();
+				sel.addRange(range);
+				plugin._saved = node;
+				plugin._recognize();
+				// give a possible onerror handler time to fire
+				setTimeout(function(){ d.callback(ed); }, 500);
+			});
+			return d;
+		}
+
+		dojo.addOnLoad(function(){
+			doh.register("dojox.editor.tests.editorAutoUrlLinkEscape", [
+				{
+					name: "markup characters in a recognized URL are not parsed as HTML",
+					timeout: 15000,
+					runTest: function(t){
+						window.autoUrlMarker = 0;
+						var d = recognize("<p>" + ESCAPED + "</p>");
+						d.addCallback(function(ed){
+							t.is(0, ed.document.getElementsByTagName("img").length, "injected element present");
+							t.is(0, window.autoUrlMarker, "onerror handler ran");
+							var links = ed.editNode.getElementsByTagName("a");
+							t.is(1, links.length);
+							t.is(RAW, links[0].textContent);
+							t.is(RAW, links[0].getAttribute("href"));
+							t.is(RAW, links[0].getAttribute("_djrealurl"));
+							t.t(ed.get("value").indexOf("<img") < 0, "live markup in value");
+							return true;
+						});
+						return d;
+					}
+				},
+				{
+					name: "a plain URL is still turned into a link",
+					timeout: 15000,
+					runTest: function(t){
+						var url = "http://www.example.com/path?a=1&b=2";
+						var d = recognize("<p>" + url.replace(/&/g, "&amp;") + "</p>");
+						d.addCallback(function(ed){
+							var links = ed.editNode.getElementsByTagName("a");
+							t.is(1, links.length);
+							t.is(url, links[0].getAttribute("href"));
+							t.is(url, links[0].getAttribute("_djrealurl"));
+							t.is(url, links[0].textContent);
+							return true;
+						});
+						return d;
+					}
+				}
+			]);
+			doh.run();
+		});
+	</script>
+</head>
+<body>
+</body>
+</html>
