@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="utf-8">
+	<!-- The page enforces Trusted Types. dojox-test is the policy that dojoConfig gives to Dojo; its
+		createHTML() records what it gets. The default policy records and blocks every string that reaches a
+		sink without going through dojox-test, code for eval() too.
+		Here are the folders with only a few assignments of HTML; some others have their own trustedTypes.html. -->
+	<meta http-equiv="Content-Security-Policy" content="require-trusted-types-for 'script'; trusted-types dojox-test default">
+	<title>dojox on a page that enforces Trusted Types</title>
+	<style>
+		.drawing { width: 300px; height: 200px; }
+	</style>
+	<script>
+		var violations = [],
+			policyInput = [];
+		var dojoConfig = {
+			async: true,
+			locale: "en-us",
+			has: { "csp-restrictions": true }
+		};
+		if(typeof trustedTypes !== "undefined"){
+			var block = function(value, type, sink){
+				violations.push(sink + ": " + value);
+				return null;
+			};
+			trustedTypes.createPolicy("default", {
+				createHTML: block,
+				createScriptURL: block,
+				createScript: block
+			});
+			dojoConfig.trustedTypesPolicy = trustedTypes.createPolicy("dojox-test", {
+				createHTML: function(html){
+					if(html){ // domConstruct.empty() gives ""
+						policyInput.push(String(html));
+					}
+					return html;
+				},
+				createScriptURL: function(url){
+					return url;
+				}
+			});
+		}
+	</script>
+	<script src="../../dojo/dojo.js"></script>
+	<script>
+		require([
+			"doh/runner",
+			"dojo/_base/array",
+			"dojo/_base/declare",
+			"dojo/aspect",
+			"dojo/dom-construct",
+			"dojo/query",
+			"dijit/_Widget",
+			"dojox/drawing/Drawing",
+			"dojox/drawing/plugins/drawing/GreekPalette",
+			"dojox/drawing/ui/Tooltip",
+			"dojox/drawing/ui/dom/Toolbar",
+			"dojox/dtl/_base",
+			"dojox/dtl/_DomTemplated",
+			"dojox/dtl/Inline",
+			"dojox/fx/text",
+			"dojox/drawing/plugins/drawing/Grid",
+			"dojox/drawing/tools/Arrow",
+			"dojox/drawing/tools/Line",
+			"dojox/drawing/tools/Rect",
+			"dojox/drawing/tools/custom/Vector",
+			"dojox/drawing/ui/dom/Zoom",
+			"dojox/dtl/Context",
+			"dojox/dtl/ext-dojo/NodeList",
+			"dojox/dtl/tag/loader",
+			"dojo/domReady!"
+		], function(doh, array, declare, aspect, domConstruct, query, _Widget, Drawing,
+					GreekPalette, Tooltip, Toolbar, dtl, _DomTemplated, Inline, text){
+
+			function place(html, tag){
+				return domConstruct.create(tag || "div", html ? { innerHTML: html } : null, document.body);
+			}
+
+			// Checks that nothing reached a sink without going through the configured policy since start(),
+			// and that the policy got each of the expected strings.
+			function start(){
+				violations = [];
+				policyInput = [];
+			}
+			function check(expectedPolicyInput){
+				doh.is([], violations, "written without the policy");
+				for(var i = 0; i < (expectedPolicyInput || []).length; i++){
+					doh.t(array.indexOf(policyInput, expectedPolicyInput[i]) >= 0,
+						"policy got " + expectedPolicyInput[i] + " (got: " + policyInput.join(" | ") + ")");
+				}
+			}
+
+			// Checks that what was written since start() was set as text: the policy got nothing.
+			function checkText(){
+				check();
+				doh.is([], policyInput, "text given to the policy as HTML");
+			}
+
+			// a test that gets a doh.Deferred
+			function async(name, run){
+				return {
+					name: name,
+					timeout: 10000,
+					runTest: function(){
+						var d = new doh.Deferred();
+						start();
+						run(d);
+						return d;
+					}
+				};
+			}
+
+			if(typeof trustedTypes === "undefined"){
+				doh.register("trustedTypes", [
+					function skipped(){
+						console.log("Trusted Types not supported by this browser; tests skipped");
+					}
+				]);
+				doh.run();
+				return;
+			}
+
+			var drawing;
+			doh.register("drawing", [
+				async("toolbar", function(d){
+					var node = place();
+					node.className = "drawing";
+					node.id = "drawing";
+					drawing = new Drawing({ id: "drawing" }, node);
+					var toolbar = place("<div tool='dojox.drawing.tools.Rect' selected='true'>Rect</div>" +
+						"<div plugin='dojox.drawing.ui.dom.Zoom' options='{zoomInc:.1, minZoom:.5, maxZoom:2}'>Zoom</div>" +
+						"<div plugin='dojox.drawing.plugins.drawing.Grid'>Grid</div>");
+					toolbar.setAttribute("drawingId", "drawing");
+					new Toolbar({}, toolbar);
+					aspect.after(drawing, "onSurfaceReady", d.getTestCallback(function(){
+						check();
+						doh.is(1, toolbar.firstChild.childNodes.length);
+						doh.is(1, query(".iconRect", toolbar.firstChild).length);
+						doh.is(3, query("#btnZoom > div", toolbar).length);
+						doh.is("", toolbar.textContent);
+					}));
+				}),
+
+				function resize(){
+					start();
+					drawing.canvas.resize(300, 200); // measures the scrollbars
+					checkText();
+					doh.is("number", typeof drawing.canvas.getScrollWidth());
+				},
+
+				function angle(){
+					var data = { x1: 10, y1: 10, x2: 100, y2: 90 };
+					function angleOf(type, zAxis){
+						var stencil = drawing.addStencil(type, { data: data });
+						stencil.selected = true;
+						stencil.style.zAxis = zAxis;
+						start();
+						stencil.angleLabel.showAngle();
+						var result = stencil.angleLabel.getAngleNode().innerHTML;
+						checkText();
+						return result;
+					}
+					doh.is("138", angleOf("line", false));
+					doh.is("318", angleOf("arrow", false));
+					doh.is("into", angleOf("vector", true));
+				},
+
+				function tooltip(){
+					start();
+					var button = { data: { x: 0, y: 0, width: 10, height: 10 }, onOver: function(){} };
+					new Tooltip({ button: button, data: { text: "<b>Rect</b>" }, drawing: drawing, mouse: drawing.mouse });
+					button.onOver();
+					check(["<b>Rect</b>"]);
+					doh.is("Rect", query(".drawingTooltip > b")[0].innerHTML);
+				},
+
+				function greekPalette(){
+					start();
+					var p = new GreekPalette({}, place());
+					check();
+					doh.is(-1, array.indexOf(policyInput, "&alpha;"));
+					doh.is(-1, array.indexOf(policyInput, "\u03b1"));
+					doh.is("\u03b1", p._cells[0].node.innerHTML);
+					start();
+					p._setCurrent(p._cells[0].node);
+					checkText();
+					doh.is("alpha", p.previewNode.innerHTML);
+				}
+			]);
+
+			doh.register("dtl", [
+				function template(){
+					start();
+					var t = new dtl.Template("<b>{{ x }}</b>", true),
+						one = place(),
+						more = query("p", place("<p></p><p></p>"));
+					t.update(one, { x: 1 });
+					t.update(more, { x: "a & b" });
+					one.id = "templateById";
+					t.update("templateById", { x: 2 });
+					check(["<b>1</b>", "<b>a &amp; b</b>", "<b>2</b>"]);
+					doh.is("<b>2</b>", one.innerHTML);
+					doh.is("<b>a &amp; b</b>", more[1].innerHTML);
+				},
+
+				function nodeList(){
+					start();
+					var node = place();
+					query(node).dtl("<b>{{ x }}</b>", { x: 1 });
+					check(["<b>1</b>"]);
+					doh.is("<b>1</b>", node.innerHTML);
+				},
+
+				function inline(){
+					start();
+					var node = place();
+					node.text = "<b>{{ x }}</b>";
+					var w = new Inline({ context: { x: 1 } }, node);
+					w.render({ x: 2 });
+					check(["<b>1</b>", "<b>2</b>"]);
+					doh.is("<b>2</b>", w.domNode.innerHTML);
+				},
+
+				function domTemplated(){
+					start();
+					var W = declare([_Widget, _DomTemplated], {
+						templateString: "<div><p>{{ x|safe }}</p>" +
+							"<p>{% ssi \"../dtl/tests/templates/hello.html\" %}</p></div>",
+						x: "<i>1</i>"
+					});
+					var w = new W({}, place());
+					doh.t(/^<!--Test comment/.test(policyInput[0]), "policy got the test for comments");
+					check(["<i>1</i>", "Hello, <span>{{ person }}</span>\n"]);
+					doh.is("<p><i>1</i></p><p>Hello, <span>{{ person }}</span>\n</p>", w.domNode.innerHTML);
+				}
+			]);
+
+			doh.register("fx", [
+				async("text", function(d){
+					var node = place("<p>one two</p>"),
+						animation = text.explode({ node: node, words: true, duration: 20 });
+					check(["<p><span>one </span><span>two</span></p>"]);
+					doh.is(2, query("span", node).length);
+					start();
+					aspect.after(animation, "onEnd", d.getTestCallback(function(){
+						check(["<p>one two</p>"]);
+						doh.is("<p>one two</p>", node.innerHTML);
+					}));
+					animation.play();
+				})
+			]);
+
+			doh.run();
+		});
+	</script>
+</head>
+<body>
+</body>
+</html>

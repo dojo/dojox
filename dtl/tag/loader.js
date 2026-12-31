@@ -2,8 +2,9 @@ define([
 	"dojo/_base/lang",
 	"../_base",
 	"dojo/_base/array",
-	"dojo/_base/connect"
-], function(lang,dd,array,connect){
+	"dojo/_base/connect",
+	"dojo/dom-construct"
+], function(lang,dd,array,connect,domConstruct){
 
 	var ddtl = lang.getObject("tag.loader", true, dd);
 	/*=====
@@ -198,8 +199,7 @@ define([
 				}else{
 					if(!cache[location]){
 						var nodelist = [];
-						var div = document.createElement("div");
-						div.innerHTML = dd.text._resolveTemplateArg(location, true);
+						var div = domConstruct.create("div", { innerHTML: dd.text._resolveTemplateArg(location, true) });
 						var children = div.childNodes;
 						while(children.length){
 							var removed = div.removeChild(children[0]);
