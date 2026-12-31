@@ -7,6 +7,7 @@ define([
 	"dojo/_base/event",
 	"dojo/_base/html",
 	"dojo/_base/window",
+	"dojo/dom-attr",
 	"dojo/query",
 	"dijit/_Widget",
 	"dijit/_TemplatedMixin",
@@ -16,7 +17,7 @@ define([
 	"dojo/string",
 	"dijit/focus",
 	"dojo/text!../../templates/FilterBar.html"
-], function(declare, array, connect, lang, has, event, html, win, query, _Widget,
+], function(declare, array, connect, lang, has, event, html, win, domAttr, query, _Widget,
 	_TemplatedMixin, _WidgetsInTemplateMixin, fx, baseFx, string, dijitFocus, template){
 
 var _focusClass = "dojoxGridFBarHover",
@@ -331,7 +332,7 @@ return declare("dojox.grid.enhanced.plugins.filter.FilterBar", [_Widget, _Templa
 			msg = string.substitute(p.nls["filterBarMsgNoFilterTemplate"], [originSize, itemsName]);
 			html.removeClass(this.domNode, _filteredClass);
 		}
-		this.statusBarNode.innerHTML = msg;
+		domAttr.set(this.statusBarNode, "textContent", msg);
 		this._focusPos = 0;
 	},
 	_initAriaInfo: function(){

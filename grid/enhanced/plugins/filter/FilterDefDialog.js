@@ -6,6 +6,7 @@ define([
 	"dojo/_base/event",
 	"dojo/_base/html",
 	"dojo/_base/sniff",
+	"dojo/dom-attr",
 	"dojo/keys",
 	"dojo/on",
 	"dojo/string",
@@ -35,7 +36,7 @@ define([
 	"dijit/form/RadioButton",
 	"dojox/html/ellipsis",
 	"../../../cells/dijit"
-], function(declare, array, connect, lang, event, html, has, keys, on, string, win, dateLocale, 
+], function(declare, array, connect, lang, event, html, has, domAttr, keys, on, string, win, dateLocale, 
 	FilterBuilder, Dialog, ComboBox, TextBox, NumberTextBox, DateTextBox, TimeTextBox, Button, 
 	AccordionContainer, ContentPane, _Widget, _TemplatedMixin, _WidgetsInTemplateMixin, dijitFocus,
 	metrics, dijitA11y, defPaneTemplate, criteriaTemplate, boolValueTemplate){
@@ -342,7 +343,7 @@ var CriteriaBox = declare("dojox.grid.enhanced.plugins.filter.CriteriaBox",[_Wid
 	_showSelectOrLabel: function(sel, alt){
 		var options = sel.getOptions();
 		if(options.length == 1){
-			alt.innerHTML = options[0].label;
+			domAttr.set(alt, "textContent", options[0].label);
 			html.style(sel.domNode, "display", "none");
 			html.style(alt, "display", "");
 		}else{
@@ -527,7 +528,7 @@ var CriteriaBox = declare("dojox.grid.enhanced.plugins.filter.CriteriaBox",[_Wid
 			);
 			node.title = [column, " ", condition, " ", value].join('');
 		}
-		node.innerHTML = title.join('');
+		domAttr.set(node, "innerHTML", title.join(''));
 		if(has('mozilla')){
 			var tt = html.create("div", {
 				"style": "width: 100%; height: 100%; position: absolute; top: 0; left: 0; z-index: 9999;"
