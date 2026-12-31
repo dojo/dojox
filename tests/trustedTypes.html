@@ -60,6 +60,8 @@
 			"dojox/dtl/_DomTemplated",
 			"dojox/dtl/Inline",
 			"dojox/fx/text",
+			"dojox/highlight",
+			"dojox/highlight/widget/Code",
 			"dojox/drawing/plugins/drawing/Grid",
 			"dojox/drawing/tools/Arrow",
 			"dojox/drawing/tools/Line",
@@ -69,9 +71,10 @@
 			"dojox/dtl/Context",
 			"dojox/dtl/ext-dojo/NodeList",
 			"dojox/dtl/tag/loader",
+			"dojox/highlight/languages/javascript",
 			"dojo/domReady!"
 		], function(doh, array, declare, aspect, domConstruct, query, _Widget, Drawing,
-					GreekPalette, Tooltip, Toolbar, dtl, _DomTemplated, Inline, text){
+					GreekPalette, Tooltip, Toolbar, dtl, _DomTemplated, Inline, text, highlight, Code){
 
 			function place(html, tag){
 				return domConstruct.create(tag || "div", html ? { innerHTML: html } : null, document.body);
@@ -249,6 +252,35 @@
 					}));
 					animation.play();
 				})
+			]);
+
+			doh.register("highlight", [
+				function init(){
+					var html = "<span class=\"keyword\">var</span> a = <span class=\"string\">'&lt;b&gt;'</span>;",
+						block = place("<pre><code class='javascript'>var a = '&lt;b&gt;';</code></pre>"),
+						inline = place("var a = '&lt;b&gt;';", "code");
+					inline.className = "javascript";
+					start();
+					highlight.init(block.firstChild.firstChild);
+					highlight.init(inline);
+					check(["<pre><code class=\"javascript\">" + html + "</code></pre>", html]);
+					doh.is(html, block.firstChild.firstChild.innerHTML);
+					doh.is(html, inline.innerHTML);
+				},
+
+				function code(){
+					var node = place("var a;\nvar b;");
+					start();
+					var w = new Code({ lang: "javascript" }, node);
+					// the last line brings the end of the whole block, and then gets its own
+					check([
+						"<pre><code class='javascript'>var a;\nvar b;</code></pre>",
+						"<pre><code><span class=\"keyword\">var</span> b;</code></pre>&nbsp;</code></pre>"
+					]);
+					doh.is("var a;\xA0|var b;\xA0", query("li", w.codeList).map(function(li){ return li.textContent; }).join("|"));
+					doh.is(2, query("li .keyword", w.codeList).length);
+					w.destroy();
+				}
 			]);
 
 			doh.run();

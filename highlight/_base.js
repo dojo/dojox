@@ -2,9 +2,10 @@ define([
 	"dojo/_base/lang", 
 	"dojo/_base/array", 
 	"dojo/dom", 
+	"dojo/dom-attr",
 	"dojo/dom-class",
 	"dojo/string"
-], function(lang, array, dom, domClass, string){
+], function(lang, array, dom, domAttr, domClass, string){
 
 
 	var dh = lang.getObject("dojox.highlight", true),
@@ -357,11 +358,11 @@ define([
 			// See these 4 lines? This is IE's notion of "node.innerHTML = text". Love this browser :-/
 			var container = document.createElement('div'),
 				environment = node.parentNode.parentNode;
-			container.innerHTML = '<pre><code class="' + string.escape(className) + '">' + text + '</code></pre>';
+			domAttr.set(container, "innerHTML", '<pre><code class="' + string.escape(className) + '">' + text + '</code></pre>');
 			environment.replaceChild(container.firstChild, node.parentNode);
 		}else{
 			node.className = className;
-			node.innerHTML = text;
+			domAttr.set(node, "innerHTML", text);
 		}
 	}
 	function highlightStringLanguage(language, str){

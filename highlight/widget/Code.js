@@ -52,10 +52,10 @@ define([
 	
 		_populate: function(data){
 			// put the content in a common node
-			this.containerNode.innerHTML =
+			domAttr.set(this.containerNode, "innerHTML",
 				"<pre><code class='" + string.escape(this.lang) + "'>" +
 					data.replace(/\</g,"&lt;") +
-				"</code></pre>";
+				"</code></pre>");
 			// highlight it
 			query("pre > code",this.containerNode).forEach(dojox.highlight.init);
 			// FIXME: in ie7, the innerHTML in a real <pre> isn't split by \n's ?
@@ -68,7 +68,7 @@ define([
 				domClass.add(li, (i % 2 !== 0 ? "even" : "odd"));
 				line = "<pre><code>" + line + "&nbsp;</code></pre>";
 				line = line.replace(/\t/g," &nbsp; ");
-				li.innerHTML = line;
+				domAttr.set(li, "innerHTML", line);
 				this.codeList.appendChild(li);
 			},this);
 			// save our data
