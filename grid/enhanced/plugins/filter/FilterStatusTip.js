@@ -2,6 +2,8 @@ define([
 	"dojo/_base/declare",
 	"dojo/_base/array",
 	"dojo/_base/lang",
+	"dojo/dom-attr",
+	"dojo/dom-construct",
 	"dojo/query",
 	"dojo/string",
 	"dojo/date/locale",
@@ -13,7 +15,7 @@ define([
 	"dijit/_base/popup",
 	"dojo/text!../../templates/FilterStatusPane.html",
 	"dojo/i18n!../../nls/Filter"
-], function(declare, array, lang, query, string, dateLocale, _Widget, 
+], function(declare, array, lang, domAttr, domConstruct, query, string, dateLocale, _Widget, 
 	_TemplatedMixin, _WidgetsInTemplateMixin, TooltipDialog, Button, popup, template){
 
 	var gridCssCls = "", headerCssCls = "", cellCssCls = "", rowCssCls = "",
@@ -82,14 +84,14 @@ define([
 				sp = this.statusPane,
 				fdg = p.filterDefDialog;
 			if(fdg.getCriteria() === 0){
-				sp.statusTitle.innerHTML = nls["statusTipTitleNoFilter"];
-				sp.statusRel.innerHTML = "";
+				domAttr.set(sp.statusTitle, "textContent", nls["statusTipTitleNoFilter"]);
+				domConstruct.empty(sp.statusRel);
 				var cell = p.grid.layout.cells[columnIdx];
 				var colName = cell ? "'" + (cell.name || cell.field) + "'" : nls["anycolumn"];
 				res = string.substitute(nls["statusTipMsg"], [colName]);
 			}else{
-				sp.statusTitle.innerHTML = nls["statusTipTitleHasFilter"];
-				sp.statusRel.innerHTML = fdg._relOpCls == "logicall" ? nls["statusTipRelAll"] : nls["statusTipRelAny"];
+				domAttr.set(sp.statusTitle, "textContent", nls["statusTipTitleHasFilter"]);
+				domAttr.set(sp.statusRel, "textContent", fdg._relOpCls == "logicall" ? nls["statusTipRelAll"] : nls["statusTipRelAny"]);
 				this._rules = [];
 				var i = 0, c = fdg.getCriteria(i++);
 				while(c){
@@ -99,7 +101,7 @@ define([
 				}
 				res = this._createStatusDetail();
 			}
-			sp.statusDetailNode.innerHTML = res;
+			domAttr.set(sp.statusDetailNode, "innerHTML", res);
 			this._addButtonForRules();
 		},
 		_createStatusDetail: function(){
@@ -118,7 +120,7 @@ define([
 							e.stopPropagation();
 							this._removedCriterias.push(this._rules[idx].index);
 							this._rules.splice(idx,1);
-							this.statusPane.statusDetailNode.innerHTML = this._createStatusDetail();
+							domAttr.set(this.statusPane.statusDetailNode, "innerHTML", this._createStatusDetail());
 							this._addButtonForRules();
 						})
 					})).placeAt(nd, "last");

@@ -182,7 +182,7 @@ dojox.secure.DOM = function(element){
 			while ((attr=attributes[i++])){
 				safeAttribute(attr.name, attr.value);
 			}
-			var children = getChildren(el);
+			var children = Array.prototype.slice.call(getChildren(el)); // a script removes itself, so a live list would skip the next node
 			for (var i =0, l = children.length; i < l; i++){
 				safeElement(children[i]);
 			}

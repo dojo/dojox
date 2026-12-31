@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta http-equiv="Content-type" content="text/html; charset=utf-8">
+		<title>dojox.xmpp random values DOH Test</title>
+
+		<script type="text/javascript" src="../../../dojo/dojo.js" data-dojo-config="isDebug: 1, parseOnLoad: 0"></script>
+		<script type="text/javascript">
+			dojo.require("doh.runner");
+			dojo.require("dojox.xmpp.xmppSession");
+
+			dojo.addOnLoad(function(){
+				var util = dojox.xmpp.util;
+
+				// Runs f, which must not call Math.random() if the platform has getRandomValues()
+				function withoutMathRandom(f){
+					var c = window.crypto || window.msCrypto, saved = Math.random;
+					if(c && c.getRandomValues){
+						Math.random = function(){ throw new Error("Math.random must not be used"); };
+					}
+					try{
+						return f();
+					}finally{
+						Math.random = saved;
+					}
+				}
+
+				// Returns the decoded answer to a DIGEST-MD5 challenge
+				function digestResponse(){
+					var sent = [];
+					var auth = new dojox.xmpp.sasl.DigestMD5({
+						jid: "chris@elwood.innosoft.com",
+						domain: "elwood.innosoft.com",
+						password: "secret",
+						dispatchPacket: function(packet){ sent.push(packet); }
+					});
+					var challenge = 'realm="elwood.innosoft.com",nonce="OA6MG9tEQGm2hh",qop="auth",algorithm=md5-sess,charset=utf-8';
+					withoutMathRandom(function(){
+						auth.onChallenge({ firstChild: { nodeValue: util.Base64.encode(challenge) } });
+					});
+					return util.Base64.decode(/>([^<]+)</.exec(sent[sent.length - 1])[1]);
+				}
+
+				function firstRid(){
+					var s = new dojox.xmpp.TransportSession({ _sendLogin: function(){} });
+					withoutMathRandom(function(){ s.open(); });
+					clearTimeout(s.keepAliveTimer);
+					return s.rid;
+				}
+
+				doh.register("dojox.xmpp.tests.random", [
+					function cnonceIsNotReused(){
+						var seen = {};
+						for(var i = 0; i < 50; i++){
+							var cnonce = /cnonce="([^"]*)"/.exec(digestResponse())[1];
+							doh.t(/^[0-9a-f]{32}$/.test(cnonce));
+							doh.f(seen.hasOwnProperty(cnonce));
+							seen[cnonce] = true;
+						}
+					},
+					function digestMatchesCnonce(){
+						var md5 = dojox.encoding.digests.MD5, types = dojox.encoding.digests.outputTypes;
+						var response = digestResponse(), cnonce = /cnonce="([^"]*)"/.exec(response)[1];
+						var a1 = md5("chris:elwood.innosoft.com:secret", types.String) + ":OA6MG9tEQGm2hh:" + cnonce;
+						var a2 = "AUTHENTICATE:xmpp/elwood.innosoft.com";
+						doh.is(md5(md5(a1, types.Hex) + ":OA6MG9tEQGm2hh:00000001:" + cnonce + ":auth:" + md5(a2, types.Hex), types.Hex),
+							/response="([^"]*)"/.exec(response)[1]);
+					},
+					function firstRidIsLargeAndRandom(){
+						var seen = {};
+						for(var i = 0; i < 50; i++){
+							var rid = firstRid();
+							doh.is(rid, Math.floor(rid));
+							doh.t(rid >= Math.pow(2, 48) && rid < Math.pow(2, 49));
+							doh.f(seen.hasOwnProperty(rid));
+							seen[rid] = true;
+						}
+					}
+				]);
+
+				doh.run();
+			});
+		</script>
+	</head>
+	<body>
+	</body>
+</html>

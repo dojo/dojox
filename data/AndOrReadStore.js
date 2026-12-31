@@ -1,10 +1,84 @@
-define(["dojo/_base/declare", "dojo/_base/lang", "dojo/data/ItemFileReadStore", "dojo/data/util/filter", "dojo/_base/array", "dojo/_base/json"],
-  function(declare, lang, ItemFileReadStore, filterUtil, array, json) {
+define(["dojo/_base/declare", "dojo/_base/lang", "dojo/data/ItemFileReadStore", "dojo/data/util/filter", "dojo/_base/array", "dojo/_base/json", "dojo/json"],
+  function(declare, lang, ItemFileReadStore, filterUtil, array, baseJson, json) {
   
 // module:
 //		dojox/data/AndOrReadStore
 // summary:
 //		TODOC
+
+function toNumber(value){
+	// Number("") is 0, but a blank value should not match anything.
+	return typeof value == "string" && !lang.trim(value) ? NaN : Number(value);
+}
+
+function compare(/*anything*/ left, /*String*/ op, /*anything*/ right){
+	// summary:
+	//		Numeric comparison for the >, <, >= and <= query operators.
+	//		Values that are not numbers never match.
+	left = toNumber(left);
+	right = toNumber(right);
+	switch(op){
+		case ">": return left > right;
+		case "<": return left < right;
+		case ">=": return left >= right;
+		case "<=": return left <= right;
+	}
+	return false;	// Boolean
+}
+
+function evaluateLogic(/*String*/ expression){
+	// summary:
+	//		Evaluates an expression made only of true, false, !, &&, || and parentheses.
+	//		Throws for anything else. Returns undefined for an empty expression.
+	// Split the whole expression into operators and words, so that every non-space character is in
+	// exactly one token.  Words are kept whole, so "falsely" is one token and is rejected below,
+	// rather than being read as "false".
+	var tokens = expression.match(/&&|\|\||[!()]|[^\s!()&|]+|\S/g) || [],
+		pos = 0;
+
+	function unary(){
+		var token = tokens[pos++], result;
+		if(token == "!"){
+			return !unary();
+		}
+		if(token == "("){
+			result = or();
+			if(tokens[pos++] == ")"){
+				return result;
+			}
+		}else if(token == "true" || token == "false"){
+			return token == "true";
+		}
+		throw new Error("dojox.data.AndOrReadStore: syntax error in query");
+	}
+	function and(){
+		var result = unary(), right;
+		while(tokens[pos] == "&&"){
+			pos++;
+			right = unary();
+			result = result && right;
+		}
+		return result;
+	}
+	function or(){
+		var result = and(), right;
+		while(tokens[pos] == "||"){
+			pos++;
+			right = and();
+			result = result || right;
+		}
+		return result;
+	}
+
+	if(!tokens.length){
+		return undefined;
+	}
+	var result = or();
+	if(pos < tokens.length){
+		throw new Error("dojox.data.AndOrReadStore: syntax error in query");
+	}
+	return result;	// Boolean
+}
 
 return declare("dojox.data.AndOrReadStore", [ItemFileReadStore], {
 	// summary:
@@ -23,7 +97,7 @@ return declare("dojox.data.AndOrReadStore", [ItemFileReadStore], {
 	//		in the array of items that acts as the unique identifier for that item.
 
 	_containsValue: function(/*dojo/data/api/Item*/ item, /*attribute-name-string */ attribute, /*anything*/ value,
-			/*String|RegExp?*/ regexp){
+			/*RegExp?*/ regexp){
 		// summary:
 		//		Internal function for looking at the values contained by the item.
 		// description:
@@ -37,14 +111,10 @@ return declare("dojox.data.AndOrReadStore", [ItemFileReadStore], {
 		// value:
 		//		The value to match.
 		// regexp:
-		//		Optional string or regular expression generated off value if value was of string type to handle wildcarding.
+		//		Optional regular expression generated off value if value was of string type to handle wildcarding.
 		//		If present and attribute values are string, then it can be used for comparison instead of 'value'
-		//		If RegExp is a string, it is treated as an comparison statement and eval for number comparisons
 		return array.some(this.getValues(item, attribute), function(possibleValue){
-			// if string... eval for math operator comparisons
-			if(lang.isString(regexp)){
-				return eval(regexp);
-			}else if(possibleValue !== null && !lang.isObject(possibleValue) && regexp){
+			if(possibleValue !== null && !lang.isObject(possibleValue) && regexp){
 				if(possibleValue.toString().match(regexp)){
 					return true; // Boolean
 				}
@@ -61,7 +131,7 @@ return declare("dojox.data.AndOrReadStore", [ItemFileReadStore], {
 		if(requestArgs.query){
 			//Complete copy, we may have to mess with it.
 			//Safer than clone, which does a shallow copy, I believe.
-			var query = json.fromJson(json.toJson(requestArgs.query));
+			var query = json.parse(baseJson.toJson(requestArgs.query));
 			//Okay, object form query, we have to check to see if someone mixed query methods (such as using FilteringSelect
 			//with a complexQuery).  In that case, the params need to be anded to the complex query statement.
 			//See defect #7980
@@ -100,7 +170,7 @@ return declare("dojox.data.AndOrReadStore", [ItemFileReadStore], {
 			//for complex queries only:  pattern = query[:|=]"NOT id:23* AND (type:'test*' OR dept:'bob') && !filed:true"
 			//logical operators are case insensitive:  , NOT AND OR ( ) ! && ||  // "," included for quoted/string legacy queries.
 			if(typeof query != "string"){
-				query = json.toJson(query);
+				query = baseJson.toJson(query);
 				query = query.replace(/\\\\/g,"\\"); //counter toJson expansion of backslashes, e.g., foo\\*bar test.
 			}
 			query = query.replace(/\\"/g,"\"");   //ditto, for embedded \" in lieu of " availability.
@@ -127,7 +197,7 @@ return declare("dojox.data.AndOrReadStore", [ItemFileReadStore], {
 			var complexQuerySave = complexQuery;
 			//valid logical operators.
 			var begRegExp = /^>=|^<=|^<|^>|^,|^NOT |^AND |^OR |^\(|^\)|^!|^&&|^\|\|/i; //trailing space on some tokens on purpose.
-			var sQuery = ""; //will be eval'ed for each i-th candidateItem, based on query components.
+			var sQuery = ""; //true/false and logical operators for each i-th candidateItem, based on query components.
 			var op = "";
 			var val = "";
 			var pos = -1;
@@ -154,7 +224,7 @@ return declare("dojox.data.AndOrReadStore", [ItemFileReadStore], {
 						while(op && !err){ //look for leading logical operators.
 							complexQuery = lang.trim(complexQuery.replace(op[0],""));
 							op = lang.trim(op[0]).toUpperCase();
-							//convert some logical operators to their javascript equivalents for later eval.
+							//convert some logical operators to their javascript equivalents for evaluateLogic().
 							op = op == "NOT" ? "!" : op == "AND" || op == "," ? "&&" : op == "OR" ? "||" : op;
 							op = " " + op + " ";
 							sQuery += op;
@@ -191,11 +261,11 @@ return declare("dojox.data.AndOrReadStore", [ItemFileReadStore], {
 										complexQuery = lang.trim(complexQuery.substring(pos2 + 1));
 									}
 									if (match != ':') {
-										regex = this.getValue(candidateItem, key) + match + value;
+										sQuery += compare(this.getValue(candidateItem, key), match, value);
 									} else {
 										regex = filterUtil.patternToRegExp(value, ignoreCase);
+										sQuery += this._containsValue(candidateItem, key, value, regex);
 									}
-									sQuery += this._containsValue(candidateItem, key, value, regex);
 								}
 								else{ //not quoted, so a space, comma, or closing parens (or the end) will be the break.
 									tok = complexQuery.match(/\s|\)|,/);
@@ -217,17 +287,17 @@ return declare("dojox.data.AndOrReadStore", [ItemFileReadStore], {
 										complexQuery = "";
 									} //end  inner if(tok) else
 									if (match != ':') {
-										regex = this.getValue(candidateItem, key) + match + value;
+										sQuery += compare(this.getValue(candidateItem, key), match, value);
 									} else {
 										regex = filterUtil.patternToRegExp(value, ignoreCase);
 										console.log("regex value: ", value, " regex pattern: ", regex);
+										sQuery += this._containsValue(candidateItem, key, value, regex);
 									}
-									sQuery += this._containsValue(candidateItem, key, value, regex);
 								} //end outer if(tok) else
 							} //end found ":"
 						} //end if(complexQuery.length > 0)
 					} //end while complexQuery.length > 0 && !err, so finished the i-th item.
-					match = eval(sQuery);
+					match = evaluateLogic(sQuery);
 				} //end else is non-null candidateItem.
 				if(match){
 					items.push(candidateItem);

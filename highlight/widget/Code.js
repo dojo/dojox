@@ -6,11 +6,12 @@ define([
 	"dojo/dom-class",
 	"dojo/dom-attr",
 	"dojo/dom-construct",
+	"dojo/string",
 	"dojo/request/xhr",
 	"dijit/_Widget", 
 	"dijit/_Templated", 
 	"dojox/highlight"
-], function(declare, lang, array, query, domClass, domAttr, domConstruct, xhr, _Widget, _Templated){
+], function(declare, lang, array, query, domClass, domAttr, domConstruct, string, xhr, _Widget, _Templated){
 
 	return declare("dojox.highlight.widget.Code", [_Widget, _Templated],{
 		// summary:
@@ -52,7 +53,7 @@ define([
 		_populate: function(data){
 			// put the content in a common node
 			this.containerNode.innerHTML =
-				"<pre><code class='" + this.lang + "'>" +
+				"<pre><code class='" + string.escape(this.lang) + "'>" +
 					data.replace(/\</g,"&lt;") +
 				"</code></pre>";
 			// highlight it

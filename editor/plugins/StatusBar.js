@@ -2,13 +2,14 @@ define([
 	"dojo",
 	"dijit",
 	"dojox",
+	"dojo/dom-attr",
 	"dijit/_Widget",
 	"dijit/_TemplatedMixin",
 	"dijit/_editor/_Plugin",
 	"dojo/_base/connect",
 	"dojo/_base/declare",
 	"dojox/layout/ResizeHandle"
-], function(dojo, dijit, dojox, _Widget, _TemplatedMixin, _Plugin) {
+], function(dojo, dijit, dojox, domAttr, _Widget, _TemplatedMixin, _Plugin) {
 
 dojo.experimental("dojox.editor.plugins.StatusBar");
 
@@ -47,7 +48,7 @@ var _StatusBar = dojo.declare("dojox.editor.plugins._StatusBar", [_Widget, _Temp
 		}else{
 			str = "&nbsp;";
 		}
-		this.barContent.innerHTML = str;
+		domAttr.set(this.barContent, "innerHTML", str);
 	}
 });
 

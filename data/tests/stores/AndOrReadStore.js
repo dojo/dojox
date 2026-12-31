@@ -3568,6 +3568,84 @@ dojox.data.tests.stores.AndOrReadStore.getTests = function(){
 									});
 				return d;
 			}
+		},
+		{
+			name: "Read API: fetch() comparison operators, complex",
+	 		runTest: function(t){
+				// summary:
+				//		Comparison operators compare numbers and do not match anything else.
+				var data = {identifier: "id", items: [
+					{id: 1, price: 7}, {id: 2, price: "3"}, {id: 3, price: "n/a"}, {id: 4}
+				]};
+				var ids = function(query){
+					var store = new dojox.data.AndOrReadStore({data: dojo.clone(data)}), result;
+					store.fetch({
+						query: query,
+						onComplete: function(items){
+							result = dojo.map(items, function(item){ return store.getValue(item, "id"); });
+						},
+						onError: function(e){ throw e; }
+					});
+					return result;
+				};
+				t.is([1], ids("price>5"));
+				t.is([2], ids({complexQuery: "price<=3"}));
+				t.is([1, 2], ids("price>'5' OR price<5"));
+				t.is([1], ids("(id:1 OR id:2) AND NOT price<5"));
+				t.is([3, 4], ids("NOT (price>5 || price<=5)"));
+			}
+		},
+		{
+			name: "Read API: fetch() does not evaluate item or query values, complex",
+	 		runTest: function(t){
+				var global = dojo.global, code = "(dojo.global.andOrEvaluated=true)";
+				var fetch = function(price, query){
+					new dojox.data.AndOrReadStore({
+						data: {identifier: "id", items: [{id: 1, price: price}]}
+					}).fetch({query: query, onError: function(){}});
+				};
+				global.andOrEvaluated = false;
+				try{
+					fetch(code + "//", "price>5");
+					fetch(7, "price>'" + code + "'");
+					fetch(7, {complexQuery: "price>" + code});
+					t.f(global.andOrEvaluated);
+				}finally{
+					global.andOrEvaluated = undefined;
+				}
+			}
+		},
+		{
+			name: "Read API: fetch() malformed logical operators, complex",
+	 		runTest: function(t){
+				// summary:
+				//		A query whose AND/OR/NOT structure does not parse matches nothing (or is an error),
+				//		rather than matching part of it.
+				var ids = function(query){
+					var store = new dojox.data.AndOrReadStore({data: {identifier: "id", items: [{id: 1}, {id: 2}]}}),
+						result = [];
+					try{
+						store.fetch({
+							query: query,
+							onComplete: function(items){
+								result = dojo.map(items, function(item){ return store.getValue(item, "id"); });
+							},
+							onError: function(){}
+						});
+					}catch(e){
+						result = [];
+					}
+					return result;
+				};
+				t.is([1, 2], ids("id:1 OR id:2"));
+				t.is([], ids("id:1 AND"));
+				t.is([], ids("id:1 id:2"));
+				t.is([], ids("id:1 OR OR id:2"));
+				t.is([], ids("(id:1 OR id:2"));
+				t.is([], ids("id:1 OR id:2)"));
+				t.is([], ids("> id:1"));
+				t.is([], ids("id:1 OR ! id:2 !"));
+			}
 		}
 	];
 	return dojox.data.tests.stores.AndOrReadStore.tests;

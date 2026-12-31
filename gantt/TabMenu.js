@@ -131,14 +131,14 @@ define([
 			var tabPanel = this.tabPanelDlg.containerNode;
 			this.paneContentArea = domConstruct.create("div", {className: "dijitDialogPaneContentArea"}, tabPanel);
 			this.paneActionBar = domConstruct.create("div", {className: "dijitDialogPaneActionBar"}, tabPanel);
-			this.paneContentArea.innerHTML = "<table cellpadding=0 cellspacing=0><tr><th></th></tr><tr><td></td></tr></table>";
-			var headerCell = this.paneContentArea.firstChild.rows[0].cells[0];
-			headerCell.colSpan = 2;
-			headerCell.innerHTML = "Description: ";
-			domClass.add(headerCell, "ganttDialogContentHeader");
-			var contentCell = this.paneContentArea.firstChild.rows[1].cells[0];
-			contentCell.innerHTML = "<table></table>";
-			domClass.add(contentCell.firstChild, "ganttDialogContentCell");
+			var table = domConstruct.create("table", {cellPadding: 0, cellSpacing: 0}, this.paneContentArea);
+			domConstruct.create("th", {
+				className: "ganttDialogContentHeader",
+				colSpan: 2,
+				textContent: "Description: "
+			}, table.insertRow(0));
+			var contentCell = table.insertRow(1).insertCell(0);
+			domConstruct.create("table", {className: "ganttDialogContentCell"}, contentCell);
 			contentCell.align = "center";
 			this.ok = new Button({label: "OK"});
 			this.cancel = new Button({label: "Cancel"});
@@ -149,7 +149,7 @@ define([
 			var row = this.menuPanel.firstChild.insertRow(this.menuPanel.firstChild.rows.length);
 			var cell = domConstruct.create("td", {
 				className: "ganttContextMenuItem",
-				innerHTML: tab.Description
+				textContent: tab.Description
 			});
 			domAttr.set(cell, "tabIndex", 0);
 			this.ganttChart._events.push(
@@ -227,10 +227,7 @@ define([
 		},
 		clear: function(){
 			this.menuPanel.removeChild(this.menuPanel.firstChild);
-			this.menuPanel.innerHTML = "<table></table>";
-			domClass.add(this.menuPanel.firstChild, "ganttContextMenu");
-			this.menuPanel.firstChild.cellPadding = 0;
-			this.menuPanel.firstChild.cellSpacing = 0;
+			domConstruct.create("table", {className: "ganttContextMenu", cellPadding: 0, cellSpacing: 0}, this.menuPanel);
 		},
 		createTab: function(id, desc, type, showOInfo, menu, withDefaultValue){
 			var tab = new contextMenuTab(id, desc, type, showOInfo, menu, withDefaultValue);

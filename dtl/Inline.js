@@ -2,8 +2,9 @@ define([
 	"dojo/_base/lang",
 	"./_base",
 	"dijit/_WidgetBase",
+	"dojo/dom-attr",
 	"dojo/query" // dojo.query
-], function(lang,dd,Widget,Query){
+], function(lang,dd,Widget,domAttr,Query){
 
 	return dd.Inline = lang.extend(function(args, node){
 			this.create(args, node);
@@ -15,7 +16,7 @@ define([
 				this.context = context || this.context;
 				this.postMixInProperties();
 				Query("*", this.domNode).orphan();
-				this.domNode.innerHTML = this.template.render(this.context);
+				domAttr.set(this.domNode, "innerHTML", this.template.render(this.context));
 			},
 			declaredClass: "dojox.dtl.Inline",
 			buildRendering: function(){

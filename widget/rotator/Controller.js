@@ -6,8 +6,9 @@ define([
 	"dojo/_base/event",
 	"dojo/_base/array",
 	"dojo/_base/connect",
-	"dojo/query"
-], function(declare, lang, html, domAttr, event, array, connect, query) {
+	"dojo/query",
+	"dojo/string"
+], function(declare, lang, html, domAttr, event, array, connect, query, string) {
 
 	var _dojoxRotator = "dojoxRotator",
 		_play = _dojoxRotator + "Play",
@@ -87,7 +88,7 @@ define([
 					cb = function(/*string*/label, /*string*/css, /*array*/action){
 						html.create("li", {
 							className: css,
-							innerHTML: '<a href="#"><span>' + label + '</span></a>',
+						innerHTML: '<a href="#"><span>' + string.escape(String(label)) + '</span></a>',
 							onclick: function(/*event*/e){
 								event.stop(e);
 								if(r){

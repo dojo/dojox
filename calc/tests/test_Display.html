@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="utf-8">
+	<!-- A browser that has Trusted Types enforces them in this page: a string written as HTML without the policy
+		throws. -->
+	<meta http-equiv="Content-Security-Policy" content="require-trusted-types-for 'script'; trusted-types dojox-test">
+	<title>Calculator Display Test</title>
+	<script>
+		var dojoConfig = {
+			async: true,
+			locale: "en-us",
+			has: { "csp-restrictions": true }
+		};
+		if(typeof trustedTypes !== "undefined"){
+			dojoConfig.trustedTypesPolicy = trustedTypes.createPolicy("dojox-test", {
+				createHTML: function(html){
+					return html;
+				},
+				createScriptURL: function(url){
+					return url;
+				}
+			});
+		}
+	</script>
+	<script src="../../../dojo/dojo.js"></script>
+	<script>
+		require([
+			"doh/runner",
+			"dojo/aspect",
+			"dojo/dom-construct",
+			"dojo/query",
+			"dojox/calc/GraphPro",
+			"dojo/domReady!"
+		], function(doh, aspect, domConstruct, query, GraphPro){
+			var calculator = new GraphPro({}, domConstruct.create("div", null, document.body));
+
+			function type(text){
+				calculator.textboxWidget.set("value", text);
+				calculator.parseTextbox();
+			}
+
+			doh.register("calc.display", [
+				{
+					name: "lines",
+					timeout: 10000,
+					runTest: function(){
+						var d = new doh.Deferred();
+						// the calculator works once the document in its iframe is loaded
+						aspect.after(calculator.executor, "onLoad", d.getTestCallback(function(){
+							type("1+2");
+							type("1<Ans"); // is not a tag
+							var lines = [];
+							query("span", calculator.displayBox).forEach(function(line){
+								lines.push(line.style.textAlign + " " + line.firstChild.data);
+							});
+							doh.is(["left 1+2", "right 3", "left 1<Ans", "right true"], lines);
+							doh.is(4, query("span > br", calculator.displayBox).length);
+						}));
+						calculator.startup();
+						return d;
+					}
+				},
+				function clear(){
+					calculator.textboxWidget.set("value", "");
+					calculator.clearText();
+					doh.is("", calculator.displayBox.innerHTML);
+				},
+				function graphStatus(){
+					calculator.makeGrapherWindow();
+					var grapher = calculator.grapher,
+						status = grapher.array[0][grapher.statusIndex];
+					doh.is("Hidden", status.firstChild.data);
+					grapher.setStatus(0, "Drawn");
+					doh.is("Drawn", status.firstChild.data);
+				}
+			]);
+			doh.run();
+		});
+	</script>
+</head>
+<body>
+</body>
+</html>

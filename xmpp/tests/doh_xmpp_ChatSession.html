@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta http-equiv="Content-type" content="text/html; charset=utf-8">
+		<title>dojox.xmpp.widget.ChatSession DOH Test</title>
+
+		<style type="text/css">
+			@import "../../../dojo/resources/dojo.css";
+			@import "../../../dijit/themes/claro/claro.css";
+		</style>
+
+		<script type="text/javascript" src="../../../dojo/dojo.js" data-dojo-config="isDebug: 1, parseOnLoad: 0"></script>
+		<script type="text/javascript">
+			dojo.require("doh.runner");
+			dojo.require("dijit.layout.ContentPane");
+			dojo.require("dojox.xmpp.widget.ChatSession");
+
+			dojo.addOnLoad(function(){
+				function newSession(chatWith){
+					return new dojox.xmpp.widget.ChatSession({chatWith: chatWith}, dojo.create("div", null, dojo.body()));
+				}
+
+				doh.register("dojox.xmpp.tests.ChatSession", [
+					function displayMessageOrdinary(){
+						var w = newSession("bob");
+						w.displayMessage({from: "bob@example.com", body: "hello"});
+						w.displayMessage({body: "hi"});
+						doh.is("<b>bob:</b> hello<br><b>me:</b> hi<br>", dojo.trim(w.messages.domNode.innerHTML));
+						w.destroy();
+					},
+					function displayMessageNonStringBody(){
+						var w = newSession("bob");
+						w.displayMessage({from: "bob@example.com", body: 5});
+						doh.is("bob: 5", dojo.trim(w.messages.domNode.textContent));
+						w.destroy();
+					},
+					function displayMessageBodyIsText(){
+						var w = newSession("bob");
+						w.displayMessage({from: "bob@example.com", body: "<i id='chatBodyMarker'>x</i> a & b"});
+						doh.f(dojo.byId("chatBodyMarker"), "Message body must not be parsed as markup");
+						doh.is("bob: <i id='chatBodyMarker'>x</i> a & b", dojo.trim(w.messages.domNode.textContent));
+						w.destroy();
+					},
+					function displayMessageNameIsText(){
+						var w = newSession("<i id='chatNameMarker'>bob</i>");
+						w.displayMessage({from: "bob@example.com", body: "hello"});
+						doh.f(dojo.byId("chatNameMarker"), "Contact name must not be parsed as markup");
+						doh.is("<i id='chatNameMarker'>bob</i>: hello", dojo.trim(w.messages.domNode.textContent));
+						w.destroy();
+					}
+				]);
+
+				doh.run();
+			});
+		</script>
+	</head>
+	<body class="claro">
+	</body>
+</html>

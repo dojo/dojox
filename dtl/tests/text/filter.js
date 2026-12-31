@@ -467,6 +467,19 @@ doh.register("dojox.dtl.text.filter",
 			var context = new dd.Context({ tagged: "I'm gonna do something <script>evil</script> with the <html>filter" });
 			tpl = new dd.Template('{{ tagged|removetags:"script <html>"|safe }}');
 			t.is("I'm gonna do something evil with the filter", tpl.render(context));
+
+			// nested tags must not reassemble into a removed tag
+			context = new dd.Context({ tagged: "a<scr<script>ipt>MARK</scr</script>ipt>b" });
+			tpl = new dd.Template('{{ tagged|removetags:"script"|safe }}');
+			t.is("aMARKb", tpl.render(context));
+			context = new dd.Context({ tagged: "a<scr<script>ipt>MARK</scr</script>ipt>b" });
+			tpl = new dd.Template('{{ tagged|removetags:"script"|striptags|safe }}');
+			t.is("aMARKb", tpl.render(context));
+
+			// whitespace inside the tag, and other tags are left alone
+			context = new dd.Context({ tagged: "<script\nsrc=x>MARK</script ><b>keep</b>" });
+			tpl = new dd.Template('{{ tagged|removetags:"script"|safe }}');
+			t.is("MARK<b>keep</b>", tpl.render(context));
 		},
 		function test_filter_rjust(t){
 			var dd = dojox.dtl;
@@ -537,6 +550,20 @@ doh.register("dojox.dtl.text.filter",
 			var context = new dd.Context({ tagged: "I'm gonna do something <script>evil</script> with the <html>filter" });
 			tpl = new dd.Template('{{ tagged|striptags|safe }}');
 			t.is("I'm gonna do something evil with the filter", tpl.render(context));
+
+			// nested tags must not reassemble into a tag
+			context = new dd.Context({ tagged: "a<scr<b>ipt>MARK</scr</b>ipt>b" });
+			t.is("aipt>MARKipt>b", tpl.render(context));
+
+			// an unterminated trailing tag is removed
+			context = new dd.Context({ tagged: "before <img src=x onerror=MARK" });
+			t.is("before ", tpl.render(context));
+			context = new dd.Context({ tagged: "before <b>bold</b> <i" });
+			t.is("before bold ", tpl.render(context));
+
+			// a lone "<" that does not start a tag is kept
+			context = new dd.Context({ tagged: "1 < 2" });
+			t.is("1 < 2", tpl.render(context));
 		},
 		function test_filter_time(t){
 			var dd = dojox.dtl;
@@ -652,6 +679,30 @@ doh.register("dojox.dtl.text.filter",
 			});
 			var tpl = new dd.Template("{{ body|urlize|safe }}");
 			t.is('My favorite websites are <a href="http://www.televisionwithoutpity.com" rel="nofollow">www.televisionwithoutpity.com</a> <a href="http://daringfireball.net" rel="nofollow">http://daringfireball.net</a> and you can email me at <a href="mailto:pottedmeat@sitepen.com">pottedmeat@sitepen.com</a>', tpl.render(context));
+		},
+		function test_filter_urlize_escape(t){
+			var dd = dojox.dtl;
+
+			var tpl = new dd.Template("{{ body|urlize|safe }}");
+			// a quote must not break out of the href attribute
+			t.is('<a href="http://a.com/&quot;onmouseover=&quot;MARK" rel="nofollow">http://a.com/&quot;onmouseover=&quot;MARK</a>',
+				tpl.render(new dd.Context({ body: 'http://a.com/"onmouseover="MARK' })));
+			t.is('<a href="http://www.a.com/&quot;x" rel="nofollow">www.a.com/&quot;x</a>',
+				tpl.render(new dd.Context({ body: 'www.a.com/"x' })));
+			// text that is not a link is escaped
+			t.is('see &lt;img src=x onerror=MARK&gt; &amp; <a href="http://www.b.org" rel="nofollow">www.b.org</a>',
+				tpl.render(new dd.Context({ body: 'see <img src=x onerror=MARK> & www.b.org' })));
+			tpl = new dd.Template('{{ body|urlizetrunc:"10"|safe }}');
+			t.is('<a href="http://a.com/&lt;b&gt;&quot;&#39;" rel="nofollow">http://...</a>',
+				tpl.render(new dd.Context({ body: 'http://a.com/<b>"\'' })));
+			// without |safe the escaped output is rendered once, and the link is kept
+			tpl = new dd.Template("{{ body|urlize }}");
+			t.is("Tom &amp; Jerry", tpl.render(new dd.Context({ body: "Tom & Jerry" })));
+			t.is('<a href="http://www.a.com" rel="nofollow">www.a.com</a> &lt;MARK&gt;', tpl.render(new dd.Context({ body: "www.a.com <MARK>" })));
+			// input already marked safe is not escaped again
+			tpl = new dd.Template("{{ body|urlize|safe }}");
+			t.is('&lt;b&gt; <a href="http://www.a.com" rel="nofollow">www.a.com</a>',
+				tpl.render(new dd.Context({ body: dd.mark_safe("&lt;b&gt; www.a.com") })));
 		},
 		function test_filter_urlizetrunc(t){
 			var dd = dojox.dtl;

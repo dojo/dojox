@@ -2,6 +2,9 @@ define([
 	"dojo",
 	"dijit",
 	"dojox",
+	"dojo/_base/lang",
+	"dojo/dom-attr",
+	"dojo/dom-construct",
 	"dijit/_Widget",
 	"dijit/_TemplatedMixin",
 	"dijit/_PaletteMixin",
@@ -9,7 +12,7 @@ define([
 	"dojo/_base/declare",
 	"dojo/i18n",
 	"dojo/i18n!dojox/editor/plugins/nls/latinEntities"
-], function(dojo, dijit, dojox, _Widget, _TemplatedMixin, _PaletteMixin) {
+], function(dojo, dijit, dojox, lang, domAttr, domConstruct, _Widget, _TemplatedMixin, _PaletteMixin) {
 
 dojo.experimental("dojox.editor.plugins.EntityPalette");
 
@@ -86,7 +89,8 @@ var EntityPalette = dojo.declare("dojox.editor.plugins.EntityPalette", [_Widget,
 	postMixInProperties: function(){
 		// summary:
 		//		Convert hash of entities into two-dimensional rows/columns table (array of arrays)
-		var choices = dojo.i18n.getLocalization("dojox.editor.plugins", "latinEntities");
+		var choices = lang.mixin({}, dojo.i18n.getLocalization("dojox.editor.plugins", "latinEntities"));
+		delete choices.$locale;	// dojo/i18n adds it to the bundle, it is not a character
 		var numChoices = 0;
 		var entityKey;
 		for(entityKey in choices){numChoices++;}
@@ -173,17 +177,17 @@ var EntityPalette = dojo.declare("dojox.editor.plugins.EntityPalette", [_Widget,
 		if(dye){
 			var ehtml = dye.getValue();
 			var ename = dye._alias;
-			this.previewNode.innerHTML=ehtml;
-			this.codeNode.innerHTML="&amp;#"+parseInt(ehtml.charCodeAt(0), 10)+";";
-			this.entityNode.innerHTML="&amp;"+ename+";";
+			domAttr.set(this.previewNode, "innerHTML", ehtml);
+			domAttr.set(this.codeNode, "textContent", "&#"+domAttr.get(this.previewNode, "textContent").charCodeAt(0)+";");
+			domAttr.set(this.entityNode, "textContent", "&"+ename+";");
 			var i18n = dojo.i18n.getLocalization("dojox.editor.plugins", "latinEntities");
-			this.descNode.innerHTML=i18n[ename].replace("\n", "<br>");
+			domAttr.set(this.descNode, "innerHTML", i18n[ename].replace("\n", "<br>"));
 
 		}else{
-			this.previewNode.innerHTML="";
-			this.codeNode.innerHTML="";
-			this.entityNode.innerHTML="";
-			this.descNode.innerHTML="";
+			domConstruct.empty(this.previewNode);
+			domConstruct.empty(this.codeNode);
+			domConstruct.empty(this.entityNode);
+			domConstruct.empty(this.descNode);
 		}
 	}
 });
@@ -214,7 +218,7 @@ EntityPalette.LatinEntity = dojo.declare("dojox.editor.plugins.LatinEntity",
 
 		fillCell: function(/*DOMNode*/ cell){
 			// Deal with entities that have keys which are reserved words.
-			cell.innerHTML = this.getValue();
+			domAttr.set(cell, "innerHTML", this.getValue());
 		}
 });
 

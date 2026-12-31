@@ -6,6 +6,7 @@ define([
 	"dojo/_base/fx",
 	"dojo/_base/sniff",
 	"dojo/dom",
+	"dojo/dom-attr",
 	"dojo/dom-style",
 	"dojo/dom-construct",
 	"dijit/_Widget",
@@ -21,7 +22,7 @@ define([
 	"dojo/i18n!./nls/FeedEntryViewer",
 	"dojo/i18n!./nls/FeedEntryEditor",
 	"dojo/i18n!./nls/PeopleEditor"
-], function (dojo, lang, connect, declare, fx, has, domUtil, domStyle, domConstruct,
+], function (dojo, lang, connect, declare, fx, has, domUtil, domAttr, domStyle, domConstruct,
 			 _Widget, _Templated, _Container, Editor, TextBox, SimpleTextarea,
 			 FeedEntryViewer, model, template, peopleEditorTemplate, i18nViewer, i18nEditor, i18nPeople) {
 dojo.experimental("dojox.atom.widget.FeedEntryEditor");
@@ -48,21 +49,21 @@ var FeedEntryEditor = declare("dojox.atom.widget.FeedEntryEditor", FeedEntryView
 			this._subscriptions = [dojo.subscribe(this.entrySelectionTopic, this, "_handleEvent")];
 		}
 		var _nlsResources = i18nViewer;
-		this.displayOptions.innerHTML = _nlsResources.displayOptions;
-		this.feedEntryCheckBoxLabelTitle.innerHTML = _nlsResources.title;
-		this.feedEntryCheckBoxLabelAuthors.innerHTML = _nlsResources.authors;
-		this.feedEntryCheckBoxLabelContributors.innerHTML = _nlsResources.contributors;
-		this.feedEntryCheckBoxLabelId.innerHTML = _nlsResources.id;
-		this.close.innerHTML = _nlsResources.close;
-		this.feedEntryCheckBoxLabelUpdated.innerHTML = _nlsResources.updated;
-		this.feedEntryCheckBoxLabelSummary.innerHTML = _nlsResources.summary;
-		this.feedEntryCheckBoxLabelContent.innerHTML = _nlsResources.content;
+		domAttr.set(this.displayOptions, "textContent", _nlsResources.displayOptions);
+		domAttr.set(this.feedEntryCheckBoxLabelTitle, "textContent", _nlsResources.title);
+		domAttr.set(this.feedEntryCheckBoxLabelAuthors, "textContent", _nlsResources.authors);
+		domAttr.set(this.feedEntryCheckBoxLabelContributors, "textContent", _nlsResources.contributors);
+		domAttr.set(this.feedEntryCheckBoxLabelId, "textContent", _nlsResources.id);
+		domAttr.set(this.close, "textContent", _nlsResources.close);
+		domAttr.set(this.feedEntryCheckBoxLabelUpdated, "textContent", _nlsResources.updated);
+		domAttr.set(this.feedEntryCheckBoxLabelSummary, "textContent", _nlsResources.summary);
+		domAttr.set(this.feedEntryCheckBoxLabelContent, "textContent", _nlsResources.content);
 
 		_nlsResources = i18nEditor;
-		this.doNew.innerHTML = _nlsResources.doNew;
-		this.edit.innerHTML = _nlsResources.edit;
-		this.save.innerHTML = _nlsResources.save;
-		this.cancel.innerHTML = _nlsResources.cancel;
+		domAttr.set(this.doNew, "textContent", _nlsResources.doNew);
+		domAttr.set(this.edit, "textContent", _nlsResources.edit);
+		domAttr.set(this.save, "textContent", _nlsResources.save);
+		domAttr.set(this.cancel, "textContent", _nlsResources.cancel);
 	},
 	
 	setEntry: function(/*object*/entry, /*object*/feed, /*boolean*/leaveMenuState){
@@ -378,9 +379,7 @@ var FeedEntryEditor = declare("dojox.atom.widget.FeedEntryEditor", FeedEntryView
 							// The only way I found I could get the editor to behave consistently was to
 							// create the content on a span, and allow the content editor to replace it.
 							// This gets around the dynamic/delayed way in which content editors get created.
-							var node = document.createElement("div");
-							node.innerHTML = this.entryValue;
-							this.anchorNode.appendChild(node);
+							var node = domConstruct.create("div", { innerHTML: this.entryValue }, this.anchorNode);
 							var _editor = new Editor({}, node);
 							this.editor = _editor;
 							return _editor;
@@ -426,9 +425,7 @@ var FeedEntryEditor = declare("dojox.atom.widget.FeedEntryEditor", FeedEntryView
 						// The only way I found I could get the editor to behave consistently was to
 						// create the content on a span, and allow the content editor to replace it.
 						// This gets around the dynamic/delayed way in which content editors get created.
-						var node = document.createElement("div");
-						node.innerHTML = this.entryValue;
-						this.anchorNode.appendChild(node);
+						var node = domConstruct.create("div", { innerHTML: this.entryValue }, this.anchorNode);
 						var _editor = new Editor({}, node);
 						this.editor = _editor;
 						return _editor;

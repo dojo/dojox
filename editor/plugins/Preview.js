@@ -6,10 +6,11 @@ define([
 	"dijit/form/Button",
 	"dojo/_base/connect",
 	"dojo/_base/declare",
+	"dojo/sniff",
 	"dojo/string",
 	"dojo/i18n",
 	"dojo/i18n!dojox/editor/plugins/nls/Preview"
-], function(dojo, dijit, dojox, _Plugin, Button, connect, declare, string) {
+], function(dojo, dijit, dojox, _Plugin, Button, connect, declare, has, string) {
 
 var Preview = dojo.declare("dojox.editor.plugins.Preview", _Plugin, {
 	// summary:
@@ -88,8 +89,10 @@ var Preview = dojo.declare("dojox.editor.plugins.Preview", _Plugin, {
 			// No URL: the new window shows an empty about:blank document, while a javascript: URL
 			// is blocked on pages whose Content Security Policy doesn't allow inline script.
 			var win = window.open("", this._nlsResources["preview"], "status=1,menubar=0,location=0,toolbar=0");
+			// a page that enforces Trusted Types only accepts TrustedHTML for document.write()
+			var trustedTypesPolicy = has("config-trustedTypesPolicy");
 			win.document.open();
-			win.document.write(content);
+			win.document.write(trustedTypesPolicy ? trustedTypesPolicy.createHTML(content) : content);
 			win.document.close();
 
 		}catch(e){

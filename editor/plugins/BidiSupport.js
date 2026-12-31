@@ -1981,7 +1981,7 @@ define([
 						}
 					}
 					if((this._hasTag(sibling,"BR") || sibling.nodeType == 8) && !div.hasChildNodes())
-						div.innerHTML = this.bogusHtmlContent;
+						domAttr.set(div, "innerHTML", this.bogusHtmlContent);
 					if(this._hasTag(sibling,"BR") && has("ie")){
 						sibling.parentNode.removeChild(sibling);
 					}else if(sibling.nodeType != 8){

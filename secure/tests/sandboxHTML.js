@@ -127,6 +127,20 @@ dojo.require("dojox.secure.sandbox");
 				t.t(tryEvaluate(makeSandbox(), html + "query('i').attr({title: 'hi', innerHTML: '<iframe></iframe>'});"));
 				t.t(tryEvaluate(makeSandbox(), html + "query('i').attr('innerHTML', '<iframe></iframe>');"));
 				t.t(tryEvaluate(makeSandbox(), html + "query('i').adopt('body');"));
+			},
+			function nodeAfterScriptChecked(t){
+				// a script removes itself while its siblings are checked
+				window.__sbAfterScript = 0;
+				dojo.forEach(["element.innerHTML = '<script></script><img src=\"x\" onerror=\"window.__sbAfterScript=1\">';",
+					"element.innerHTML = '<div><script>1</script><img src=\"x\" onerror=\"window.__sbAfterScript=1\"></div>';",
+					"document.write('<script></script><img src=\"x\" onerror=\"window.__sbAfterScript=1\">');"], function(js){
+					var sb = makeSandbox();
+					t.t(tryEvaluate(sb, js), js);
+					t.f(sb.node.getElementsByTagName("img").length, js);
+				});
+				return later(t, function(){
+					t.is(0, window.__sbAfterScript);
+				});
 			}
 		]);
 

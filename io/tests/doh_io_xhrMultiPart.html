@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta http-equiv="Content-type" content="text/html; charset=utf-8">
+		<title>dojox.io.xhrMultiPart DOH Test</title>
+
+		<script type="text/javascript" src="../../../dojo/dojo.js" data-dojo-config="isDebug: 1, parseOnLoad: 0"></script>
+		<script type="text/javascript">
+			require(["dojo", "doh/runner", "dojox/io/xhrMultiPart", "dojo/domReady!"], function(dojo, doh, xhrMultiPart){
+				// Returns the request that xhrMultiPart() would send
+				function request(args){
+					var sent, original = dojo.rawXhrPost;
+					dojo.rawXhrPost = function(kwArgs){ sent = kwArgs; };
+					try{
+						xhrMultiPart(args);
+					}finally{
+						dojo.rawXhrPost = original;
+					}
+					return sent;
+				}
+
+				// Lets the browser parse the request, and compares the parts with [name, content, filename?]
+				function parsesTo(expected, args){
+					var dfd = new doh.Deferred(), sent = request(args), actual = [];
+					// some parsers decode the quotes, others leave them encoded
+					function decode(name){ return name.replace(/%22/g, "\""); }
+					new Response(sent.postData, { headers: { "Content-Type": sent.contentType } }).formData().then(function(data){
+						var reads = [];
+						data.forEach(function(value, name){
+							var part = [decode(name), value];
+							if(typeof value != "string"){
+								part[2] = decode(value.name);
+								reads.push(value.text().then(function(text){ part[1] = text; }));
+							}
+							actual.push(part);
+						});
+						return Promise.all(reads);
+					}).then(dfd.getTestCallback(function(){
+						doh.is(expected, actual);
+					}), function(e){ dfd.errback(e); });
+					return dfd;
+				}
+
+				// Returns the only header of a part, up to the empty line before the content
+				function disposition(part){
+					return request({ content: part }).postData.split("\r\n\r\n")[0].split("\r\n").slice(1).join("\r\n");
+				}
+
+				doh.register("dojox.io.xhrMultiPart", [
+					function plainParts(){
+						return parsesTo([["foo", "FOO", "foo.txt"], ["bar", "BAR"]], {
+							content: [
+								{ name: "foo", content: "FOO", filename: "foo.txt", contentType: "text/plain", charset: "utf-8" },
+								{ name: "bar", content: "BAR" }
+							]
+						});
+					},
+					function form(){
+						return parsesTo([["foo", "FOO"], ["a\"b", "BAR"]], { form: dojo.byId("form") });
+					},
+					function sameAsBrowser(){
+						// names must be encoded like in a native multipart request
+						var dfd = new doh.Deferred(), name = "a\"b\nc\rd\r\ne", filename = "a\"b\nc\rd\r\ne.txt", native = new FormData();
+						native.append(name, new Blob(["x"]), filename);
+						new Response(native).text().then(dfd.getTestCallback(function(text){
+							doh.is(text.split("\r\n")[1], disposition({ name: name, content: "x", filename: filename }));
+						}), function(e){ dfd.errback(e); });
+						return dfd;
+					},
+					function filenameAddsNoHeader(){
+						doh.is("Content-Disposition: form-data; name=\"file\"; filename=\"a%22%0D%0AContent-Type: text/html%0D%0A%0D%0A<b>.txt\"",
+							disposition({ name: "file", content: "x", filename: "a\"\r\nContent-Type: text/html\r\n\r\n<b>.txt" }));
+					},
+					function filenameKeepsName(){
+						return parsesTo([["file", "x", "a\"; name=\"role"]], {
+							content: { name: "file", content: "x", filename: "a\"; name=\"role" }
+						});
+					},
+					function nameKeepsFilename(){
+						return parsesTo([["a\"; filename=\"b", "x"]], { content: { name: "a\"; filename=\"b", content: "x" } });
+					},
+					function headerValues(){
+						dojo.forEach(["contentType", "charset", "contentTransferEncoding"], function(key){
+							var part = { name: "file", content: "x", contentType: "text/plain" };
+							part[key] = "a\r\n\r\nb";
+							doh.t(function(){
+								try{ request({ content: part }); }catch(e){ return true; }
+							}(), key);
+						});
+					}
+				]);
+				doh.run();
+			});
+		</script>
+	</head>
+	<body>
+		<form id="form">
+			<input type="hidden" name="foo" value="FOO">
+			<input type="hidden" name="a&quot;b" value="BAR">
+		</form>
+	</body>
+</html>

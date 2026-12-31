@@ -27,9 +27,9 @@ define([
 			}]
 		};
 
-	function buildChart(data){
+	function buildChart(data, editable){
 		var container = domConstruct.create("div", {id: "ganttNamesTest"}, document.body);
-		var chart = new GanttChart({height: 400, width: 800, withResource: true, readOnly: true}, domConstruct.create("div", null, container));
+		var chart = new GanttChart({height: 400, width: 800, withResource: true, readOnly: !editable}, domConstruct.create("div", null, container));
 		chart.init();
 		chart.loadJSONString(JSON.stringify(data));
 		chart.buildUIContent();
@@ -74,6 +74,37 @@ define([
 				t.is(NAME, textOf(taskControl.cTaskNameItem[0]), "setName text");
 				t.is(PROJECT, textOf(projectControl.projectNameItem), "project setName text");
 				t.t(textOf(taskControl.descrTask).indexOf(OWNER) >= 0, "setTaskOwner text");
+			}finally{
+				built.chart.destroy && built.chart.destroy();
+				domConstruct.destroy(container);
+			}
+		},
+		function labelsOfAnApplicationAreText(t){
+			window.__ganttXss = 0;
+			var built = buildChart(JSON_DATA, true),
+				container = built.container,
+				project = built.chart.arrProjects[0],
+				tabMenu = built.chart.tabMenu,
+				dialog = tabMenu.tabPanelDlg,
+				tab = tabMenu.createTab(99, NAME, "p", false, tabMenu);
+			try{
+				project.getDescStr = function(){ return PROJECT; };
+				project.showDescrProject();
+				t.is(PROJECT, textOf(project.descrProject), "getDescStr()");
+				tab.addItem(1, OWNER, "name");
+				tabMenu.clear();
+				tabMenu.show(project.projectNameItem, project);
+				t.is(NAME, textOf(query("td", tabMenu.menuPanel).pop()), "menu item");
+				tab.show();
+				t.is(NAME, textOf(dialog.titleNode), "title of the dialog");
+				t.is("Customization: " + NAME, textOf(query(".ganttMenuDialogInputCellHeader", dialog.domNode)[0]), "heading of the fields");
+				t.is(OWNER, textOf(query(".ganttMenuDialogInputCell", dialog.domNode)[0]), "field");
+				tab.hide();
+				// the dialog uses the same controls every time that it opens
+				tab.show();
+				t.is(1, query(".ganttMenuDialogInputCellValue .dijitInputInner", dialog.domNode).length, "control, second time");
+				tab.hide();
+				t.is(0, window.__ganttXss, "no handler ran");
 			}finally{
 				built.chart.destroy && built.chart.destroy();
 				domConstruct.destroy(container);

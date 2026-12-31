@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="utf-8">
+	<!-- The page enforces Trusted Types. dojox-test is the policy that dojoConfig gives to Dojo; its
+		createHTML() records what it gets. The default policy gets every string that reaches an HTML sink
+		without going through dojox-test: it records it, then blocks it. -->
+	<meta http-equiv="Content-Security-Policy" content="require-trusted-types-for 'script'; trusted-types dojox-test default">
+	<title>The plugins of dojox/grid/EnhancedGrid on a page that enforces Trusted Types</title>
+	<link rel="stylesheet" href="../../../../dijit/themes/claro/claro.css">
+	<link rel="stylesheet" href="../../enhanced/resources/claro/EnhancedGrid.css">
+	<script>
+		var trustedTypesViolations = [],
+			policyInput = [];
+		var dojoConfig = {
+			async: true,
+			isDebug: true,
+			locale: "en-us",
+			has: { "csp-restrictions": true }
+		};
+		if(typeof trustedTypes !== "undefined"){
+			trustedTypes.createPolicy("default", {
+				createHTML: function(html, type, sink){
+					trustedTypesViolations.push(sink + ": " + html);
+					return null;
+				},
+				createScriptURL: function(url, type, sink){
+					trustedTypesViolations.push(sink + ": " + url);
+					return null;
+				}
+			});
+			dojoConfig.trustedTypesPolicy = trustedTypes.createPolicy("dojox-test", {
+				createHTML: function(html){
+					policyInput.push(html);
+					return html;
+				},
+				createScriptURL: function(url){
+					return url;
+				}
+			});
+		}
+	</script>
+	<script src="../../../../dojo/dojo.js"></script>
+	<script>
+		require([
+			"doh/runner",
+			"dojo/dom-class",
+			"dojo/dom-construct",
+			"dojo/on",
+			"dojo/query",
+			"dojo/data/ItemFileWriteStore",
+			"dojox/grid/EnhancedGrid",
+			"dojox/grid/enhanced/plugins/GridSource",
+			"dojox/grid/enhanced/plugins/CellMerge",
+			"dojox/grid/enhanced/plugins/Cookie",
+			"dojox/grid/enhanced/plugins/DnD",
+			"dojox/grid/enhanced/plugins/Filter",
+			"dojox/grid/enhanced/plugins/IndirectSelection",
+			"dojox/grid/enhanced/plugins/Menu",
+			"dojox/grid/enhanced/plugins/NestedSorting",
+			"dojox/grid/enhanced/plugins/Pagination",
+			"dojox/grid/enhanced/plugins/Printer",
+			"dojox/grid/enhanced/plugins/Search",
+			"dojox/grid/enhanced/plugins/exporter/CSVWriter",
+			"dojo/domReady!"
+		], function(doh, domClass, domConstruct, on, query, ItemFileWriteStore, EnhancedGrid, GridSource){
+
+			// Runs create(), then checks that it didn't throw, that no HTML string reached a sink without
+			// going through the configured policy, that the policy got each of the expected strings, and that it
+			// didn't get any of the strings of plainText, which are set as text and not as HTML.
+			function check(create, expectedPolicyInput, plainText){
+				var i, violations = trustedTypesViolations.length;
+				policyInput = [];
+				create();
+				doh.is([], trustedTypesViolations.slice(violations), "HTML written without the policy");
+				for(i = 0; i < (expectedPolicyInput || []).length; i++){
+					doh.t(policyInput.indexOf(expectedPolicyInput[i]) >= 0,
+						"policy got " + expectedPolicyInput[i] + " (got: " + policyInput.join(" | ") + ")");
+				}
+				for(i = 0; i < (plainText || []).length; i++){
+					doh.is(-1, policyInput.indexOf(plainText[i]), plainText[i] + " set as text");
+				}
+			}
+
+			// Creates a grid with three rows and the given plugins, sorted by sortFields.
+			function makeGrid(plugins, sortFields){
+				var grid = new EnhancedGrid({
+					sortFields: sortFields,
+					store: new ItemFileWriteStore({ data: { identifier: "id", items: [
+						{ id: 1, name: "ann", size: 3 },
+						{ id: 2, name: "bob", size: 1 },
+						{ id: 3, name: "cat", size: 2 }
+					] } }),
+					structure: [
+						{ field: "name", name: "<b>Name</b>", width: "100px", datatype: "string" },
+						{ field: "size", name: "Size", width: "100px", datatype: "string", disabledConditions: [
+							"contains", "startswith", "endswith", "notequalto", "notcontains", "notstartswith",
+							"notendswith", "isempty"
+						] }
+					],
+					plugins: plugins
+				}, domConstruct.create("div", null, document.body));
+				grid.domNode.style.cssText = "width: 400px; height: 200px";
+				grid.startup();
+				return grid;
+			}
+
+			// Returns the HTML that the browser gives back for an entity.
+			function asText(html){
+				return domConstruct.create("div", { innerHTML: html }).innerHTML;
+			}
+
+			// Runs test() as if the page were in high contrast mode, where some plugins show text for images.
+			function inHighContrastMode(test){
+				domClass.add(document.body, "dijit_a11y");
+				try{
+					test();
+				}finally{
+					domClass.remove(document.body, "dijit_a11y");
+				}
+			}
+
+			if(typeof trustedTypes === "undefined"){
+				doh.register("trustedTypes", [
+					function skipped(){
+						console.log("Trusted Types not supported by this browser; tests skipped");
+					}
+				]);
+				doh.run();
+				return;
+			}
+
+			doh.register("plugins", [
+				function gridSource(){
+					var dropped = [],
+						grid = makeGrid({ dnd: true }),
+						source = grid.pluginMgr.getPlugin("dnd")._source,
+						node = domConstruct.create("div", { id: "dragged" }, document.body),
+						target = new GridSource(domConstruct.create("div", null, document.body), {
+							getCellContent: function(grid, min, max){
+								return "<b>cells " + min.row + "-" + max.row + "</b>";
+							},
+							getRowContent: function(grid, rows){
+								return "<b>rows " + rows.join() + "</b>";
+							},
+							getColumnContent: function(grid, columns){
+								return "<b>cols " + columns.join() + "</b>";
+							},
+							onDropGridCells: function(){ dropped.push(node.innerHTML); },
+							onDropGridRows: function(){ dropped.push(node.innerHTML); },
+							onDropGridColumns: function(){ dropped.push(node.innerHTML); }
+						});
+
+					function drop(type, data){
+						source.getItem = function(){
+							return { type: ["grid/" + type], data: data, dndPlugin: { grid: grid, onDragOut: function(){} } };
+						};
+						target.onDropExternal(source, [node], true);
+					}
+
+					check(function(){
+						drop("cells", { min: { row: 0, col: 0 }, max: { row: 1, col: 1 } });
+						drop("rows", [0, 2]);
+						drop("cols", [1]);
+					}, ["<b>cells 0-1</b>", "<b>rows 0,2</b>", "<b>cols 1</b>"]);
+					doh.is(["<b>cells 0-1</b>", "<b>rows 0,2</b>", "<b>cols 1</b>"], dropped);
+					target.destroy();
+					grid.destroyRecursive();
+				},
+
+				function indirectSelection(){
+					inHighContrastMode(function(){
+						var grid;
+						check(function(){
+							grid = makeGrid({ indirectSelection: { headerSelector: true } });
+						});
+						var cell = grid.layout.cells[0],
+							text = query(".dojoxGridRowSelectorStatusText", cell.getNode(1))[0];
+						check(function(){
+							grid.selection.select(1);
+						}, [cell.checkedText]);
+						doh.is(asText(cell.checkedText), text.innerHTML);
+						check(function(){
+							grid.selection.deselect(1);
+						}, [cell.unCheckedText]);
+						doh.is(asText(cell.unCheckedText), text.innerHTML);
+						grid.destroyRecursive();
+					});
+				},
+
+				function nestedSorting(){
+					var grid;
+					check(function(){
+						grid = makeGrid({ nestedSorting: true });
+					});
+					function button(column, type){
+						return query(".dojoxGridSortBtn" + type, grid.layout.cells[column].getHeaderNode())[0];
+					}
+					function click(column, type){
+						on.emit(button(column, type), "click", { bubbles: true, cancelable: true });
+					}
+					check(function(){
+						click(0, "Single");
+					}, [], ["2"]);
+					doh.is("2", button(1, "Nested").innerHTML);
+					check(function(){
+						click(1, "Nested");
+					}, [], ["2"]);
+					doh.is("1", button(0, "Nested").innerHTML);
+					doh.is("2", button(1, "Nested").innerHTML);
+					check(function(){
+						// the header nodes are used again when the views were not rendered
+						var plugin = grid.pluginMgr.getPlugin("nestedSorting");
+						plugin._setGridSortIndex([{ attribute: "size", descending: false }], null, true);
+						plugin._initSort(true);
+					}, [], ["1", "2"]);
+					doh.is("1", button(1, "Nested").innerHTML);
+					grid.destroyRecursive();
+				},
+
+				function nestedSortingHighContrast(){
+					inHighContrastMode(function(){
+						var grid;
+
+						function header(column){
+							return query(".dojoxGridSortNode", grid.layout.cells[column].getHeaderNode())[0].innerHTML;
+						}
+
+						check(function(){
+							grid = makeGrid({ nestedSorting: true });
+						}, [], ["x"]);
+						doh.is("x", header(0));
+						grid.destroyRecursive();
+						check(function(){
+							grid = makeGrid({ nestedSorting: true }, [
+								{ attribute: "name", descending: false },
+								{ attribute: "size", descending: true }
+							]);
+						}, [], ["\u06F8", "\u06F7"]);
+						doh.is("\u06F8", header(0));
+						doh.is("\u06F7", header(1));
+						grid.destroyRecursive();
+					});
+				},
+
+				function pagination(){
+					var grid, paginator;
+					check(function(){
+						grid = makeGrid({ pagination: { pageSizes: ["2", "All"], defaultPageSize: 2, gotoButton: true } });
+						paginator = grid.pluginMgr.getPlugin("pagination")._paginator;
+					}, [], ["1 - 2 of 3 items"]);
+					doh.is("1 - 2 of 3 items", paginator.descriptionDiv.innerHTML);
+					check(function(){
+						on.emit(paginator.gotoPageDiv, "click", { bubbles: true, cancelable: true });
+					}, [], ["Specify the page number", " (2 pages)"]);
+					doh.is("Specify the page number", paginator._gotoPageDialog.dlgPane._mainMsgNode.innerHTML);
+					doh.is(" (2 pages)", paginator._gotoPageDialog.dlgPane._pageLabelNode.innerHTML);
+					grid.destroyRecursive();
+				},
+
+				{
+					name: "printer",
+					timeout: 5000,
+					runTest: function(){
+						var d = new doh.Deferred(),
+							start = trustedTypesViolations.length,
+							frame = domConstruct.create("iframe", null, document.body),
+							win = frame.contentWindow,
+							openedUrl = "",
+							grid = makeGrid({ printer: true });
+
+						// print into the frame, whether this browser prints a new window or a frame of the plugin
+						grid.pluginMgr.getPlugin("printer")._printFrame = frame;
+						this.windowOpen = window.open;
+						window.open = function(url){
+							openedUrl = url;
+							return win;
+						};
+						win.print = d.getTestCallback(function(){
+							doh.is([], trustedTypesViolations.slice(start), "HTML written without the policy");
+							doh.is("", openedUrl);	// a javascript: URL is blocked
+							doh.is("songs", query("h1 b", win.document)[0].innerHTML);
+							doh.t(/^<!DOCTYPE HTML.*<h1><b>songs<\/b><\/h1>/.test(policyInput[policyInput.length - 1]),
+								"policy got the document");
+							// not destroyed: the plugin still uses the window after printing it
+						});
+						grid.printGrid({ title: "<b>songs</b>", cssFiles: [] });
+						return d;
+					},
+					tearDown: function(){
+						window.open = this.windowOpen;
+					}
+				},
+
+				{
+					name: "filter",
+					timeout: 5000,
+					runTest: function(){
+						var d = new doh.Deferred(), start = trustedTypesViolations.length, grid, plugin, tip, pane;
+						check(function(){
+							grid = makeGrid({ filter: { ruleCount: 3, itemsName: "<b>songs</b>" } });
+							plugin = grid.pluginMgr.getPlugin("filter");
+							tip = plugin.filterStatusTip;
+							pane = tip.statusPane;
+							tip.showDialog(20, 20, 0);
+						}, ["Click the filter bar here to filter on values in '<b>Name</b>'."], ["Filter Bar"]);
+						doh.is("Filter Bar", pane.statusTitle.innerHTML);
+						doh.is("Name", query("b", pane.statusDetailNode)[0].innerHTML);
+
+						check(function(){
+							grid.setFilter([
+								{ type: "string", column: 0, condition: "contains", value: "a" },
+								{ type: "string", column: 1, condition: "equalto", value: "3" }
+							], "logicall");
+							plugin.filterDefDialog.showDialog(1);
+						});
+						// the dialog fills its rules, and the grid gets the filtered rows, in timeouts
+						setTimeout(d.getTestErrback(function(){
+							var title, rules = plugin.filterDefDialog._cboxes;
+							doh.is([], trustedTypesViolations.slice(start), "HTML written without the policy");
+							doh.is(2, rules.length);
+							doh.is("is", rules[1]._condSelectAlt.innerHTML);
+							doh.is(-1, policyInput.indexOf("is"), "is set as text");
+							title = rules[1]._pane._buttonWidget.titleTextNode;
+							doh.t(/Size.*is.*3/.test(title.innerHTML), "title of the rule");
+							doh.is("is", query(".dojoxGridRuleTitleCondition", title)[0].innerHTML);
+							doh.is("1 of 3 &lt;b&gt;songs&lt;/b&gt; shown.", plugin.filterBar.statusBarNode.innerHTML);
+							doh.is(-1, policyInput.indexOf("1 of 3 <b>songs</b> shown."), "the message is set as text");
+							check(function(){
+								tip.showDialog(20, 20, 0);
+							}, [], ["Filter", "Match all rules."]);
+							doh.is("Filter", pane.statusTitle.innerHTML);
+							doh.is("Match all rules.", pane.statusRel.innerHTML);
+							doh.is(2, query("tbody tr", pane.statusDetailNode).length);
+							check(function(){
+								on.emit(query(".dijitButtonNode", pane.statusDetailNode)[0], "click", { bubbles: true, cancelable: true });
+							});
+							doh.is(1, query("tbody tr", pane.statusDetailNode).length);
+							tip.closeDialog();
+							plugin.filterDefDialog.clearFilter(true);
+							check(function(){
+								tip.showDialog(20, 20, 0);
+							}, [], ["Filter Bar"]);
+							doh.is("", pane.statusRel.innerHTML);
+							d.callback(true);
+						}), 500);
+						return d;
+					}
+				},
+
+				function otherPlugins(){
+					var grid;
+					check(function(){
+						grid = makeGrid({ cellMerge: true, cookie: true, dnd: true, menus: {}, search: true, exporter: true });
+					});
+					grid.destroyRecursive();
+				}
+			]);
+
+			doh.register("nothing bypassed the policy", [
+				function noViolations(){
+					doh.is([], trustedTypesViolations);
+				}
+			]);
+			doh.run();
+		});
+	</script>
+</head>
+<body class="claro"></body>
+</html>

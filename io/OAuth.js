@@ -4,8 +4,9 @@ define([
 	"dojo/_base/array", // isArray, map
 	"dojo/_base/xhr", // formToObject, queryToObject, xhr
 	"dojo/dom", // byId
-	"dojox/encoding/digests/SHA1" // SHA1
-], function(dojo, lang, array, xhr, dom, SHA1){
+	"dojox/encoding/digests/SHA1", // SHA1
+	"dojox/math/random/Simple" // nextBytes
+], function(dojo, lang, array, xhr, dom, SHA1, Random){
 dojo.getObject("io.OAuth", true, dojox);
 
 dojox.io.OAuth = new (function(){
@@ -90,9 +91,12 @@ dojox.io.OAuth = new (function(){
 
 	var tab="0123456789ABCDEFGHIJKLMNOPQRSTUVWXTZabcdefghiklmnopqrstuvwxyz";
 	function nonce(length){
-		var s="", tl=tab.length;
-		for(var i=0; i<length; i++){
-			s+=tab.charAt(Math.floor(Math.random()*tl));
+		//	a random source that uses the platform's crypto.getRandomValues() if there is one
+		var s="", random=new Random(), b=[0];
+		while(s.length<length){
+			random.nextBytes(b);
+			//	six bits, charAt() returns "" for the values that are past the end of the table
+			s+=tab.charAt(b[0]&63);
 		}
 		return s;
 	}

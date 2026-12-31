@@ -292,7 +292,7 @@ define(["require", "dojo", "dijit", "dojox", "dojo/dom-attr", "dojo/text!./resou
 				_t.nextButtonNode.style.visibility = "hidden";
 			}
 			if(!groupData.leaveTitle){
-				domAttr.set(_t.textNode, "innerHTML", groupData.title);
+				domAttr.set(_t.textNode, "textContent", groupData.title);
 			}
 			_t._ready(src);
 		},
@@ -308,7 +308,7 @@ define(["require", "dojo", "dijit", "dojox", "dojo/dom-attr", "dojo/text!./resou
 				dojo.disconnect(_t._imgError);
 				// trigger the above onload with a new src:
 				_t.imgNode.src = _t.errorImg;
-				domAttr.set(_t.textNode, "innerHTML", _t.errorMessage);
+				domAttr.set(_t.textNode, "textContent", _t.errorMessage);
 			});
 
 			// connect to the onload of the image

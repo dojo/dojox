@@ -4,12 +4,13 @@ define([
 	"dojox/string/tokenize",
 	"./Context",
 	"dojo/dom",
+	"dojo/dom-attr",
 	"dojo/dom-construct",
 	"dojo/_base/html",
 	"dojo/_base/array",
 	"dojo/_base/connect",
 	"dojo/_base/sniff"
-], function(lang,dd,Tokenize,context,dom,domconstruct,html,array,connect,has){
+], function(lang,dd,Tokenize,context,dom,domAttr,domconstruct,html,array,connect,has){
 
 	dd.BOOLS = {checked: 1, disabled: 1, readonly: 1};
 	dd.TOKEN_CHANGE = -11;
@@ -28,8 +29,8 @@ define([
 			if(typeof this._commentable == "undefined"){
 				// Check to see if the browser can handle comments
 				this._commentable = false;
-				var div = document.createElement("div"), comment = "Test comment handling, and long comments, using comments whenever possible.";
-				div.innerHTML = "<!--" + comment + "-->";
+				var comment = "Test comment handling, and long comments, using comments whenever possible.",
+					div = domconstruct.create("div", { innerHTML: "<!--" + comment + "-->" });
 				if(div.childNodes.length && div.firstChild.nodeType == 8 && div.firstChild.data == comment){
 					this._commentable = true;
 				}
@@ -135,8 +136,7 @@ define([
 				}
 				this._attributes[lower] = true;
 			}
-			var div = document.createElement("div");
-			div.innerHTML = text;
+			var div = domconstruct.create("div", { innerHTML: text });
 			var output = {nodes: []};
 			while(div.childNodes.length){
 				output.nodes.push(div.removeChild(div.childNodes[0]))
@@ -821,7 +821,7 @@ define([
 					this._rendered = true;
 					this._html = this._html || [];
 					var div = (this._div = this._div || document.createElement("div"));
-					div.innerHTML = str;
+					domAttr.set(div, "innerHTML", str);
 					var children = div.childNodes;
 					while(children.length){
 						var removed = div.removeChild(children[0]);

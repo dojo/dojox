@@ -151,7 +151,7 @@ define(["dojo/_base/kernel", "dojo/_base/lang", "./Annotation", "./Anchor"], fun
 			+ '<text style="fill:'+stroke.color+';text-anchor:'+this.textAlign+'" font-weight="bold" '
 			+ 'x="' + this.textPosition.x + '" '
 			+ 'y="' + this.textPosition.y + '">'
-			+ this.property('label')
+			+ ta.escapeXml(this.property('label'))
 			+ '</text>'
 			+ '</g>';
 	};

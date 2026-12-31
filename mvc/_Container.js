@@ -3,8 +3,9 @@ define([
 	"dojo/_base/lang",
 	"dojo/when",
 	"dijit/_WidgetBase",
-	"dojo/regexp"
-], function(declare, lang, when, _WidgetBase, regexp){
+	"dojo/regexp",
+	"dojo/string"
+], function(declare, lang, when, _WidgetBase, regexp, string){
 
 	return declare("dojox.mvc._Container", _WidgetBase, {
 	
@@ -96,18 +97,25 @@ define([
 		_exprRepl: function(tmpl){
 			// summary:
 			//		Does substitution of ${foo+bar} type expressions in template string.
+			//		The result of each expression is HTML-escaped, unless the expression is
+			//		written as ${!foo+bar}.
 			// tags:
 			//		private
 			var pThis = this, transform = function(value, key){
 				if(!value){return "";}
 				var exp = value.substr(2);
 				exp = exp.substr(0, exp.length - 1);
-				with(pThis){return eval(exp);}
+				var raw = exp.charAt(0) == "!";
+				if(raw){ exp = exp.substr(1); }
+				with(pThis){
+					var val = eval(exp).toString();
+					return raw ? val : string.escape(val);
+				}
 			};
 			transform = lang.hitch(this, transform);
 			return tmpl.replace(new RegExp(regexp.escapeString(this.exprchar)+"(\{.*?\})","g"),
 				function(match, key, format){
-					return transform(match, key).toString();
+					return transform(match, key);
 				});
 		}
 	});

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta http-equiv="Content-type" content="text/html; charset=utf-8">
+		<title>dojox.io.OAuth DOH Test</title>
+
+		<script type="text/javascript" src="../../../dojo/dojo.js" data-dojo-config="isDebug: 1, parseOnLoad: 0"></script>
+		<script type="text/javascript">
+			require(["dojo", "doh/runner", "dojox/io/OAuth", "dojox/encoding/digests/SHA1", "dojo/domReady!"], function(dojo, doh, OAuth, SHA1){
+				var oaa = {
+					consumer: { key: "dpf43f3p2l4k3l03", secret: "kd94hf93k423kf44" },
+					token: { key: "nnch734d00sl2jdk", secret: "pfkkdhi9sl3r4s00" }
+				};
+
+				function sign(){
+					return OAuth.sign("GET", { url: "http://photos.example.net/photos", content: { file: "vacation.jpg" } }, oaa).content;
+				}
+
+				doh.register("dojox.io.tests.OAuth", [
+					function nonceIsNotReused(){
+						var seen = {};
+						for(var i = 0; i < 200; i++){
+							var nonce = sign().oauth_nonce;
+							doh.t(/^[0-9A-Za-z]{16}$/.test(nonce));
+							doh.f(seen.hasOwnProperty(nonce));
+							seen[nonce] = true;
+						}
+					},
+					function nonceUsesPlatformCrypto(){
+						var c = window.crypto || window.msCrypto, saved = Math.random;
+						if(!c || !c.getRandomValues){ return; }
+						Math.random = function(){ throw new Error("Math.random must not be used"); };
+						try{
+							doh.is(16, sign().oauth_nonce.length);
+						}finally{
+							Math.random = saved;
+						}
+					},
+					function signatureMatchesNonce(){
+						var o = sign();
+						var params = "file=vacation.jpg&oauth_consumer_key=" + o.oauth_consumer_key + "&oauth_nonce=" + o.oauth_nonce +
+							"&oauth_signature_method=HMAC-SHA1&oauth_timestamp=" + o.oauth_timestamp + "&oauth_token=" + o.oauth_token + "&oauth_version=1.0";
+						doh.is(SHA1._hmac("GET&http%3A%2F%2Fphotos.example.net%2Fphotos&" + encodeURIComponent(params), "kd94hf93k423kf44&pfkkdhi9sl3r4s00"),
+							o.oauth_signature);
+					}
+				]);
+
+				doh.run();
+			});
+		</script>
+	</head>
+	<body>
+	</body>
+</html>
