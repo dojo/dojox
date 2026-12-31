@@ -58,7 +58,7 @@ define([
 			//      The object in the store that matches the given id.
 			options = options || {};
 			var headers = lang.mixin({ Accept: this.accepts }, this.headers, options.headers || options);
-			return request( this.target + "("+id+")", {
+			return request( this.target + "("+this._checkId(id)+")", {
 				handleAs: "json",
 				headers: headers
 			}).then(function(data){
@@ -87,7 +87,7 @@ define([
 			// returns: dojo/_base/Deferred
 			options = options || {};
 			var id = this.getIdentity(object) || options[this.idProperty];
-			var url = id ? (this.target + "("+id+")") : this.target;
+			var url = id ? (this.target + "("+this._checkId(id)+")") : this.target;
 			var headers = lang.mixin({
 				"Content-Type": "application/json;odata=verbose",
 				Accept: this.accepts
@@ -125,7 +125,7 @@ define([
 			// options: __HeaderOptions?
 			//      HTTP headers.
 			options = options || {};
-			return request.post(this.target + "("+id+")", {
+			return request.post(this.target + "("+this._checkId(id)+")", {
 				headers: lang.mixin({
 					"IF-MATCH" : "*",
 					"X-HTTP-Method" : "DELETE"
@@ -155,9 +155,9 @@ define([
 			//      Additional options to apply to the retrieval of the children.
 			// returns: dojo/store/api/Store.QueryResults
 			//      A result set of the children of the parent object.
-			var id = this.getIdentity(object) || options[this.idProperty];
+			var id = this.getIdentity(parent) || (options && options[this.idProperty]);
 			return this.query({
-				"$filter" : this.idProperty+" eq "+id,
+				"$filter" : this.idProperty+" eq "+this._filterValue(id),
 				"$expand" : this.childAttr
 			}, options);
 		},
@@ -217,6 +217,46 @@ define([
 			return results;
 		},
 
+		_filterValue: function(value){
+			// summary:
+			//      Returns value as it should be written in an OData filter
+			//      expression: a number or a boolean as it is, anything else as
+			//      a string literal. A single quote inside a string literal is
+			//      written as two single quotes, as OData requires, so that a
+			//      value cannot end the literal and add to the expression.
+			// value: Any
+			//      The value to write
+			// returns: String
+			// tags:
+			//      private
+			return typeof value == "number" || typeof value == "boolean" ? String(value) :
+				"'" + String(value).replace(/'/g, "''") + "'";
+		},
+
+		_checkId: function(id){
+			// summary:
+			//      Returns the id if it only names a key, and throws otherwise.
+			//      The id is written between the parentheses that follow the
+			//      target, so a slash, a backslash, a question mark, a number
+			//      sign or a closing parenthesis in it would address something
+			//      other than the intended resource. Percent encoded forms of
+			//      those characters are decoded for the check, because the
+			//      server decodes them as well. This follows the same approach
+			//      as dojox/rpc/Rest.
+			// id: String
+			//      The identity to check
+			// returns: String
+			// tags:
+			//      private
+			var decoded = String(id).replace(/%2f|%5c|%3f|%23|%29/gi, function(encoded){
+				return decodeURIComponent(encoded);
+			});
+			if(/[\/\\?#)]/.test(decoded)){
+				throw new Error("Invalid id");
+			}
+			return id;
+		},
+
 		buildQueryString: function(query){
 			// summary:
 			//      Constructs appropriate OData V2 URI based on a given
@@ -238,7 +278,7 @@ define([
 						value = value.slice(i!=0 ? 0 : 1, value.length-(i!=0 ? 1 : 0));
 						if(value.length > 0){
 							filterStr += (filterStr.length == 0) ? "" : "and ";
-							filterStr += (i==0 ? "endswith" : "startswith")+"("+key+",'"+value+"')";
+							filterStr += (i==0 ? "endswith" : "startswith")+"("+key+","+this._filterValue(value)+")";
 						}
 					}
 				}
