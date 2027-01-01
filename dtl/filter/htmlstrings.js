@@ -20,22 +20,26 @@ define([
 		linebreaks: function(value){
 			// summary:
 			//		Converts newlines into `<p>` and `<br />`s
+			// description:
+			//		The text is escaped unless it was marked safe, and the result is marked safe.
 			var output = [];
 			var dh = htmlstrings;
-			value = value.replace(dh._linebreaksrn, "\n");
+			value = dd._base._escapeUnlessSafe(value).replace(dh._linebreaksrn, "\n");
 			var parts = value.split(dh._linebreaksn);
 			for(var i = 0; i < parts.length; i++){
 				var part = parts[i].replace(dh._linebreakss, "").replace(dh._linebreaksbr, "<br />");
 				output.push("<p>" + part + "</p>");
 			}
 
-			return output.join("\n\n");
+			return dd.mark_safe(output.join("\n\n"));
 		},
 		linebreaksbr: function(value){
 			// summary:
 			//		Converts newlines into `<br />`s
+			// description:
+			//		The text is escaped unless it was marked safe, and the result is marked safe.
 			var dh = htmlstrings;
-			return value.replace(dh._linebreaksrn, "\n").replace(dh._linebreaksbr, "<br />");
+			return dd.mark_safe(dd._base._escapeUnlessSafe(value).replace(dh._linebreaksrn, "\n").replace(dh._linebreaksbr, "<br />"));
 		},
 		removetags: function(value, arg){
 			// summary:

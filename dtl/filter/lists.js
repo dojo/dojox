@@ -114,7 +114,7 @@ define([
 		},
 		_unordered_list: function(value, tabs){
 			var ddl = dojox.dtl.filter.lists;
-			var i, indent = "";
+			var i, indent = "", title = dd._base._escapeUnlessSafe(value[0]);
 			for(i = 0; i < tabs; i++){
 				indent += "\t";
 			}
@@ -123,9 +123,9 @@ define([
 				for(i = 0; i < value[1].length; i++){
 					recurse.push(ddl._unordered_list(value[1][i], tabs + 1))
 				}
-				return indent + "<li>" + value[0] + "\n" + indent + "<ul>\n" + recurse.join("\n") + "\n" + indent + "</ul>\n" + indent + "</li>";
+				return indent + "<li>" + title + "\n" + indent + "<ul>\n" + recurse.join("\n") + "\n" + indent + "</ul>\n" + indent + "</li>";
 			}else{
-				return indent + "<li>" + value[0] + "</li>";
+				return indent + "<li>" + title + "</li>";
 			}
 		},
 		unordered_list: function(value){
@@ -133,6 +133,8 @@ define([
 			//		Recursively takes a self-nested list and returns an HTML unordered list --
 			//		WITHOUT opening and closing `<ul>` tags.
 			// description:
+			//		Each item is escaped unless it was marked safe, and the result is marked safe.
+			//
 			//		The list is assumed to be in the proper format. For example, if ``var`` contains
 			//		``['States', [['Kansas', [['Lawrence', []], ['Topeka', []]]], ['Illinois', []]]]``,
 			//		then ``{{ var|unordered_list }}`` would return::
@@ -148,7 +150,7 @@ define([
 			//		|		<li>Illinois</li>
 			//		|	</ul>
 			//		|	</li>
-			return lists._unordered_list(value, 1);
+			return dd.mark_safe(lists._unordered_list(value, 1));
 		}
 	});
 

@@ -365,6 +365,33 @@ doh.register("dojox.dtl.text.filter",
 			tpl = new dd.Template('{{ unbroken|linebreaksbr|safe }}');
 			t.is("This is just<br /><br />a bunch<br />of text<br /><br /><br />and such", tpl.render(context));
 		},
+		function test_filter_linebreaks_escape(t){
+			var dd = dojox.dtl;
+
+			var context = new dd.Context({ text: "<img src=x onerror=MARK>\nTom & Jerry", safe: dd.mark_safe("<b>Tom</b>\n&amp; Jerry") });
+			var br = "&lt;img src=x onerror=MARK&gt;<br />Tom &amp; Jerry";
+
+			// the text is escaped, the added tags are not, with and without |safe
+			t.is(br, new dd.Template("{{ text|linebreaksbr }}").render(context));
+			t.is(br, new dd.Template("{{ text|linebreaksbr|safe }}").render(context));
+			t.is("<p>" + br + "</p>", new dd.Template("{{ text|linebreaks }}").render(context));
+			t.is("<p>" + br + "</p>", new dd.Template("{{ text|linebreaks|safe }}").render(context));
+
+			// text that is escaped or marked safe is not escaped again
+			t.is(br, new dd.Template("{{ text|escape|linebreaksbr }}").render(context));
+			t.is("<b>Tom</b><br />&amp; Jerry", new dd.Template("{{ safe|linebreaksbr }}").render(context));
+			t.is("<p><b>Tom</b><br />&amp; Jerry</p>", new dd.Template("{{ safe|linebreaks }}").render(context));
+			t.is(br.replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&"),
+				new dd.Template("{{ text|safe|linebreaksbr }}").render(context));
+		},
+		function test_filter_linenumbers_escape(t){
+			var dd = dojox.dtl;
+
+			var context = new dd.Context({ lines: "a < b\n<MARK>", safe: dd.mark_safe("<b>One</b>\nTwo") });
+			t.is("1. a &lt; b\n2. &lt;MARK&gt;", new dd.Template("{{ lines|linenumbers }}").render(context));
+			t.is("1. a &lt; b\n2. &lt;MARK&gt;", new dd.Template("{{ lines|linenumbers|safe }}").render(context));
+			t.is("1. <b>One</b>\n2. Two", new dd.Template("{{ safe|linenumbers }}").render(context));
+		},
 		function test_filter_linenumbers(t){
 			var dd = dojox.dtl;
 
@@ -653,6 +680,14 @@ doh.register("dojox.dtl.text.filter",
 			var context = new dd.Context({ states: ["States", [["Kansas", [["Lawrence", []], ["Topeka", []]]], ["Illinois", []]]] });
 			tpl = new dd.Template('{{ states|unordered_list|safe }}');
 			t.is("\t<li>States\n\t<ul>\n\t\t<li>Kansas\n\t\t<ul>\n\t\t\t<li>Lawrence</li>\n\t\t\t<li>Topeka</li>\n\t\t</ul>\n\t\t</li>\n\t\t<li>Illinois</li>\n\t</ul>\n\t</li>", tpl.render(context));
+		},
+		function test_filter_unordered_list_escape(t){
+			var dd = dojox.dtl;
+
+			var context = new dd.Context({ list: ["<MARK>", [["a & b", []], [dd.mark_safe("<b>ok</b>"), []]]] });
+			var expected = "\t<li>&lt;MARK&gt;\n\t<ul>\n\t\t<li>a &amp; b</li>\n\t\t<li><b>ok</b></li>\n\t</ul>\n\t</li>";
+			t.is(expected, new dd.Template("{{ list|unordered_list }}").render(context));
+			t.is(expected, new dd.Template("{{ list|unordered_list|safe }}").render(context));
 		},
 		function test_filter_upper(t){
 			var dd = dojox.dtl;

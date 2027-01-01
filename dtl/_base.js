@@ -768,6 +768,12 @@ define([
 	};
 	dd.mark_safe = dd._base.safe;
 
+	dd._base._escapeUnlessSafe = function(value){
+		// summary:
+		//		Returns the value as a string for use in markup: escaped, unless it was marked safe
+		return (value && value.safe ? value : dd._base.escape("" + value)) + "";
+	};
+
 	dd.register.tags("dojox.dtl.tag", {
 		"date": ["now"],
 		"logic": ["if", "for", "ifequal", "ifnotequal"],
