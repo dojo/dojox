@@ -1,7 +1,7 @@
-define(["dojo/_base/lang", "dojo/_base/array","dojo/dom-attr","dojo/_base/declare", "dojo/query",
+define(["dojo/_base/lang", "dojo/_base/array","dojo/dom-attr","dojo/dom-construct","dojo/_base/declare", "dojo/query",
 	"dijit/_WidgetBase", "../Chart", "dojo/has", "dojo/has!dojo-bidi?../bidi/widget/Chart", 
 	"dojox/lang/utils", "dojox/lang/functional","dojox/lang/functional/lambda"],
-	function(lang, arr, domAttr, declare, query, _WidgetBase, ChartBase, has, BidiChart, du, df, dfl){
+	function(lang, arr, domAttr, domConstruct, declare, query, _WidgetBase, ChartBase, has, BidiChart, du, df, dfl){
 
 	var collectParams, collectAxisParams, collectPlotParams,
 		collectActionParams, collectDataParams,
@@ -194,7 +194,7 @@ define(["dojo/_base/lang", "dojo/_base/array","dojo/dom-attr","dojo/_base/declar
 				series  = query("> .series", n).map(collectDataParams).filter(notNull);
 			
 			// build the chart
-			n.innerHTML = "";
+			domConstruct.empty(n);
 			var c = this.chart = new ChartBase(n, {
 				margins: this.margins,
 				stroke:  this.stroke,

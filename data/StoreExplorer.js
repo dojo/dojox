@@ -25,7 +25,7 @@ dojo.declare("dojox.data.StoreExplorer", dijit.layout.BorderContainer, {
 			return button;
 		}
 		var queryText = contentPane.containerNode.appendChild(document.createElement("span"));
-		queryText.innerHTML = "Enter query: &nbsp;";
+		dojo.attr(queryText, "textContent", "Enter query: \u00a0");
 		queryText.id = "queryText";
 		var queryTextBox = contentPane.containerNode.appendChild(document.createElement("input"));
 		queryTextBox.type = "text";
@@ -34,7 +34,7 @@ dojo.declare("dojox.data.StoreExplorer", dijit.layout.BorderContainer, {
 			var query = queryTextBox.value;
 			self.setQuery(self.stringQueries ? query : dojo.fromJson(query));
 		});
-		contentPane.containerNode.appendChild(document.createElement("span")).innerHTML = "&nbsp;&nbsp;&nbsp;";
+		dojo.create("span", {textContent: "\u00a0\u00a0\u00a0"}, contentPane.containerNode);
 		var createNewButton = addButton("Create New", dojo.hitch(this, "createNew"));
 		var deleteButton = addButton("Delete",function(){
 			var items = grid.selection.getSelected();

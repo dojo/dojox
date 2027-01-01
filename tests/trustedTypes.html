@@ -52,6 +52,7 @@
 			"dojo/dom-construct",
 			"dojo/query",
 			"dijit/_Widget",
+			"dojox/charting/widget/Chart",
 			"dojox/drawing/Drawing",
 			"dojox/drawing/plugins/drawing/GreekPalette",
 			"dojox/drawing/ui/Tooltip",
@@ -62,6 +63,7 @@
 			"dojox/fx/text",
 			"dojox/highlight",
 			"dojox/highlight/widget/Code",
+			"dojox/charting/plot2d/Lines",
 			"dojox/drawing/plugins/drawing/Grid",
 			"dojox/drawing/tools/Arrow",
 			"dojox/drawing/tools/Line",
@@ -73,7 +75,7 @@
 			"dojox/dtl/tag/loader",
 			"dojox/highlight/languages/javascript",
 			"dojo/domReady!"
-		], function(doh, array, declare, aspect, domConstruct, query, _Widget, Drawing,
+		], function(doh, array, declare, aspect, domConstruct, query, _Widget, Chart, Drawing,
 					GreekPalette, Tooltip, Toolbar, dtl, _DomTemplated, Inline, text, highlight, Code){
 
 			function place(html, tag){
@@ -123,6 +125,21 @@
 				doh.run();
 				return;
 			}
+
+			doh.register("charting", [
+				function chartWidget(){
+					var node = place("<div class='plot' name='default' type='Lines'></div>" +
+						"<div class='series' name='a' data='1, 2, 3'></div>");
+					node.className = "drawing";
+					start();
+					var w = new Chart({}, node);
+					check();
+					doh.is(0, query(".plot, .series", node).length);
+					doh.is([1, 2, 3], w.chart.getSeries("a").data);
+					doh.is(1, query("svg", node).length);
+					w.destroy();
+				}
+			]);
 
 			var drawing;
 			doh.register("drawing", [

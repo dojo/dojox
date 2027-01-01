@@ -62,6 +62,7 @@
 			"dojox/widget/FeedPortlet",
 			"dojox/widget/Loader",
 			"dojox/widget/RollingList",
+			"dojox/data/StoreExplorer",
 			"dojo/domReady!"
 		], function(doh, domConstruct, ItemFileReadStore, Calendar, MonthlyCalendar, MultiSelectCalendar, Pager,
 					Roller, Rotator, Controller, Standby, Toaster){
@@ -363,6 +364,18 @@
 						}), 500);
 						return d;
 					}
+				},
+
+				function storeExplorer(){
+					var e;
+					check(function(){
+						e = new dojox.data.StoreExplorer({ store: new ItemFileReadStore({ data: { identifier: "id", items: [{ id: "a" }] } }) });
+						e.placeAt(document.body);
+						e.startup();
+					}, [], ["Enter query: \xA0", "Enter query: &nbsp;", "\xA0\xA0\xA0", "&nbsp;&nbsp;&nbsp;"]);
+					var texts = dojo.query("#queryText, #queryTextBox ~ span:not(.dijit)", e.domNode);
+					doh.is(["Enter query: \xA0", "\xA0\xA0\xA0"], texts.map(function(n){ return n.textContent; }));
+					e.destroyRecursive();
 				}
 			]);
 
