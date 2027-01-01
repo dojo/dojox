@@ -10,6 +10,7 @@ try{
 	dojo.requireIf(dojo.isBrowser, "dojox.data.tests.stores.HtmlStore");
 	dojo.requireIf(dojo.isBrowser, "dojox.data.tests.stores.OpmlStore");
 	dojo.requireIf(dojo.isBrowser, "dojox.data.tests.stores.XmlStore");
+	dojo.requireIf(dojo.isBrowser, "dojox.data.tests.stores.RailsStore");
 	dojo.requireIf(dojo.isBrowser, "dojox.data.tests.stores.FlickrStore");
 	dojo.requireIf(dojo.isBrowser, "dojox.data.tests.stores.FlickrRestStore");
 	dojo.requireIf(dojo.isBrowser, "dojox.data.tests.stores.PicasaStore");

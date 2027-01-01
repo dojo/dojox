@@ -1410,6 +1410,28 @@ doh.register("dojox.data.tests.stores.XmlStore",
 				}
 			}
 			t.assertTrue(passed);
+		},
+		function testWriteAPI_deleteUrl_encodesKey(t){
+			// summary:
+			//		The key of a deleted item must not add parameters to the URL
+			var store = new dojox.data.XmlStore({url: "books", keyAttribute: "@isbn"});
+			var deleteUrl = function(isbn){
+				store.getValue = function(){ return isbn; };
+				return store._getDeleteUrl({});
+			};
+			t.is("books?isbn=A9B57C", deleteUrl("A9B57C"));
+			t.is("books?isbn=5%26all%3Dtrue", deleteUrl("5&all=true"));
+			t.is("books?isbn=5%23x%20%2B", deleteUrl("5#x +"));
+			store.url = "books?lang=en";
+			t.is("books?lang=en&isbn=5%26all%3Dtrue", deleteUrl("5&all=true"));
+		},
+		function testReadAPI_fetchUrl_encodesQuery(t){
+			// summary:
+			//		A query value must not add parameters to the URL
+			var store = new dojox.data.XmlStore({url: "books", sendQuery: true});
+			t.is("books?title=Title%20of*&isbn=5", store._getFetchUrl({query: {title: "Title of*", isbn: 5}}));
+			t.is("books?title=a%26role%3Dadmin%23", store._getFetchUrl({query: {title: "a&role=admin#"}}));
+			t.is("books?a=b&c=d", store._getFetchUrl({query: "?a=b&c=d"}));
 		}
 	]
 );

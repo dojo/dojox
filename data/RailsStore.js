@@ -14,6 +14,8 @@ return dojo.declare("dojox.data.RailsStore", dojox.data.JsonRestStore, {
 			// the Rails format extension, as well as properly setting the ID param
 			// in the URL.
 			var getRequest = function(id, args){
+				// only reads pass arguments, and only their id can be a query
+				var isRead = !!args;
 				args = args || {};
 				var url = target;
 				var query;
@@ -33,7 +35,13 @@ return dojo.declare("dojox.data.RailsStore", dojox.data.JsonRestStore, {
 					query = '';
 				}
 
-				if(ident.indexOf('=') != -1){
+				// like in dojox/rpc/Rest the id can't leave the target path
+				if(/(^|[\/\\])\.{1,2}([\/\\]|$)|#/.test(ident.replace(/%2e/gi, '.').replace(/%2f/gi, '/').replace(/%5c/gi, '\\')) ||
+					(!isRead && ident.indexOf('?') != -1)){
+					throw new Error("Invalid id");
+				}
+
+				if(isRead && ident.indexOf('=') != -1){
 					query = ident;
 					ident = '';
 				}

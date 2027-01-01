@@ -456,7 +456,7 @@ var XmlStore = declare("dojox.data.XmlStore", null, {
 				if(queryString){
 					queryString += "&";
 				}
-				queryString += (name + "=" + value);
+				queryString += (encodeURIComponent(name) + "=" + encodeURIComponent(value));
 			}
 		}
 		if(!queryString){
@@ -1084,7 +1084,7 @@ var XmlStore = declare("dojox.data.XmlStore", null, {
 			if(value){
 				var key = this.keyAttribute.charAt(0) ==='@' ? this.keyAttribute.substring(1): this.keyAttribute;
 				url += url.indexOf('?') < 0 ? '?' : '&';
-				url += key + '=' + value;
+				url += encodeURIComponent(key) + '=' + encodeURIComponent(value);
 			}
 		}
 		return url;	//string
