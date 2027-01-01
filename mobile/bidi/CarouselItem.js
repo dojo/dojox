@@ -30,7 +30,7 @@ define([
 			var p = this.getParent() ? this.getParent().getParent() : null;
 			this.textDir = this.textDir ? this.textDir : p ? p.get("textDir") : ""; //take textDir from Carousel
 			if(this.textDir){
-				this.footerTextNode.innerHTML = _BidiSupport.enforceTextDirWithUcc(this.footerTextNode.innerHTML, this.textDir);
+				domAttr.set(this.footerTextNode, "innerHTML", common.enforceTextDirWithUcc(this.footerTextNode.innerHTML, this.textDir));
 			}
 		}
 	});
