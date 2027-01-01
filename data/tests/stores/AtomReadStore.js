@@ -633,6 +633,14 @@ doh.register("dojox.data.tests.stores.AtomReadStore",
 				}
 			}
 			t.assertTrue(passed);
+		},
+		function testReadAPI_fetchUrl_encodesQuery(t){
+			// summary:
+			//		A query value must not add parameters to the URL
+			var store = new dojox.data.AtomReadStore({url: "feed", sendQuery: true});
+			t.is("feed?title=Title%20of*&id=5", store._getFetchUrl({query: {title: "Title of*", id: 5}}));
+			t.is("feed?title=a%26role%3Dadmin%23", store._getFetchUrl({query: {title: "a&role=admin#"}}));
+			t.is("feed?a=b&c=d", store._getFetchUrl({query: "?a=b&c=d"}));
 		}
 	]
 );

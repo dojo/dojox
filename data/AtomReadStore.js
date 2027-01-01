@@ -359,7 +359,7 @@ var AtomReadStore = dojo.declare("dojox.data.AtomReadStore", null, {
 				if(queryString){
 					queryString += "&";
 				}
-				queryString += (name + "=" + value);
+				queryString += (encodeURIComponent(name) + "=" + encodeURIComponent(value));
 			}
 		}
 		if(!queryString){
