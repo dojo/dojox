@@ -63,6 +63,17 @@
 	var config = unpackMessage(fragId).config;
 
 	xipStateId = config.id;
+
+	//Anybody can link to this page, so only accept what dojox.io.proxy.xip sends. The
+	//callback would be able to call any function otherwise. The first part of its name
+	//is different if dojox has another scope name.
+	if(!/^XhrIframeProxy[0-9]+$/.test(xipStateId)){
+		throw "Invalid state ID";
+	}
+	if(!/^[\w$]+\.io\.proxy\.xip\.fragmentReceived$/.test(config.callback)){
+		throw "Invalid callback";
+	}
+
 	xipMasterFrame = parent.parent;
 
 	//Set up an HTML5 messaging publisher if postMessage exists.
