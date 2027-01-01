@@ -36,6 +36,13 @@ define(['doh', '../../crypto/Blowfish'], function(doh, Blowfish){
 			t.assertEqual(dec, msg);
 			doh.debug("testShortMessage: ", new Date()-dt, "ms.");
 		},
+		function testCharacterRange(t){
+			var text="\x00\x7f\x80\xe1\xff";
+			t.is(text, Blowfish.decrypt(Blowfish.encrypt(text, key), key));
+			t.e(Error, Blowfish, "encrypt", ["abc\u0161efgh", key]);
+			// characters of the key still count modulo 0x100, or old data couldn't be decrypted
+			t.is(Blowfish.encrypt(message, "a"), Blowfish.encrypt(message, "\u0161"));
+		},
 		{
 			name: "testCBC",
 			runTest: function(t){

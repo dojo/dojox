@@ -1,4 +1,4 @@
-define(['doh', '../../crypto/RSAKey', '../../../math/random/Secure', '../../../math/random/prng4', '../../crypto/RSAKey-ext'], function(doh, RSAKey, Secure, prng4){
+define(['doh', '../../crypto/RSAKey', '../../../math/BigInteger', '../../../math/random/Secure', '../../../math/random/prng4', '../../crypto/RSAKey-ext'], function(doh, RSAKey, BigInteger, Secure, prng4){
 	var message = "The rain in Spain falls mainly on the plain.",
 
 		sec = function(){ return new Secure(prng4); },
@@ -99,6 +99,30 @@ define(['doh', '../../crypto/RSAKey', '../../../math/random/Secure', '../../../m
 		};
 	}
 
+	function publicKey(E){
+		var rsa = new RSAKey();
+		rsa.setPublic(keys["512e3"].N, E);
+		return rsa;
+	}
+
+	function privateKey(E){
+		var rsa = new RSAKey();
+		rsa.setPrivate(keys["512e3"].N, E, keys["512e3"].D);
+		return rsa;
+	}
+
+	// encrypts a block with the given number of padding bytes
+	function encryptPadded(count){
+		var block = "2", size = keys["512e3"].N.length / 2;
+		for(var i = 2; i < size; i++){
+			block += i < count + 2 ? "ff" : i == count + 2 ? "00" : "41";
+		}
+		return new BigInteger(block, 16).modPowInt(3, new BigInteger(keys["512e3"].N, 16)).toString(16);
+	}
+
+	// 0, 1, 2, an even number, more than 32 bits, and no number
+	var badExponents = ["0", "1", "2", "10000", "100000001", "zz"];
+
 	tests.register("dojox.encoding.crypto.tests.RSA", [
 		// simple round-trip
 		function testSimple_RoundTrip1(t){
@@ -125,6 +149,40 @@ define(['doh', '../../crypto/RSAKey', '../../../math/random/Secure', '../../../m
 		},
 		function testSecure_RoundTrip4(t){
 			t.is(message, roundTrip(message, keys["1024f4"], sec));
+		},
+		function testBadExponent(t){
+			for(var i = 0; i < badExponents.length; i++){
+				t.e(Error, new RSAKey(), "setPublic", [keys["512e3"].N, badExponents[i]]);
+				t.e(Error, new RSAKey(), "generate", [512, badExponents[i]]);
+				t.e(Error, privateKey(badExponents[i]), "encrypt", ["secret"]);
+			}
+			publicKey("ffffffff").encrypt("secret");
+		},
+		function testBadExponentKeepsKey(t){
+			var rsa = publicKey("3");
+			t.e(Error, rsa, "setPublic", [keys["1024e3"].N, "1"]);
+			t.is(message, privateKey("3").decrypt(rsa.encrypt(message)));
+		},
+		function testDecryptIgnoresExponent(t){
+			t.is(message, privateKey("100000001").decrypt(publicKey("3").encrypt(message)));
+		},
+		function testCharacterRange(t){
+			var text = "\x00\x7f\x80\xe1\xff";
+			t.is(text, roundTrip(text, keys["512e3"]));
+			t.e(Error, publicKey("3"), "encrypt", ["\u0161\u0162\u0163"]);
+		},
+		function testOutputLength(t){
+			// about 1 of 190 results starts with a zero byte
+			var rsa = publicKey("3");
+			for(var i = 0; i < 2000; i++){
+				t.is(keys["512e3"].N.length, rsa.encrypt("secret").length);
+			}
+		},
+		function testPaddingLength(t){
+			var rsa = privateKey("3");
+			t.is(null, rsa.decrypt(encryptPadded(0)));
+			t.is(null, rsa.decrypt(encryptPadded(7)));
+			t.is(53, rsa.decrypt(encryptPadded(8)).length);
 		}
 /*
 		// generate a key + round-trip using simple rng
