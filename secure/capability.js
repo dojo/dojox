@@ -1,4 +1,5 @@
-dojo.provide("dojox.secure.capability");
+define(["dojo/_base/kernel", "dojox/main"], function(dojo, dojox){
+dojo.getObject("secure", true, dojox);
 
 dojox.secure.badProps = /^__|^(apply|call|callee|caller|constructor|eval|prototype|this|unwatch|valueOf|watch)$|__$/;
 dojox.secure.capability = {
@@ -164,3 +165,6 @@ dojox.secure.capability = {
 		
 	}
 };
+
+return dojox.secure.capability;
+});
