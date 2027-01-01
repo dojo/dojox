@@ -3,11 +3,13 @@ define([
 	"dojo/_base/lang",
 	"dojo/dom",
 	"dijit/_WidgetBase",
+	"dojo/has",
 	"dojo/regexp",
 	"dojo/string",
 	"dojo/dom-attr",
-	"dojo/dom-construct"
-], function(declare, lang, dom, _WidgetBase, regexp, string, domAttr, domConstruct){
+	"dojo/dom-construct",
+	"dojox/lang/expression"
+], function(declare, lang, dom, _WidgetBase, has, regexp, string, domAttr, domConstruct, expression){
 
 	return declare("dojox.mvc.Output", _WidgetBase, {
 		// summary:
@@ -98,6 +100,11 @@ define([
 				exp = exp.substr(0, exp.length - 1);
 				var raw = exp.charAt(0) == "!";
 				if(raw){ exp = exp.substr(1); }
+				if(has("csp-restrictions")){
+					var result = expression.evaluate(exp, pThis);
+					result = (result || result == 0 ? result : "");
+					return raw ? result : string.escape(String(result));
+				}
 				with(pThis){
 					var val = eval(exp);
 					val = (val || val == 0 ? val : "");

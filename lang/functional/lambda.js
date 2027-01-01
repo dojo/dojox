@@ -1,4 +1,4 @@
-define(["../..", "dojo/_base/lang", "dojo/_base/array"], function(dojox, lang, arr){
+define(["../..", "dojo/_base/lang", "dojo/_base/array", "dojo/has", "../expression"], function(dojox, lang, arr, has, expression){
 	var df = lang.getObject("lang.functional", true, dojox);
 
 // This module adds high-level functions and related constructs:
@@ -12,6 +12,8 @@ define(["../..", "dojo/_base/lang", "dojo/_base/array"], function(dojox, lang, a
 // Notes:
 //	- lambda() produces functions, which after the compilation step are
 //		as fast as regular JS functions (at least theoretically).
+//	- with has("csp-restrictions") the strings are interpreted by dojox/lang/expression
+//		instead, which is slower, and supports most expressions, but no statements.
 
 // Lambda input values:
 //	- returns functions unchanged
@@ -119,7 +121,8 @@ define(["../..", "dojo/_base/lang", "dojo/_base/array"], function(dojox, lang, a
 			if(s instanceof Array){ return compose(s); }
 			if(lcache.hasOwnProperty(s)){ return lcache[s]; }
 			var l = lambda(s);
-			return lcache[s] = new Function(l.args, "return (" + l.body + ");");	// Function
+			return lcache[s] = has("csp-restrictions") ? expression.toFunction(l.args, l.body) :
+				new Function(l.args, "return (" + l.body + ");");	// Function
 		},
 		clearLambdaCache: function(){
 			// summary:
