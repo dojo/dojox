@@ -30,12 +30,12 @@ dojo.declare("dojox.xmpp.RosterService", null, {
 		}
 
 
-		request.append(dojox.xmpp.util.createElement("item",{jid:jid,name:dojox.xmpp.util.xmlEncode(name)},false));
+		request.append(dojox.xmpp.util.createElement("item",{jid:dojox.xmpp.util.xmlEncode(jid),name:dojox.xmpp.util.xmlEncode(name)},false));
 
 		if (groups){
 			for (var i=0; i<groups.length; i++){
 				request.append("<group>");
-				request.append(groups[i]);
+				request.append(dojox.xmpp.util.xmlEncode(groups[i]));
 				request.append("</group>");
 			}
 		}
@@ -67,7 +67,7 @@ dojo.declare("dojox.xmpp.RosterService", null, {
 		//item not found
 		if (i==-1){return;}
 		var item = {
-			jid:jid
+			jid:dojox.xmpp.util.xmlEncode(jid)
 		};
 		if(name){
 			item.name = name;
@@ -84,7 +84,7 @@ dojo.declare("dojox.xmpp.RosterService", null, {
 		if (newGroups){
 			for (var x=0;x<newGroups.length;x++){
 				request.append("<group>");
-				request.append(newGroups[x]);
+				request.append(dojox.xmpp.util.xmlEncode(newGroups[x]));
 				request.append("</group>");
 			}
 		}
@@ -238,7 +238,7 @@ dojo.declare("dojox.xmpp.RosterService", null, {
 			jid += jid + '@' + this.session.domain;
 		}
 
-		request.append(dojox.xmpp.util.createElement('item',{jid:jid,subscription:"remove"},true));
+		request.append(dojox.xmpp.util.createElement('item',{jid:dojox.xmpp.util.xmlEncode(jid),subscription:"remove"},true));
 
 		request.append("</query></iq>");
 

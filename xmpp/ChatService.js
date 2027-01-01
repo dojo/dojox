@@ -46,13 +46,13 @@ dojo.declare("dojox.xmpp.ChatService", null, {
 
 		var req = {
 			xmlns: "jabber:client",
-			to: this.uid,
+			to: dojox.xmpp.util.xmlEncode(this.uid),
 			from: this.session.jid + "/" + this.session.resource,
 			type: "chat"
 		}
 		var request = new dojox.string.Builder(dojox.xmpp.util.createElement("message", req, false));
 		request.append(dojox.xmpp.util.createElement("thread",{},false));
-		request.append(this.chatid);
+		request.append(dojox.xmpp.util.xmlEncode(String(this.chatid)));
 		request.append("</thread>");
 		request.append(dojox.xmpp.util.createElement("active",{xmlns: dojox.xmpp.chat.CHAT_STATE_NS},true));
 		request.append("</message>");
@@ -73,7 +73,7 @@ dojo.declare("dojox.xmpp.ChatService", null, {
 
 		var req = {
 			xmlns: "jabber:client",
-			to: this.uid,
+			to: dojox.xmpp.util.xmlEncode(this.uid),
 			from: this.session.jid + "/" + this.session.resource,
 			type: "chat"
 		}
@@ -103,7 +103,7 @@ dojo.declare("dojox.xmpp.ChatService", null, {
 		message.append(bodyTag);
 		message.append("</html>");
 		message.append(dojox.xmpp.util.createElement("thread", {}, false));
-		message.append(this.chatid);
+		message.append(dojox.xmpp.util.xmlEncode(String(this.chatid)));
 		message.append("</thread>");
 
 		if (this.useChatStates){
@@ -120,7 +120,7 @@ dojo.declare("dojox.xmpp.ChatService", null, {
 		
 		var req={
 			xmlns: "jabber:client",
-			to: this.uid,
+			to: dojox.xmpp.util.xmlEncode(this.uid),
 			from: this.session.jid + "/" + this.session.resource,
 			type: "chat"
 		}
@@ -129,7 +129,7 @@ dojo.declare("dojox.xmpp.ChatService", null, {
 		request.append(dojox.xmpp.util.createElement(state, {xmlns: dojox.xmpp.chat.CHAT_STATE_NS},true));
 		this._currentState = state;
 		request.append("<thread>");
-		request.append(this.chatid);
+		request.append(dojox.xmpp.util.xmlEncode(String(this.chatid)));
 		request.append("</thread></message>");
 		
 		this.session.dispatchPacket(request.toString());

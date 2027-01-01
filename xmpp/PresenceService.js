@@ -65,7 +65,7 @@ dojo.declare("dojox.xmpp.PresenceService", null, {
 			var p = {xmlns: 'jabber:client'};
 
 			if (presence && presence.to){
-				p.to = presence.to;
+				p.to = dojox.xmpp.util.xmlEncode(presence.to);
 			}
 
 			if (presence.show && presence.show==dojox.xmpp.presence.STATUS_OFFLINE){
@@ -93,7 +93,7 @@ dojo.declare("dojox.xmpp.PresenceService", null, {
 
 			if(presence.status) {
 				req.append(dojox.xmpp.util.createElement("status",{},false));
-				req.append(presence.status);
+				req.append(dojox.xmpp.util.xmlEncode(presence.status));
 				req.append("</status>");
 			}
 
@@ -279,7 +279,7 @@ dojo.declare("dojox.xmpp.PresenceService", null, {
 			contact += '@' + this.session.domain;
 		}
 
-		var req = dojox.xmpp.util.createElement("presence",{to:contact,type:type},true);
+		var req = dojox.xmpp.util.createElement("presence",{to:dojox.xmpp.util.xmlEncode(contact),type:type},true);
 		this.session.dispatchPacket(req);
 
 	},

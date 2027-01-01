@@ -370,8 +370,8 @@ dojo.extend(dojox.xmpp.xmppSession, {
 
 		sendIqResult: function(iqId, to){
 			var req = {
-				id: iqId,
-				to: to || this.domain,
+				id: dojox.xmpp.util.xmlEncode(iqId),
+				to: dojox.xmpp.util.xmlEncode(to || this.domain),
 				type: 'result',
 				from: this.jid + "/" + this.resource
 			};
@@ -824,8 +824,8 @@ dojo.extend(dojox.xmpp.xmppSession, {
 		sendStanzaError: function(stanzaType,to,id,errorType,condition,text){
 			////console.log("xmppSession: sendStanzaError() ", arguments);
 			var req = {type:'error'};
-			if (to) { req.to=to; }
-			if (id) { req.id=id; }
+			if (to) { req.to=dojox.xmpp.util.xmlEncode(to); }
+			if (id) { req.id=dojox.xmpp.util.xmlEncode(id); }
 
 			var request = new dojox.string.Builder(dojox.xmpp.util.createElement(stanzaType,req,false));
 			request.append(dojox.xmpp.util.createElement('error',{type:errorType},false));
@@ -837,7 +837,7 @@ dojo.extend(dojox.xmpp.xmppSession, {
 					"xml:lang":this.lang
 				};
 				request.append(dojox.xmpp.util.createElement('text',textAttr,false));
-				request.append(text).append("</text>");
+				request.append(dojox.xmpp.util.xmlEncode(text)).append("</text>");
 			}
 			request.append("</error></").append(stanzaType).append(">");
 

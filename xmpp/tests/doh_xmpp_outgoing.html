@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta http-equiv="Content-type" content="text/html; charset=utf-8">
+		<title>dojox.xmpp outgoing stanzas DOH Test</title>
+
+		<script type="text/javascript" src="../../../dojo/dojo.js" data-dojo-config="isDebug: 1, parseOnLoad: 0"></script>
+		<script type="text/javascript">
+			dojo.require("doh.runner");
+			dojo.require("dojox.xml.parser");
+			dojo.require("dojox.xmpp.xmppSession");
+
+			dojo.addOnLoad(function(){
+				var xmlEncode = dojox.xmpp.util.xmlEncode;
+
+				// Text that is a complete element of its own unless it's encoded
+				var text = "a</thread></group></status></message><marker/><message to='x'> & \"b\"";
+
+				function parse(xml){
+					return dojox.xml.parser.parse(xml).documentElement;
+				}
+
+				// Session of alice@example.com/web with bob in the roster, records the sent packets
+				function newSession(){
+					var s = new dojox.xmpp.xmppSession({domain: "example.com"});
+					s.jid = "alice@example.com";
+					s.resource = "web";
+					s.roster = [s.createRosterEntry(parse("<item jid='bob@example.com' name='Bob' subscription='both'><group>" +
+						xmlEncode(text) + "</group></item>"))];
+					// the session creates these after the login
+					s.rosterService = new dojox.xmpp.RosterService(s);
+					s.presenceService = new dojox.xmpp.PresenceService(s);
+					s.sent = [];
+					s.session.dispatchPacket = function(packet){
+						s.sent.push(packet.toString());
+						return new dojo.Deferred();
+					};
+					s.onRegisterChatInstance = function(chat){ s.chat = chat; };
+					return s;
+				}
+
+				// Checks that only one packet was sent and that it's a single stanza, and returns it
+				function stanza(session){
+					doh.is(1, session.sent.length);
+					var body = parse("<body>" + session.sent[0] + "</body>");
+					doh.is(1, body.childNodes.length);
+					doh.is(0, body.getElementsByTagName("marker").length);
+					doh.is(0, body.getElementsByTagName("parsererror").length);
+					return body.firstChild;
+				}
+
+				function textOf(element, tag){
+					return dojox.xml.parser.textContent(element.getElementsByTagName(tag)[0]);
+				}
+
+				// A message of somebody else that starts a chat
+				function receive(session, thread){
+					session.session.processProtocolResponse(parse("<message xmlns='jabber:client' type='chat' from='mallory@example.net/x'>" +
+						"<body>hi</body><thread>" + xmlEncode(thread) + "</thread></message>"));
+				}
+
+				doh.register("dojox.xmpp.tests.outgoing", [
+					function replyKeepsThread(){
+						var s = newSession();
+						receive(s, "e0ffe42b28561960c6b12b944a092794b9683a38");
+						s.chat.sendMessage({body: "hello <b>you</b>"});
+						var message = stanza(s);
+						doh.is("mallory@example.net", message.getAttribute("to"));
+						doh.is("hello you", textOf(message, "body"));
+						doh.is(1, message.getElementsByTagName("b").length);
+						doh.is("e0ffe42b28561960c6b12b944a092794b9683a38", textOf(message, "thread"));
+					},
+					function replyToThreadWithMarkup(){
+						var s = newSession();
+						receive(s, text);
+						doh.is(text, s.chat.chatid);
+						s.chat.sendMessage({body: "hello"});
+						doh.is(text, textOf(stanza(s), "thread"));
+					},
+					function chatStateForThreadWithMarkup(){
+						var s = newSession();
+						receive(s, text);
+						s.chat.useChatState = true;
+						s.chat.firstMessage = false;
+						s.chat.sendChatState("composing");
+						doh.is(text, textOf(stanza(s), "thread"));
+					},
+					function inviteWithOwnThread(){
+						var s = newSession();
+						var chat = new dojox.xmpp.ChatService();
+						chat.setSession(s);
+						chat.invite("bob@example.com");
+						doh.is(String(chat.chatid), textOf(stanza(s), "thread"));
+					},
+					function renameKeepsGroup(){
+						var s = newSession();
+						doh.is(text, s.roster[0].groups[0]);
+						s.rosterService.updateRosterItem("bob@example.com", "Robert & Co");
+						var iq = stanza(s);
+						doh.is("Robert & Co", iq.getElementsByTagName("item")[0].getAttribute("name"));
+						doh.is(text, textOf(iq, "group"));
+					},
+					function addWithGroup(){
+						var s = newSession();
+						s.rosterService.addRosterItem("carol@example.com", "Carol", [text]);
+						var iq = stanza(s);
+						doh.is("carol@example.com", iq.getElementsByTagName("item")[0].getAttribute("jid"));
+						doh.is(text, textOf(iq, "group"));
+					},
+					function status(){
+						var s = newSession();
+						s.presenceService.publish({status: text});
+						doh.is(text, textOf(stanza(s), "status"));
+					},
+					function approveSubscription(){
+						var s = newSession();
+						s.presenceService.approveSubscription("mallory@example.net/\"><marker/>");
+						doh.is("mallory@example.net/\"><marker/>", stanza(s).getAttribute("to"));
+					},
+					function resultAndError(){
+						var s = newSession();
+						s.sendIqResult("1\"><marker/>", "mallory@example.net/\"><marker/>");
+						var iq = stanza(s);
+						doh.is("1\"><marker/>", iq.getAttribute("id"));
+						doh.is("mallory@example.net/\"><marker/>", iq.getAttribute("to"));
+
+						s.sent = [];
+						s.sendStanzaError("iq", "mallory@example.net", "1\"><marker/>", "cancel", "x", text);
+						iq = stanza(s);
+						doh.is("1\"><marker/>", iq.getAttribute("id"));
+						doh.is(text, textOf(iq, "text"));
+					}
+				]);
+
+				doh.run();
+			});
+		</script>
+	</head>
+	<body>
+	</body>
+</html>

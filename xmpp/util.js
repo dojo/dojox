@@ -1,4 +1,5 @@
 dojo.provide("dojox.xmpp.util");
+dojo.require("dojo.string");
 dojo.require("dojox.string.Builder");
 dojo.require("dojox.encoding.base64");
 dojo.require("dojox.math.random.Simple");
