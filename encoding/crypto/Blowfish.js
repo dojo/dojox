@@ -350,6 +350,10 @@ crypto.Blowfish = new function(){
 		//		encrypts plaintext using key; allows user to specify output type and cipher mode via keyword object "ao".
 		//		Throws an Error for cipher modes other than ECB and CBC.  For CBC pass a new random initialization
 		//		vector as ao.iv (an array of 8 bytes) for each message, otherwise the one from setIV() is used.
+		//		Throws an Error if plaintext has characters above 0xFF, encode such text (as UTF-8 for example) first.
+		if(/[^\x00-\xff]/.test(plaintext)){
+			throw new Error("Blowfish can only encrypt characters up to 0xFF");
+		}
 		var out=crypto.outputTypes.Base64;
 		var mode=crypto.cipherModes.ECB;
 		if (ao){

@@ -14,14 +14,20 @@ define([
 		if(b.length - i !== n - 1 || b[i] !== 2){
 			return null;
 		}
-		for(++i; b[i];){
+		var start = ++i;
+		while(b[i]){
 			if(++i >= len){
 				return null;
 			}
 		}
+		// PKCS#1 requires at least 8 bytes of padding
+		if(i - start < 8){
+			return null;
+		}
 		var ret = "";
 		while(++i < len){
-			ret += String.fromCharCode(b[i]);
+			// toByteArray() returns signed bytes
+			ret += String.fromCharCode(b[i] & 0xff);
 		}
 		return ret;
 	}
@@ -56,9 +62,10 @@ define([
 		},
 		generate: function(B, E){
 			// summary:
-			//		Generate a new random private key B bits long, using public expt E
+			//		Generate a new random private key B bits long, using public expt E.
+			//		Throws an Error if E isn't an odd number from 3 to 0xffffffff.
+			this.e = this._checkExponent(parseInt(E, 16));
 			var rng = this.rngf(), qs = B >> 1;
-			this.e = parseInt(E, 16);
 			var ee = new BigInteger(E, 16);
 			for(;;) {
 				for(;;) {
