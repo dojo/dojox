@@ -2,7 +2,7 @@
 <html>
 	<head>
 		<meta http-equiv="Content-type" content="text/html; charset=utf-8">
-		<title>dojox/lang/functional without eval() Test</title>
+		<title>dojox/lang/functional and dojox/jsonPath without eval() Test</title>
 
 		<!-- main.js runs this page twice. With ?csp-restrictions it has a Content Security Policy
 			 that doesn't allow eval() and new Function(), and has("csp-restrictions"). -->
@@ -17,7 +17,7 @@
 		<script type="text/javascript" src="../../../dojo/dojo.js"></script>
 
 		<script type="text/javascript" nonce="dojox-test">
-			require(["doh/runner", "dojox/lang/functional", "dojox/lang/functional/fold", "dojox/lang/tests/expression", "dojo/domReady!"], function(doh, df){
+			require(["doh/runner", "dojox/lang/functional", "dojox/jsonPath/query", "dojox/lang/functional/fold", "dojox/lang/tests/expression", "dojo/domReady!"], function(doh, df, jsonPath){
 
 				doh.register("dojox.lang.tests.csp-restrictions", [
 					function policy(t){
@@ -40,6 +40,12 @@
 						t.is(6, df.lambda("x -> y -> z -> x + y + z")(1)(2)(3));
 						t.is("a", df.lambda([".toLowerCase()", ".charAt(0)"])("ABC".substr(0, 1)));
 						t.is(5, df.lambda(["_-1", ["*3"]])(2));
+					},
+					function jsonPathExpressions(t){
+						var data = {max: 10, items: [{n: 1, p: 5}, {n: 2, p: 20}, {n: 3}]};
+						t.is([1], jsonPath(data, "$.items[?(@.p < $.max)].n"));
+						t.is([3], jsonPath(data, "$.items[(@.length-1)].n"));
+						t.is([2, 3], jsonPath(data, "$..[?(@.n > 1 && (!@.p || @.p == 20))].n"));
 					}
 				]);
 				doh.run();

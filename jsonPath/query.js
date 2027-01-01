@@ -1,6 +1,7 @@
 define(["dojo/_base/kernel",
-	"dojo/_base/lang"
-], function(kernel, lang){
+	"dojo/_base/lang",
+	"dojox/lang/expression"
+], function(kernel, lang, expression){
 	var query = function( /*Object*/ obj, /*String*/ expr, /*Object*/ arg){
 		// summary:
 		//		Perform jsonPath query `expr` on javascript object or json string `obj`
@@ -210,7 +211,10 @@ define(["dojo/_base/kernel",
 			},
 			"eval": function(x, v){
 				try {
-					return obj && v && eval(x.replace(/@/g, "v"));
+					// "$" is the root object, and "v" the current one
+					return obj && v && expression.evaluateWith(x.replace(/@/g, "v"), {v: v, obj: obj, $: obj, arg: arg, Math: Math, _str: _str,
+						undefined: undefined, NaN: NaN, Infinity: Infinity, isNaN: isNaN, isFinite: isFinite,
+						parseInt: parseInt, parseFloat: parseFloat, String: String, Number: Number, Boolean: Boolean});
 				} catch (e){
 					throw new SyntaxError("jsonPath: " + e.message + ": " + x.replace(/@/g, "v").replace(/\^/g, "_a"));
 				}
