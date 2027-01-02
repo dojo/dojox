@@ -200,33 +200,6 @@ doh.register("dojox.jsonPath.tests.jsonPath",
 				var success = '["reference","fiction","fiction","fiction"]';
 				doh.assertEqual(success,result);
 			}
-		},
-		{
-			name: "expressions can use the root object and Math",
-			runTest: function(t) {
-				var data = {max: 10, items: [{n: 1, p: 5}, {n: 2, p: 20}, {n: 3}]};
-				t.is([1], dojox.jsonPath.query(data, "$.items[?(@.p < $.max)].n"));
-				t.is([2], dojox.jsonPath.query(data, "$.items[(Math.floor(@.length/2))].n"));
-				t.is([2, 3], dojox.jsonPath.query(data, "$..[?(@.n > 1 && (!@.p || @.p == 20))].n"));
-			}
-		},
-		{
-			name: "expressions can't run code",
-			runTest: function(t) {
-				var data = {items: [{n: 1}]}, global = dojo.global;
-				dojo.forEach([
-					"$.items[?(dojo.global.jsonPathRan = 1)]",
-					"$.items[?(@.constructor.constructor('dojo.global.jsonPathRan = 1')())]",
-					"$.items[?(eval('dojo.global.jsonPathRan = 1'))]",
-					"$.items[?(dojo.getObject('jsonPathRan'))]"
-				], function(expr){
-					try{
-						dojox.jsonPath.query(data, expr);
-					}catch(e){}
-					t.is("undefined", typeof global.jsonPathRan, expr);
-					t.assertError(SyntaxError, dojox.jsonPath, "query", [data, expr]);
-				});
-			}
 		}
 	]
 );

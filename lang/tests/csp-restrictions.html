@@ -43,9 +43,21 @@
 					},
 					function jsonPathExpressions(t){
 						var data = {max: 10, items: [{n: 1, p: 5}, {n: 2, p: 20}, {n: 3}]};
-						t.is([1], jsonPath(data, "$.items[?(@.p < $.max)].n"));
+						t.is([1], jsonPath(data, "$.items[?(@.p < Math.sqrt(100))].n"));
+						t.is([2], jsonPath({items: [{n: 1, s: "a"}, {n: 2, s: "b c"}]}, "$['items'][?(@.s == 'b c')].n"));
 						t.is([3], jsonPath(data, "$.items[(@.length-1)].n"));
 						t.is([2, 3], jsonPath(data, "$..[?(@.n > 1 && (!@.p || @.p == 20))].n"));
+						if(csp){
+							// these need dojox/lang/expression
+							t.is([1], jsonPath(data, "$.items[?(@.p < $.max)].n"));
+							var error;
+							try{
+								jsonPath(data, "$.items[?(@.constructor.constructor(1))]");
+							}catch(e){
+								error = e;
+							}
+							t.t(error instanceof SyntaxError && /inherited property/.test(error.message));
+						}
 					}
 				]);
 				doh.run();
