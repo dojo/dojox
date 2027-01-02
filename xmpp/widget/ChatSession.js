@@ -22,7 +22,7 @@ dojo.declare("dojox.xmpp.widget.ChatSession",
 				//console.log("displayMessage", this, message);
 				if(message) {
 					var name =  message.from ? this.chatWith : "me";
-					this.messages.domNode.innerHTML += "<b>" + dojox.xmpp.util.xmlEncode(String(name)) + ":</b> " + dojox.xmpp.util.xmlEncode(String(message.body)) + "<br/>";
+					dojo.place("<b>" + dojox.xmpp.util.xmlEncode(String(name)) + ":</b> " + dojox.xmpp.util.xmlEncode(String(message.body)) + "<br/>", this.messages.domNode);
 					this.goToLastMessage();
 				}
 				

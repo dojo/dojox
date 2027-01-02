@@ -111,7 +111,7 @@ dojox.xmpp.util.decodeHtmlEntities = function(str){
 	//		decodes HTML entities to js characters so the string can be
 	//		fed to a textarea.value
 	var ta = dojo.doc.createElement("textarea");
-	ta.innerHTML = str.replace(/</g,"&lt;").replace(/>/g,"&gt;");
+	dojo.attr(ta, "innerHTML", str.replace(/</g,"&lt;").replace(/>/g,"&gt;"));
 	return ta.value;
 };
 
