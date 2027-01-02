@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta http-equiv="Content-type" content="text/html; charset=utf-8">
+		<title>dojox.io.proxy.xip pages DOH Test</title>
+
+		<script type="text/javascript" src="../../../dojo/dojo.js" data-dojo-config="isDebug: 1, parseOnLoad: 0"></script>
+		<script type="text/javascript">
+			require(["dojo/request", "dojo/_base/Deferred", "dojox/io/proxy/xip", "doh/runner", "dojo/domReady!"], function(request, Deferred, xip, doh){
+				var id = "XhrIframeProxy0", goodCallback = "dojox.io.proxy.xip.fragmentReceived";
+
+				// The functions that the pages must not be able to call
+				window.xipTest = { calls: [], run: function(text){ xipTest.calls.push(text); } };
+
+				// Loads a page with its script turned on, as a site that uses it does, and passes the parameters to it.
+				// The page is two frames below this one, like in the real use. Calls back with the texts that it sent.
+				function open(page, params, callback){
+					xipTest.calls = [];
+					dojox.io.proxy.xip.fragmentReceived = function(text){ xipTest.calls.push("received " + text); };
+					return request("../proxy/" + page).then(function(html){
+						html = html.replace('<!-- script type="text/javascript" -->', '<script type="text/javascript">')
+							.replace('<!-- </' + 'script> -->', '</' + 'script>');
+						var hash = "#0:init:";
+						for(var name in params){
+							hash += name + "=" + encodeURIComponent(params[name]) + "&";
+						}
+						var outer = document.body.appendChild(document.createElement("iframe"));
+						var inner = outer.contentWindow.document.body.appendChild(outer.contentWindow.document.createElement("iframe"));
+						inner.src = URL.createObjectURL(new Blob([html], {type: "text/html"})) + hash.slice(0, -1);
+						var dfd = new Deferred();
+						setTimeout(function(){
+							var calls = xipTest.calls, frame = inner.contentWindow.document.getElementsByTagName("iframe")[0];
+							var src = frame && frame.src;
+							document.body.removeChild(outer);
+							dfd.resolve({calls: calls, src: src});
+						}, 500);
+						return dfd.promise;
+					});
+				}
+
+				function check(page, params, expected){
+					return {
+						name: page + " " + JSON.stringify(params),
+						timeout: 5000,
+						runTest: function(){
+							var d = new doh.Deferred();
+							open(page, params).then(d.getTestCallback(expected), function(e){ d.errback(e); });
+							return d;
+						}
+					};
+				}
+
+				function calls(list){
+					return function(result){ doh.is(list, result.calls); };
+				}
+
+				function loaded(result){
+					// the page repeats its own parameters after that, xip ignores them
+					doh.is("received " + id + "#0:loaded", result.calls[0]);
+				}
+
+				function noFrame(result){
+					doh.is([], result.calls);
+					doh.f(result.src);
+				}
+
+				function frame(url){
+					return function(result){
+						doh.is(url + "#1:init:id=" + id + "&callback=" + goodCallback, result.src);
+					};
+				}
+
+				doh.register("dojox.io.tests.xip", [
+					check("xip_client.html", {id: id, callback: goodCallback}, loaded),
+					check("xip_client.html", {id: id, callback: "xipTest.run"}, calls([])),
+					check("xip_client.html", {id: "xipTest.run(1)//", callback: "eval"}, calls([])),
+					check("xip_client.html", {id: "xipTest.run(1)//", callback: goodCallback}, calls([])),
+					check("xip_client.html", {id: id}, calls([])),
+					check("xip_server.html", {id: id, callback: goodCallback, client: "http://127.0.0.1:1/xip_client.html"}, frame("http://127.0.0.1:1/xip_client.html")),
+					check("xip_server.html", {id: id, callback: goodCallback, client: "HTTPS://127.0.0.1:1/xip_client.html"}, frame("https://127.0.0.1:1/xip_client.html")),
+					check("xip_server.html", {id: id, callback: goodCallback, client: "javascript:void(top.xipTest.run(1))//"}, noFrame),
+					check("xip_server.html", {id: id, callback: goodCallback, client: "java\nscript:void(top.xipTest.run(1))//"}, noFrame),
+					check("xip_server.html", {id: id, callback: goodCallback, client: "java\tscript:void(top.xipTest.run(1))//"}, noFrame),
+					check("xip_server.html", {id: "x", callback: goodCallback, client: "http://127.0.0.1:1/"}, noFrame)
+				]);
+
+				doh.run();
+			});
+		</script>
+	</head>
+	<body>
+	</body>
+</html>

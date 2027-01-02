@@ -342,8 +342,10 @@
 		xipStateId = config.id;
 		xipClientUrl = config.client;
 		
-		//Make sure we don't have a javascript: url, just for good measure.
-		if(xipClientUrl.split(":")[0].match(/javascript/i)){
+		//Make sure we don't have a javascript: url. dojox.io.proxy.xip always sends a full
+		//URL. Looking for "javascript" isn't enough, since browsers ignore tabs and line
+		//breaks in URLs.
+		if(!/^https?:\/\//i.test(xipClientUrl)){
 			throw "Invalid client URL";
 		}
 		if(!xipStateId.match(/^XhrIframeProxy[0-9]+$/)){
