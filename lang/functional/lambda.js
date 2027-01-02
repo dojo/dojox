@@ -1,4 +1,4 @@
-define(["../..", "dojo/_base/lang", "dojo/_base/array", "dojo/has", "../expression"], function(dojox, lang, arr, has, expression){
+define(["../..", "dojo/_base/lang", "dojo/_base/array", "dojo/has!csp-restrictions?../expression"], function(dojox, lang, arr, expression){
 	var df = lang.getObject("lang.functional", true, dojox);
 
 // This module adds high-level functions and related constructs:
@@ -121,7 +121,7 @@ define(["../..", "dojo/_base/lang", "dojo/_base/array", "dojo/has", "../expressi
 			if(s instanceof Array){ return compose(s); }
 			if(lcache.hasOwnProperty(s)){ return lcache[s]; }
 			var l = lambda(s);
-			return lcache[s] = has("csp-restrictions") ? expression.toFunction(l.args, l.body) :
+			return lcache[s] = expression ? expression.toFunction(l.args, l.body) :
 				new Function(l.args, "return (" + l.body + ");");	// Function
 		},
 		clearLambdaCache: function(){
