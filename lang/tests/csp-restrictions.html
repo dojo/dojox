@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta http-equiv="Content-type" content="text/html; charset=utf-8">
+		<title>dojox/lang/functional and dojox/jsonPath without eval() Test</title>
+
+		<!-- main.js runs this page twice. With ?csp-restrictions it has a Content Security Policy
+			 that doesn't allow eval() and new Function(), and has("csp-restrictions"). -->
+
+		<script type="text/javascript" nonce="dojox-test">
+			var csp = /csp-restrictions/.test(location.search);
+			if(csp){
+				document.write('<meta http-equiv="Content-Security-Policy" content="script-src \'self\' \'nonce-dojox-test\'"/>');
+			}
+			dojoConfig = {async: true, has: {"csp-restrictions": csp}};
+		</script>
+		<script type="text/javascript" src="../../../dojo/dojo.js"></script>
+
+		<script type="text/javascript" nonce="dojox-test">
+			require(["doh/runner", "dojox/lang/functional", "dojox/jsonPath/query", "dojox/lang/functional/fold", "dojox/lang/tests/expression", "dojo/domReady!"], function(doh, df, jsonPath){
+
+				doh.register("dojox.lang.tests.csp-restrictions", [
+					function policy(t){
+						var works = true;
+						try{
+							new Function("return 1");
+						}catch(e){
+							works = false;
+						}
+						t.is(!csp, works);
+					},
+					function lambda(t){
+						t.is([3, 9], df.map([1, 3], "*3"));
+						t.is([3, 9], df.map([1, 3], "3*"));
+						t.is([3, 9], df.map([1, 3], "_*3"));
+						t.is([3, 9], df.map([1, 3], "n->n*3"));
+						t.is([1, 0], df.map([1, -3], "Math.max(x, 0)"));
+						t.is(4, df.foldl([1, 3], "+", 0));
+						t.is([0.5, 1.5], df.map([1, 3], "/this", 2));
+						t.is(6, df.lambda("x -> y -> z -> x + y + z")(1)(2)(3));
+						t.is("a", df.lambda([".toLowerCase()", ".charAt(0)"])("ABC".substr(0, 1)));
+						t.is(5, df.lambda(["_-1", ["*3"]])(2));
+					},
+					function jsonPathExpressions(t){
+						var data = {max: 10, items: [{n: 1, p: 5}, {n: 2, p: 20}, {n: 3}]};
+						t.is([1], jsonPath(data, "$.items[?(@.p < Math.sqrt(100))].n"));
+						t.is([2], jsonPath({items: [{n: 1, s: "a"}, {n: 2, s: "b c"}]}, "$['items'][?(@.s == 'b c')].n"));
+						t.is([3], jsonPath(data, "$.items[(@.length-1)].n"));
+						t.is([2, 3], jsonPath(data, "$..[?(@.n > 1 && (!@.p || @.p == 20))].n"));
+						if(csp){
+							// these need dojox/lang/expression
+							t.is([1], jsonPath(data, "$.items[?(@.p < $.max)].n"));
+							var error;
+							try{
+								jsonPath(data, "$.items[?(@.constructor.constructor(1))]");
+							}catch(e){
+								error = e;
+							}
+							t.t(error instanceof SyntaxError && /inherited property/.test(error.message));
+						}
+					}
+				]);
+				doh.run();
+			});
+		</script>
+	</head>
+	<body>
+	</body>
+</html>

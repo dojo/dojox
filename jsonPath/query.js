@@ -1,6 +1,7 @@
 define(["dojo/_base/kernel",
-	"dojo/_base/lang"
-], function(kernel, lang){
+	"dojo/_base/lang",
+	"dojo/has!csp-restrictions?../lang/expression"
+], function(kernel, lang, expression){
 	var query = function( /*Object*/ obj, /*String*/ expr, /*Object*/ arg){
 		// summary:
 		//		Perform jsonPath query `expr` on javascript object or json string `obj`
@@ -32,7 +33,7 @@ define(["dojo/_base/kernel",
 			normalize: function(expr){
 				var subx = [];
 				expr = expr.replace(/'([^']|'')*'/g, function(t){
-					return _strName + "(" + (strs.push(eval(t)) - 1) + ")";
+					return _strName + "(" + (strs.push(expression ? expression.evaluateWith(t, {}) : eval(t)) - 1) + ")";
 				});
 				var ll = -1;
 				while(ll != subx.length){
@@ -210,7 +211,14 @@ define(["dojo/_base/kernel",
 			},
 			"eval": function(x, v){
 				try {
-					return obj && v && eval(x.replace(/@/g, "v"));
+					x = x.replace(/@/g, "v");
+					if(expression){
+						// "$" is the root object, and "v" the current one
+						return obj && v && expression.evaluateWith(x, {v: v, obj: obj, $: obj, arg: arg, Math: Math, _str: _str,
+							undefined: undefined, NaN: NaN, Infinity: Infinity, isNaN: isNaN, isFinite: isFinite,
+							parseInt: parseInt, parseFloat: parseFloat, String: String, Number: Number, Boolean: Boolean});
+					}
+					return obj && v && eval(x);
 				} catch (e){
 					throw new SyntaxError("jsonPath: " + e.message + ": " + x.replace(/@/g, "v").replace(/\^/g, "_a"));
 				}

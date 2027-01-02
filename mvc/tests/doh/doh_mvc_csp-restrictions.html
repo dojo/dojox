@@ -25,9 +25,13 @@
 				"dojox/mvc/at",
 				"dojox/mvc/getStateful",
 				"dojox/mvc/WidgetList",
+				"dojox/mvc/Output",
+				"dojox/mvc/Repeat",
+				"dojo/dom-construct",
+				"dojo/parser",
 				"dijit/form/TextBox",
 				"dojo/domReady!"
-			], function(doh, array, _WidgetBase, _at, getStateful, WidgetList){
+			], function(doh, array, _WidgetBase, _at, getStateful, WidgetList, Output, Repeat, domConstruct){
 
 				at = _at;
 				model = getStateful({name: "Anne", people: [{Serial: "A111", First: "Anne"}, {Serial: "B111", First: "Ben"}]});
@@ -140,6 +144,21 @@
 							console.warn = warn;
 						}
 						doh.is(["value in data-mvc-bindings is not a data binding handle."], messages);
+					},
+					function output(){
+						var node = domConstruct.create("p", {innerHTML: "${this.value} and ${value == 5 ? 'many' : 'few'}, ${label(2)}${missing}${!'<b>x</b>'}"}),
+							w = new Output({value: 4, missing: null, label: function(n){ return "<" + (this.value + n) + ">"; }}, node);
+						doh.is("4 and few, &lt;6&gt;<b>x</b>", w.domNode.innerHTML);
+						w.set("value", 5);
+						doh.is("5 and many, &lt;7&gt;<b>x</b>", w.domNode.innerHTML);
+						w.destroy();
+					},
+					function repeat(){
+						var node = domConstruct.create("div", {innerHTML: "<i>${this.index + 1}: ${this.children[this.index].First}</i>"}),
+							w = new Repeat({children: model.people}, node);
+						w.startup();
+						doh.is("1: Anne2: Ben", w.domNode.textContent);
+						w.destroy();
 					},
 					function expressions(){
 						var bindings = "value: at(model, 'name').transform({format: function(value){ return value + '!'; }})";
