@@ -142,6 +142,13 @@ doh.register("dojox.dtl.text.tag",
 
 			var template = new dd.Template('{% filter lower|center:"15" %}Hot Pocket{% endfilter %}');
 			t.is("  hot pocket   ", template.render());
+
+			// The block is markup in which variables are already escaped, so filters that make markup don't escape it again
+			var context = new dd.Context({ unsafe: "<MARK>\n&" });
+			template = new dd.Template("{% filter linebreaksbr %}<b>{{ unsafe }}</b>{% endfilter %}");
+			t.is("<b>&lt;MARK&gt;<br />&amp;</b>", template.render(context));
+			template = new dd.Template("{% filter linebreaksbr|safe %}<b>{{ unsafe }}</b>{% endfilter %}");
+			t.is("<b>&lt;MARK&gt;<br />&amp;</b>", template.render(context));
 		},
 		function test_tag_firstof(t){
 			var dd = dojox.dtl;

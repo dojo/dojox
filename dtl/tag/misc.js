@@ -44,7 +44,12 @@ define([
 		render: function(context, buffer){
 			// Doing this in HTML requires a different buffer with a fake root node
 			var output = this._nodelist.render(context, new dojox.string.Builder());
-			context = context.update({ "var": output.toString() });
+			output = output.toString();
+			if(this._varnode instanceof dd._VarNode){
+				// the text renderer has already escaped the variables in this block
+				output = dd.mark_safe(output);
+			}
+			context = context.update({ "var": output });
 			var filtered = this._varnode.render(context, buffer);
 			context = context.pop();
 			return buffer;

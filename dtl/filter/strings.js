@@ -98,15 +98,17 @@ define([
 		linenumbers: function(value){
 			// summary:
 			//		Displays text with line numbers
+			// description:
+			//		The text is escaped unless it was marked safe, and the result is marked safe.
 			var df = dojox.dtl.filter;
-			var lines = value.split("\n");
+			var lines = dd._base._escapeUnlessSafe(value).split("\n");
 			var output = [];
 			var width = (lines.length + "").length;
 			for(var i = 0, line; i < lines.length; i++){
 				line = lines[i];
-				output.push(df.strings.ljust(i + 1, width) + ". " + dojox.dtl._base.escape(line));
+				output.push(df.strings.ljust(i + 1, width) + ". " + line);
 			}
-			return output.join("\n");
+			return dd.mark_safe(output.join("\n"));
 		},
 		ljust: function(value, arg){
 			value = value + "";
